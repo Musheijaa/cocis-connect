@@ -1,0 +1,13 @@
+{% with link_class=mobile|yesno:"block rounded px-3 py-2 text-ink no-underline hover:bg-slate-100,text-ink no-underline hover:text-brand-700" %}
+<li><a class="{{ link_class }}" href="{% url 'core:home' %}">Home</a></li>
+{% if user.is_authenticated %}
+  {% if user_is_committee %}<li><a class="{{ link_class }}" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}
+  <li>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+      <button type="submit" class="{{ link_class }} cursor-pointer text-left">Sign out</button>
+    </form>
+  </li>
+{% else %}
+  <li><a class="{{ link_class }}" href="{% url 'accounts:login' %}">Sign in</a></li>
+{% endif %}
+{% endwith %}

@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Scan every app's templates for class names. */
+@source "../../../*/templates";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Neutral placeholder palette (NFR-07). Swap when College branding is approved. */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-brand-800: #1e3a8a;
+  --color-ink: #0f172a;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-50 text-ink antialiased; }
+  a { @apply text-brand-700 underline-offset-2; }
+  a:hover { @apply underline; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-amber-500; }
+  h1, h2, h3 { @apply font-semibold tracking-tight text-ink; }
+
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+  input[type="tel"], input[type="url"], input[type="search"], input[type="date"],
+  input[type="datetime-local"], select, textarea {
+    @apply block w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-base text-ink;
+  }
+  input[type="checkbox"] { @apply mt-1 size-5 shrink-0 accent-brand-700; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-5xl px-4; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 font-semibold no-underline transition; }
+  .btn:hover { @apply no-underline; }
+  .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-800; }
+  .btn-secondary { @apply border border-slate-400 bg-white text-ink hover:bg-slate-100; }
+  .card { @apply rounded-lg border border-slate-200 bg-white p-4 shadow-sm; }
+  .field-error { @apply mt-1 text-sm text-red-700; }
+  .help-text { @apply mt-1 text-sm text-slate-600; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-slate-600; }
+}

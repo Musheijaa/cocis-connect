@@ -1,0 +1,73 @@
+from django.contrib import admin
+from django.http import HttpRequest
+
+from .models import AuditLog, EmailOutbox, SiteSettings
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    fieldsets = (
+        ("Site", {"fields": ("site_name", "tagline", "contact_email")}),
+        (
+            "Social links",
+            {"fields": ("facebook_url", "x_url", "instagram_url", "linkedin_url", "whatsapp_url")},
+        ),
+        (
+            "Switches",
+            {
+                "fields": (
+                    "branding_enabled",
+                    "show_sponsorship_bar",
+                    "show_contribution_bar",
+                    "election_results_enabled",
+                    "signup_email_domain",
+                )
+            },
+        ),
+        (
+            "Payments and donations",
+            {
+                "fields": (
+                    "donation_presets",
+                    "donation_minimum_ugx",
+                    "gateway_order_hold_minutes",
+                    "manual_order_hold_hours",
+                    "manual_payment_instructions",
+                )
+            },
+        ),
+    )
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request: HttpRequest, obj=None) -> bool:
+        return False
+
+
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+    list_display = ("at", "actor", "action", "object_type", "object_id")
+    list_filter = ("action", "object_type")
+    search_fields = ("object_id", "actor__email", "action")
+    date_hierarchy = "at"
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj=None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj=None) -> bool:
+        return False
+
+
+@admin.register(EmailOutbox)
+class EmailOutboxAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "subject", "attempts", "sent_at", "last_error")
+    list_filter = ("sent_at",)
+    search_fields = ("subject",)
+    readonly_fields = [f.name for f in EmailOutbox._meta.fields]
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False

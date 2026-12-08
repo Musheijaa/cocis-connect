@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<section class="border-b border-slate-200 bg-white">
+  <div class="container-page py-10">
+    <p class="eyebrow">CoCIS student events</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl">{{ site_settings.tagline }}</h1>
+    <p class="mt-3 max-w-2xl text-slate-700">Career Week, the Football Tournament, CoCIS Decides and every committee event, with tickets, sponsorship and results in one place.</p>
+  </div>
+</section>
+
+<div class="container-page space-y-10 py-8">
+  <section aria-labelledby="up-next-heading">
+    <h2 id="up-next-heading" class="text-xl">Up next</h2>
+    <div class="card mt-3">
+      <p class="text-slate-700">No upcoming events yet. Check back soon.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading" class="text-xl">Upcoming events</h2>
+    <p class="mt-3 text-slate-700">Published events will appear here.</p>
+  </section>
+</div>
+{% endblock %}

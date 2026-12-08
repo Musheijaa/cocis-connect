@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Manage · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <h1 class="text-2xl">Manage</h1>
+  <p class="mt-2 text-slate-700">Signed in as {{ user.full_name }} ({{ user.email }}).</p>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {% if is_organiser %}<li class="card"><h2 class="font-semibold">My events</h2><p class="mt-1 text-sm text-slate-600">Create drafts, post announcements, view attendees and check people in. (Milestone 2)</p></li>{% endif %}
+    {% if is_approver %}<li class="card"><h2 class="font-semibold">Approvals queue</h2><p class="mt-1 text-sm text-slate-600">Publish or reject submitted events. (Milestone 2)</p></li>{% endif %}
+    {% if is_treasurer %}<li class="card"><h2 class="font-semibold">Payments</h2><p class="mt-1 text-sm text-slate-600">Orders, offline payments, donations and contributions. (Milestone 5)</p></li>{% endif %}
+    {% if is_election_officer %}<li class="card"><h2 class="font-semibold">CoCIS Decides</h2><p class="mt-1 text-sm text-slate-600">Positions, candidate approvals and results. (Milestone 7)</p></li>{% endif %}
+    {% if is_super_admin %}<li class="card"><h2 class="font-semibold">Site administration</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'admin:index' %}">Open the Django admin</a> to manage users, roles, tiers and site settings.</p></li>{% endif %}
+  </ul>
+</div>
+{% endblock %}

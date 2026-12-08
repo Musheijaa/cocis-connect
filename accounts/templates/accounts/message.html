@@ -1,0 +1,5 @@
+{% extends "accounts/_auth_card.html" %}
+{% block title %}{{ title }} · {{ site_settings.site_name }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block card %}<p>{{ body }}</p>{% endblock %}
+{% block below %}<p class="mt-4 text-sm"><a href="{% url 'accounts:login' %}">Sign in</a></p>{% endblock %}

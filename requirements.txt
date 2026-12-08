@@ -1,0 +1,13 @@
+# Runtime dependencies. Each one is justified in docs/PLAN.md §1.
+Django>=5.1,<5.2
+psycopg[binary]>=3.2,<4
+django-environ>=0.11,<1
+django-storages[s3]>=1.14,<2
+boto3>=1.34,<2
+Pillow>=10,<14
+qrcode>=7.4,<9
+reportlab>=4,<6
+django-ratelimit>=4.1,<5
+httpx>=0.27,<1
+gunicorn>=22,<28
+whitenoise>=6.6,<7

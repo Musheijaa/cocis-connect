@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Privacy notice · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<article class="container-page max-w-3xl space-y-5 leading-relaxed">
+  <h1 class="text-3xl">Privacy notice</h1>
+  <p class="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 text-sm">Draft notice. The committee should have it reviewed before launch.</p>
+  <p>{{ site_settings.site_name }} is run by the student organising committees of the College of Computing and Information Sciences (CoCIS), Makerere University. This notice explains how we handle personal data under Uganda's Data Protection and Privacy Act, 2019.</p>
+
+  <h2 class="text-xl">What we collect, and why</h2>
+  <ul class="list-disc space-y-2 pl-6">
+    <li><strong>Tickets and RSVPs:</strong> name, email and phone of the buyer, the name of each ticket holder, and a registration number where a ticket type requires it (e.g. Finalist tickets). We use these to issue tickets, check people in and send event reminders.</li>
+    <li><strong>Donations:</strong> email (for the receipt) and, if you choose, your name and a message. Anonymous donations are never shown publicly.</li>
+    <li><strong>Sponsor and exhibitor enquiries:</strong> company, contact name, email and phone, to reply to the enquiry.</li>
+    <li><strong>Accounts:</strong> name, email and, optionally, registration number, programme and year of study.</li>
+    <li><strong>Payments:</strong> payment providers process your Mobile Money or card details. We do not store card numbers; we keep the provider's reference and the amount.</li>
+    <li><strong>Page views:</strong> a daily count per page, with no cookies, IP addresses or third-party tracking.</li>
+  </ul>
+
+  <h2 class="text-xl">Who can see it</h2>
+  <p>Attendee details are visible only to the organisers of that event, the committee Treasurer and site administrators. Election candidates' profiles are public once approved by the Election Officer. We do not sell or share personal data with sponsors.</p>
+
+  <h2 class="text-xl">How long we keep it</h2>
+  <p>Ticket, RSVP and payment records are kept for the event's financial year plus one year for accounting, then deleted or anonymised. Enquiries are deleted after two years.</p>
+
+  <h2 class="text-xl">Your rights</h2>
+  <p>You may ask to see, correct or delete your personal data, or object to its use, by emailing <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>. You may also complain to the Personal Data Protection Office (PDPO).</p>
+</article>
+{% endblock %}

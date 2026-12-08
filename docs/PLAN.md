@@ -1,0 +1,185 @@
+# CoCIS Events Hub – Build Plan
+
+Status: **approved 2026-12-08** (all §6 defaults accepted).
+The full spec is in `CLAUDE.md`. The open questions in §6 must be answered (or their proposed defaults accepted) before the milestones they affect.
+
+---
+
+## 1. Dependencies
+
+Each entry gives a one-line reason, as §11 requires.
+
+| Package | Why |
+|---|---|
+| Django 5.1, psycopg[binary] 3 | Required stack; psycopg 3 is the current PostgreSQL driver |
+| django-environ | Required; reads `.env` |
+| django-storages + boto3 | Required; S3-compatible media, switched on by env var |
+| Pillow | ImageField, WebP conversion, upload validation |
+| qrcode | Required; QR codes for e-tickets |
+| reportlab | Ticket PDF attachment; pure Python, so no system libraries (unlike WeasyPrint) |
+| django-ratelimit | Rate limits on forms and login (NFR-05); small and widely used |
+| httpx | Server-side `verify()` calls to Flutterwave |
+| gunicorn, whitenoise | Production web server and static files without a separate nginx in v1 |
+| pytailwindcss (dev) | Tailwind standalone CLI from pip, so contributors need no Node.js |
+| pytest, pytest-django, factory-boy, freezegun | Tests; freezegun for the `get_up_next` date boundaries |
+| ruff, black | Required lint and format |
+
+Vendored static files (no CDN, so pages work on campus Wi-Fi): `htmx.min.js` (~14 KB gz) and `html5-qrcode.min.js`, which loads only on the check-in page.
+
+Things built in-house instead of adding packages:
+- the email outbox (one model plus a `send_outbox` command)
+- the page-view counter
+- the audit log
+
+## 2. Settings and infrastructure
+
+- `config/settings/{base,dev,prod,test}.py`. Tests run on PostgreSQL, because `select_for_update` and the concurrency test need real row locks; SQLite would make the overselling test meaningless.
+- `compose.yaml` services:
+  - `db` (postgres:16)
+  - `web` (Django runserver in dev; gunicorn in prod)
+  - `tailwind` (watch, dev profile only)
+  - `backup` (daily `pg_dump`, kept for 14 days)
+- `compose.yaml` sets `name: cocis-events-hub` explicitly, because this folder's name ends with a space (`"CoCIS "`). I also recommend renaming the folder.
+- Makefile targets:
+  - `dev`, `test`, `seed`, `lint`, `fmt`, `migrate`, `superuser`
+  - `backup` / `restore FILE=…`
+- Scheduled jobs: the `cron` profile runs `send_reminders`, `send_outbox` and `expire_orders` every 15 minutes. HANDOVER.md documents the cron lines for a plain VPS.
+- `SiteSettings` is a singleton model, editable in the admin. It holds:
+  - `show_sponsorship_bar` and `show_contribution_bar`
+  - `branding_enabled`
+  - `election_results_enabled`
+  - donation presets and minimum
+  - manual-payment instructions
+- Env-only settings: `PAYMENT_PROVIDER`, `FLW_*` keys, SMTP, `USE_S3`.
+
+## 3. Models (additions to the spec)
+
+The spec's models are used as written, plus these changes:
+
+| Model / field | Why |
+|---|---|
+| `accounts.User`: custom `AbstractBaseUser`, `USERNAME_FIELD="email"`, `is_candidate` | Email login; Candidate flag (§7B). Created in migration 0001, before anything else |
+| `core.TimeStampedModel` (abstract) | `created_at` / `updated_at` everywhere |
+| `EventSeries.kind` [career_week, football, elections, other] | Picks the page layout for a series by kind, not slug, so next year's series needs no code change |
+| `events.EventOrganiser` (event, user) | FR-03 lists "organisers", plural; committee members other than the owner can co-manage an event |
+| `TicketType.reserved_until` logic lives on `Order.expires_at` | Reservation = pending order not yet expired; stock = total − paid − live pending |
+| `Order.expires_at` | 15-minute hold (see Q3 for manual payments) |
+| `ContributionRoster` (event, full_name, reg_number, email, expected_ugx) | FR-08 needs to know who **has not** paid; see Q2 |
+| `Payment.provider_event_id` unique | Webhook idempotency key |
+| `EmailOutbox` (to, subject, html, text, attachments, attempts, sent_at, last_error) | NFR-06 retry queue |
+| `ReminderSent` (event, recipient_email, kind[48h,3h]) unique | FR-07 no double-sending |
+| `PageView` (path, object_type, object_id, date, count) unique per day | FR-15 page views |
+| `football.Tournament` (series 1:1, format, squad_min/max, registration_deadline, rules, pitches) | Per-tournament settings (FT-02, §12) |
+| `Match.next_match` + `next_slot[home|away]` | Bracket progression (FT-07) |
+| `Election.officers` M2M User | "Their election only" (§7B) |
+| `Election.status`, `Position.vote_scope` | Already in the spec; the models leave room for a future `voting` app (EL-09) |
+| `Result` edits | Allowed only through a view that writes an AuditLog entry; the admin is read-only once published |
+
+Permissions: roles are Django groups (`Organiser`, `Treasurer`, `Approver`, `Election Officer`). The Super-admin is `is_superuser`. Object-level checks live in `<app>/permissions.py` functions, for example `can_view_attendees(user, event)`, and are tested directly. Views use one `require(perm_fn)` decorator, and anything without an explicit check is denied.
+
+## 4. URLs
+
+```
+/                                      home
+/events/  ?view=month|list&type=&audience=&month=YYYY-MM
+/events/<slug>/                        event page
+/events/<slug>/calendar.ics            .ics
+/events/<slug>/rsvp/                   RSVP (free)
+/events/<slug>/tickets/                buy tickets
+/career-week-2027/                     series overview (generic: /<series-slug>/ resolved via EventSeries)
+/career-week-2027/fair/                Fair
+/career-week-2027/fair/exhibitors/     exhibitor directory (?q=)
+/career-week-2027/dinner/              Dinner & Awards
+/career-week-2027/get-involved/        four actions + tiers + enquiry
+/career-week-2027/donate/              donation form
+/career-week-2027/submit-project/      student project submission (login)
+/projects/<slug>/
+/partners/                             tiers, sponsors, enquiry
+/sponsors/<slug>/                      sponsor profile (Gold/Platinum)
+/orders/<reference>/                   order status / manual-payment instructions / success
+/tickets/<code>/                       e-ticket (+ /tickets/<code>/qr.png, /ticket.pdf)
+/payments/return/<provider>/           browser return → triggers verify()
+/payments/webhook/<provider>/          signed webhook (csrf_exempt, signature checked)
+/football/<year>/                      tournament (table, fixtures, bracket, stats tabs)
+/football/<year>/teams/<slug>/
+/football/<year>/matches/<id>/         (+ /score-fragment/ for HTMX polling)
+/football/<year>/register/             team registration (login)
+/decides/<year>/                       election timeline
+/decides/<year>/positions/<id>/        candidates (random order) + /compare/
+/decides/<year>/candidates/<id>/
+/decides/<year>/results/
+/archive/                              past events and series
+/search/?q=
+/privacy/
+/accounts/login/ logout/ signup/ password-reset/...
+/manage/                               dashboard (role-aware)
+/manage/events/ new/ <slug>/edit/ submit/ approve/ reject/
+/manage/events/<slug>/attendees/ (.csv)  announcements/  checkin/
+/manage/projects/                      accept/reject submissions
+/manage/payments/ offline/new/ contributions/<event>/ donations/ exports/*.csv
+/manage/sponsors/ enquiries/
+/manage/football/<year>/ fixtures, live score entry, team approvals
+/manage/decides/<year>/ positions, candidate approvals, results
+/manage/impact/<event|series>/         print-friendly report
+/admin/                                Super-admin only
+```
+
+The spec's URLs are kept exactly (`/career-week-2027/…`). They are served by a generic `/<series_slug>/` route, so next year's `career-week-2028` needs no code change. "Career Week" pages are chosen by `EventSeries.kind = career_week`, not by the slug.
+
+## 5. Risks and how each is handled
+
+1. **Overselling under concurrency.** Lock the `TicketType` row with `select_for_update` inside `transaction.atomic`, and count paid plus unexpired pending orders. Tested with threads against PostgreSQL.
+2. **Webhook/verify races** (both arrive at once). Lock the `Order` row, and a unique `provider_event_id` makes it idempotent. Tickets are issued only on the pending→paid transition, and the amount and currency are checked against the order.
+3. **Flutterwave sandbox access.** The adapter is built against the documented API and tested with recorded fixtures. A live sandbox run needs test keys from you (env vars only). Pesapal-ready method names: `start` / `verify` / `handle_webhook`, plus `initiate_payment` / `query_status` aliases.
+4. **Weight budget (< 500 KB, Lighthouse ≥ 85).** No web fonts (system font stack), purged Tailwind (~15 KB), deferred HTMX, WebP thumbnails generated on upload (Pillow) with `srcset`. Lighthouse is checked manually in Milestone 9; CI only checks the page-size budget in a test.
+5. **"Works without JS" vs HTMX live scores.** Progressive enhancement: the match page renders fully on the server and has a "Refresh" link. HTMX polling is an add-on. Check-in without JS uses the manual code form.
+6. **Personal data.** Attendee views and CSVs go through `can_view_attendees`. Consent checkbox on every personal-data form, and a retention note on the privacy page. Seed data is fictional.
+7. **Email deliverability on campus.** Every email goes through the outbox with retry. Ticket links also appear on the success page, so a lost email doesn't lose the ticket.
+8. **Handover each year.** Seed and settings are data-driven (series, tiers, tournaments, elections), and HANDOVER.md has a checklist: rotate the Super-admin, reassign groups, create the next series.
+9. **Election neutrality.** Candidate order is shuffled server-side per request, and every candidate uses one card template. The Home view never queries candidates (tested). The sponsor context processor is disabled on `/decides/`.
+10. **Docker on this machine.** The folder name has a trailing space. Handled by the explicit compose `name:` and quoted paths in the Makefile.
+
+## 6. Open questions (money, permissions, personal data)
+
+Each has a **proposed default**. I'll use the default unless you say otherwise.
+
+**Q1. Sponsorship progress bar: what counts as "raised"?**
+Default: only `paid` sponsorships count toward the bar. `pledged` is shown as a lighter second segment labelled "pledged". In-kind sponsorships count at their declared `amount_ugx` value, which the Treasurer enters.
+
+**Q2. FR-08 "who has and has not paid": where does the expected list come from?**
+The spec has no list of finalists.
+Default: a `ContributionRoster` that the Treasurer uploads by CSV (name, reg no., email, expected amount). A payment is matched to a roster entry by reg number. The per-student amount is an open setting, since UGX 28,000,000 ÷ number of finalists isn't given.
+
+**Q3. Manual-payment orders vs. the 15-minute stock hold.**
+With ManualProvider, an order waits for the Treasurer, which can take days, but the spec holds stock for only 15 minutes.
+Default: gateway orders hold for 15 minutes; manual orders hold for 72 hours (a setting). After that they expire and stock is released. The Treasurer can still record payment on an expired order if stock remains; if not, they're warned.
+
+**Q4. Do donations count toward the contribution target or the sponsorship bar?**
+Default: neither. Donations show as their own total on the series page and in the treasurer dashboard.
+
+**Q5. `get_up_next` "preferring the featured series".**
+Default: if the featured series has any published event that hasn't ended, return the earliest one, even if a non-series event starts sooner. Otherwise return the earliest published event that hasn't ended. Elections and football events are included only when no featured-series event is pending.
+
+**Q6. Finalist tickets and reg numbers.**
+Default: the reg number must match the roster from Q2, if a roster exists, and one Finalist ticket is allowed per reg number. With no roster, a required field with a format check only.
+
+**Q7. Refunds.**
+The `refunded` status exists, but no flow is specified.
+Default: the Treasurer can mark an order refunded (audited), which voids its tickets. The money is returned outside the site. Gateway refunds go in GAPS.md.
+
+**Q8. Who can create Organiser/Treasurer accounts?**
+Default: the Super-admin only, through the Django admin. Students self-register through `/accounts/signup/`, which gives the Student role. Sign-up is open to any email; restricting it to student email addresses (e.g. `@students.mak.ac.ug`) is a setting, off by default.
+
+**Q9. Football head-to-head tie-breaker when 3+ teams are level.**
+Default: build a mini-table of matches among only the tied teams (points, then GD, then GF). If teams are still level, sort by name, and show a "decided by organisers" note.
+
+**Q10. Repository and CI.**
+There's no git repo yet. Default: `git init` on branch `main` and a GitHub Actions workflow. Nothing is pushed anywhere unless you add a remote.
+
+## 7. Milestone 1 scope (after approval)
+
+- Repo, `.gitignore`, `.env.example`, settings split, compose, Makefile, CI workflow
+- Custom User with email login, the role groups (data migration), permissions module skeleton, `TimeStampedModel`, AuditLog, SiteSettings, EmailOutbox
+- Base layout (360 px first, neutral theme, skip link, nav, footer with privacy link), privacy page, Home shell
+- Tests: user creation, email login, role groups exist, deny-by-default decorator, home renders
+- Commit, then stop and summarise.

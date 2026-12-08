@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+from typing import Any
+
+from django.conf import settings
+from django.core.validators import MinValueValidator
+from django.db import models
+
+
+class TimeStampedModel(models.Model):
+    """Every model in the project gets created_at and updated_at (spec §5)."""
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class SiteSettings(TimeStampedModel):
+    """Singleton (pk=1) for values the committee changes without a code release."""
+
+    site_name = models.CharField(max_length=100, default="CoCIS Events Hub")
+    tagline = models.CharField(
+        max_length=200, default="Every CoCIS student event, in one place.", blank=True
+    )
+    contact_email = models.EmailField(default="events@example.com")
+    facebook_url = models.URLField(blank=True)
+    x_url = models.URLField("X (Twitter) URL", blank=True)
+    instagram_url = models.URLField(blank=True)
+    linkedin_url = models.URLField(blank=True)
+    whatsapp_url = models.URLField("WhatsApp channel URL", blank=True)
+
+    # Feature switches (§12 placeholders)
+    branding_enabled = models.BooleanField(
+        default=False,
+        help_text="Show CoCIS / Makerere branding. Keep off until the College approves its use.",
+    )
+    show_sponsorship_bar = models.BooleanField(default=True)
+    show_contribution_bar = models.BooleanField(default=True)
+    election_results_enabled = models.BooleanField(
+        default=False,
+        help_text="Allow official election results on the site. Off until the electoral "
+        "commission approves.",
+    )
+    signup_email_domain = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="If set (e.g. students.mak.ac.ug), only emails on this domain can sign up.",
+    )
+
+    # Payments and donations
+    donation_presets = models.CharField(
+        max_length=100,
+        default="20000,50000,100000",
+        help_text="Comma-separated UGX amounts shown as donation buttons.",
+    )
+    donation_minimum_ugx = models.PositiveBigIntegerField(
+        default=5000, validators=[MinValueValidator(1)]
+    )
+    gateway_order_hold_minutes = models.PositiveIntegerField(
+        default=15, help_text="How long a pending online order reserves its tickets."
+    )
+    manual_order_hold_hours = models.PositiveIntegerField(
+        default=72, help_text="How long a pending manual-payment order reserves its tickets."
+    )
+    manual_payment_instructions = models.TextField(
+        default="Pay the order total by Mobile Money or bank transfer to the committee "
+        "treasurer, quoting your order reference. Your tickets are emailed once the "
+        "treasurer confirms payment.",
+    )
+
+    class Meta:
+        verbose_name = "site settings"
+        verbose_name_plural = "site settings"
+
+    def __str__(self) -> str:
+        return "Site settings"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.pk = 1
+        if self._state.adding:
+            existing = (
+                SiteSettings.objects.filter(pk=1).values_list("created_at", flat=True).first()
+            )
+            if existing is not None:
+                self.created_at = existing
+                self._state.adding = False
+        super().save(*args, **kwargs)
+
+    def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
+        return (0, {})  # the singleton is never deleted
+
+    @classmethod
+    def load(cls) -> SiteSettings:
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def donation_preset_amounts(self) -> list[int]:
+        amounts = []
+        for part in self.donation_presets.split(","):
+            part = part.strip().replace(",", "")
+            if part.isdigit():
+                amounts.append(int(part))
+        return amounts
+
+
+class AuditLog(models.Model):
+    """Append-only record of changes to payments, roles and event status (spec §4)."""
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_entries",
+    )
+    action = models.CharField(max_length=100)
+    object_type = models.CharField(max_length=100)
+    object_id = models.CharField(max_length=64)
+    changes = models.JSONField(default=dict, blank=True)
+    at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-at"]
+        indexes = [models.Index(fields=["object_type", "object_id"])]
+
+    def __str__(self) -> str:
+        return f"{self.at:%Y-%m-%d %H:%M} {self.action} {self.object_type}#{self.object_id}"
+
+
+class EmailOutbox(TimeStampedModel):
+    """DB-backed email queue with retry (NFR-06)."""
+
+    to = models.JSONField(help_text="List of recipient addresses.")
+    subject = models.CharField(max_length=255)
+    body_text = models.TextField()
+    body_html = models.TextField(blank=True)
+    attachments = models.JSONField(
+        default=list, blank=True, help_text="List of {filename, mimetype, content_b64}."
+    )
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "queued email"
+        verbose_name_plural = "email outbox"
+
+    def __str__(self) -> str:
+        return f"{self.subject} → {', '.join(self.to)}"

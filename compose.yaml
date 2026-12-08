@@ -1,0 +1,76 @@
+# The folder name may contain spaces, so the project name is set explicitly.
+name: cocis-events-hub
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cocis
+      POSTGRES_USER: cocis
+      POSTGRES_PASSWORD: cocis
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cocis -d cocis"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    command: ["sh", "scripts/dev-entrypoint.sh"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://cocis:cocis@db:5432/cocis
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Runs the scheduled jobs (email retries, reminders, order expiry) every 15 minutes.
+  # Start with: docker compose --profile cron up -d
+  cron:
+    build: .
+    profiles: ["cron"]
+    command: ["sh", "scripts/cron-loop.sh"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://cocis:cocis@db:5432/cocis
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Daily pg_dump into ./backups, keeping 14 days.
+  # Start with: docker compose --profile backup up -d
+  backup:
+    image: postgres:16
+    profiles: ["backup"]
+    environment:
+      PGHOST: db
+      PGUSER: cocis
+      PGPASSWORD: cocis
+      PGDATABASE: cocis
+      KEEP_DAYS: "14"
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+    command: ["sh", "/backup-loop.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

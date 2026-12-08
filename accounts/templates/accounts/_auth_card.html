@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}{{ page_title }} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-md">
+  <h1 class="text-2xl">{% block heading %}{% endblock %}</h1>
+  <div class="card mt-4">{% block card %}{% endblock %}</div>
+  {% block below %}{% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% comment %}Open Graph / Twitter tags (FR-04). Pages pass og_title, og_description, og_image (absolute URL).{% endcomment %}
+<meta property="og:site_name" content="{{ site_settings.site_name }}">
+<meta property="og:type" content="{{ og_type|default:'website' }}">
+<meta property="og:title" content="{{ og_title|default:site_settings.site_name }}">
+<meta property="og:description" content="{{ og_description|default:site_settings.tagline }}">
+<meta property="og:url" content="{{ site_url }}{{ request.path }}">
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+<meta name="twitter:card" content="{% if og_image %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:title" content="{{ og_title|default:site_settings.site_name }}">
+<meta name="twitter:description" content="{{ og_description|default:site_settings.tagline }}">
+{% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
