@@ -15,6 +15,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
 
+from archive.context import series_gallery
+from core.pageviews import record_view
 from core.sharing import og_context, share_links
 from sponsors.visibility import logos_for, presented_by
 
@@ -81,6 +83,7 @@ def latest(request: HttpRequest) -> HttpResponse:
 def tournament_page(request: HttpRequest, year: int) -> HttpResponse:
     t = _tournament(request, year)
     now = timezone.now()
+    record_view(request, t.series)
     final = services.final_match(t)
     champ = services.champion(t)
     scorers = list(services.top_scorers(t, limit=5))
@@ -103,6 +106,7 @@ def tournament_page(request: HttpRequest, year: int) -> HttpResponse:
                 .order_by("-kickoff_at")[:4]
             ),
             registration_open=t.registration_open(now),
+            gallery=series_gallery(t.series),
             share=share_links(t.get_absolute_url(), t.name),
             **og_context(t.name, f"Fixtures, results and tables for {t.name}."),
         ),

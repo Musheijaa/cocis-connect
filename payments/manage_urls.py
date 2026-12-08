@@ -9,6 +9,8 @@ urlpatterns = [
     path("payments/orders/<str:reference>/", views.order_detail, name="order"),
     path("payments/orders/<str:reference>/refund/", views.order_refund, name="refund"),
     path("payments/donations/", views.donations, name="donations"),
+    path("payments/exports/payments.csv", views.export_payments, name="export_payments"),
+    path("payments/exports/donations.csv", views.export_donations, name="export_donations"),
     path(
         "payments/donations/<str:reference>/received/",
         views.donation_received,

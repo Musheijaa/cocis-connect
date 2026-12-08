@@ -91,7 +91,7 @@ Every view under `/manage/` must use `core.permissions.require(...)`, and a test
 
 ## Scheduled jobs
 
-`send_outbox` (email retries) runs every 15 minutes. `send_reminders` and `expire_orders` join it in later milestones. With Docker, start them with `docker compose --profile cron up -d`.
+`send_outbox` (email retries), `send_reminders` (48 h and 3 h event reminders, never sent twice) and `expire_orders` (release unpaid ticket holds) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`.
 
 ## Backups
 

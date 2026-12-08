@@ -1,0 +1,15 @@
+{% load media %}
+{% if photos %}
+<ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+  {% for photo in photos %}
+  <li>
+    <figure>
+      <a href="{{ photo.image.url }}" class="block overflow-hidden rounded-md bg-slate-100">{% picture photo.image photo.renditions photo.alt_text sizes="(min-width: 1024px) 25vw, 50vw" css="aspect-[4/3] w-full object-cover" %}</a>
+      {% if photo.caption %}<figcaption class="mt-1 text-sm text-slate-700">{{ photo.caption }}</figcaption>{% endif %}
+    </figure>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-slate-700">{{ empty|default:"Photos will appear here soon." }}</p>
+{% endif %}

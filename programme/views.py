@@ -7,6 +7,8 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from archive.context import series_gallery
+from core.pageviews import record_view
 from core.permissions import require, signed_in
 from core.sharing import og_context, share_links
 from events.calendar import countdown_text
@@ -39,6 +41,7 @@ def series_page(request: HttpRequest, series_slug: str) -> HttpResponse:
     if series.kind != EventSeries.Kind.CAREER_WEEK:
         return generic_series(request, series)
     now = timezone.now()
+    record_view(request, series)
     ctx = career_week_context(series, "overview", now)
     up_next = ctx["series_up_next"]
     timeline = [e for e in (ctx["fair"], ctx["dinner"]) if e is not None]
@@ -48,6 +51,7 @@ def series_page(request: HttpRequest, series_slug: str) -> HttpResponse:
         sponsorship=progress.sponsorship_progress(series),
         contributions=progress.contribution_progress(series),
         winners=_winners(ctx["dinner"]) if ctx["is_recap"] else [],
+        gallery=series_gallery(series) if ctx["is_recap"] else [],
         share=share_links(series.get_absolute_url(), series.name),
         **og_context(series.name, series.description[:200], _series_image(series)),
     )
@@ -163,6 +167,8 @@ def project_detail(request: HttpRequest, slug: str) -> HttpResponse:
     project = get_object_or_404(Project.objects.select_related("event__series"), slug=slug)
     if not can_view_project(request.user, project):
         raise Http404
+    if project.status == Project.Status.ACCEPTED:
+        record_view(request, project)
     series = project.event.series
     ctx = (
         career_week_context(series, "fair")

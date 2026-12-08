@@ -272,3 +272,22 @@ class EmailOutbox(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.subject} → {', '.join(self.to)}"
+
+
+class PageView(models.Model):
+    """FR-15: a per-day counter per page object. No cookies, IPs or user data (no tracking)."""
+
+    object_type = models.CharField(max_length=40)
+    object_id = models.PositiveBigIntegerField()
+    date = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["object_type", "object_id", "date"], name="pageview_one_row_per_day"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.object_type}:{self.object_id} {self.date} = {self.count}"

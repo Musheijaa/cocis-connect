@@ -14,7 +14,7 @@
 <body class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
-  <div class="bg-brand-900 text-xs text-brand-100">
+  <div class="bg-brand-900 text-xs text-brand-100 print:hidden">
     <div class="container-page flex min-h-8 items-center justify-between gap-4">
       <ul class="flex items-center gap-4">
         <li><a class="footer-link inline-flex items-center gap-1.5" href="mailto:{{ site_settings.contact_email }}"><span class="size-3.5">{% include "core/partials/icon.html" with name="mail" %}</span>{{ site_settings.contact_email }}</a></li>
@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <header class="bg-white shadow-sm">
+  <header class="bg-white shadow-sm print:hidden">
     <div class="container-page flex min-h-16 items-center justify-between gap-4 py-2">
       <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 text-ink no-underline hover:no-underline">
         {% if site_settings.show_brand_logo %}
@@ -58,7 +58,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="mt-12 bg-brand-900 text-sm text-brand-100 {% block footer_class %}{% endblock %}">
+  <footer class="mt-12 print:hidden bg-brand-900 text-sm text-brand-100 {% block footer_class %}{% endblock %}">
     <div class="accent-stripe" aria-hidden="true"></div>
     <div class="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
       <div>
@@ -73,6 +73,7 @@
           {% if site_settings.featured %}<li><a class="footer-link" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name }}</a></li>{% endif %}
           {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football tournament</a></li>{% endif %}
           <li><a class="footer-link" href="{% url 'elections:decides' %}">Student elections</a></li>
+          <li><a class="footer-link" href="{% url 'archive:archive' %}">Archive</a></li>
           <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
         </ul>
       </nav>

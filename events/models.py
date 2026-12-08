@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
 
@@ -312,3 +313,53 @@ class Announcement(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.title
+
+
+class RSVP(TimeStampedModel):
+    """FR-06: a place at a free event. One per email per event."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="rsvps")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="rsvps",
+    )
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    reg_number = models.CharField("registration number", max_length=30, blank=True)
+    attended = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "RSVP"
+        constraints = [
+            models.UniqueConstraint("event", Lower("email"), name="rsvp_one_per_email_per_event")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.name} – {self.event}"
+
+
+class ReminderSent(models.Model):
+    """FR-07: one row per (event, email, window), so reminders are never sent twice."""
+
+    class Kind(models.TextChoices):
+        H48 = "48h", "48 hours before"
+        H3 = "3h", "3 hours before"
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="reminders_sent")
+    recipient_email = models.EmailField()
+    kind = models.CharField(max_length=3, choices=Kind.choices)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "recipient_email", "kind"], name="reminder_once_per_window"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {self.recipient_email} {self.event}"

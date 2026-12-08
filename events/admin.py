@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Announcement, Event, EventSeries, ProgrammeItem
+from .models import RSVP, Announcement, Event, EventSeries, ProgrammeItem, ReminderSent
 
 
 @admin.register(EventSeries)
@@ -42,3 +42,19 @@ class EventAdmin(admin.ModelAdmin):
     )
     filter_horizontal = ("co_organisers",)
     inlines = [ProgrammeItemInline, AnnouncementInline]
+
+
+@admin.register(RSVP)
+class RSVPAdmin(admin.ModelAdmin):
+    list_display = ("name", "email", "event", "attended", "created_at")
+    list_filter = ("event", "attended")
+    search_fields = ("name", "email", "reg_number")
+
+
+@admin.register(ReminderSent)
+class ReminderSentAdmin(admin.ModelAdmin):
+    list_display = ("event", "recipient_email", "kind", "at")
+    list_filter = ("kind",)
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        return False

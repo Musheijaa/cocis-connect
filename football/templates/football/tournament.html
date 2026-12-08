@@ -56,6 +56,13 @@
   </section>
   {% endif %}
 
+  {% if gallery %}
+  <section aria-labelledby="gallery-h">
+    <h2 id="gallery-h" class="text-xl">Gallery</h2>
+    <div class="mt-3">{% include "archive/partials/gallery.html" with photos=gallery %}</div>
+  </section>
+  {% endif %}
+
   {% include "sponsors/partials/logo_strip.html" with heading="Tournament partners" %}
   {% include "core/partials/share_buttons.html" %}
 </div>

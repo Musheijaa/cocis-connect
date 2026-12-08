@@ -74,6 +74,17 @@
       </section>
       {% endif %}
 
+      {% if rsvp_form %}
+      <section id="rsvp" class="card scroll-mt-24" aria-labelledby="rsvp-heading">
+        <h2 id="rsvp-heading" class="text-xl">Free event: save your place</h2>
+        <p class="mt-1 text-slate-700">No account needed. We'll email a confirmation and remind you before it starts.</p>
+        <form method="post" action="{% url 'events:rsvp' event.slug %}" class="mt-4" novalidate>{% csrf_token %}
+          {% include "core/partials/form.html" with form=rsvp_form %}
+          <button class="btn btn-primary" type="submit">RSVP</button>
+        </form>
+      </section>
+      {% endif %}
+
       {% if election %}{% include "elections/event_section.html" %}{% endif %}
 
       {% if announcements %}
@@ -116,10 +127,22 @@
       {% endif %}
 
       {% if is_past %}
-      <section id="gallery" aria-labelledby="gallery-heading">
-        <h2 id="gallery-heading" class="text-xl">Gallery and recap</h2>
-        <p class="mt-3 text-slate-700">Photos from this event will appear here.</p>
+      {% if event_winners %}
+      <section aria-labelledby="winners-heading">
+        <h2 id="winners-heading" class="text-xl">Winners</h2>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+          {% for category, people in event_winners %}
+          <li class="card"><p class="text-sm font-semibold uppercase tracking-wider text-slate-600">{{ category.name }}</p>
+            {% for n in people %}<p class="mt-1 font-semibold">{{ n.name }}{% if n.project %} · <a class="font-normal" href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a>{% endif %}</p>{% endfor %}</li>
+          {% endfor %}
+        </ul>
       </section>
+      {% endif %}
+      <section id="gallery" class="scroll-mt-24" aria-labelledby="gallery-heading">
+        <h2 id="gallery-heading" class="text-xl">Gallery</h2>
+        <div class="mt-3">{% include "archive/partials/gallery.html" with photos=gallery %}</div>
+      </section>
+      {% if presented_by or sponsor_logos %}<p class="text-slate-700">Thank you to the sponsors who made this event possible.</p>{% endif %}
       {% endif %}
     </div>
 

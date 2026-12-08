@@ -4,16 +4,21 @@ from __future__ import annotations
 
 from datetime import date
 
+from django.contrib import messages
 from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
+from django_ratelimit.decorators import ratelimit
 
+from core.pageviews import record_view
 from core.sharing import og_context, share_links
 
 from . import calendar as cal
 from .forms import EventFilterForm
 from .models import Event, EventSeries
 from .permissions import can_preview_event, can_view_event
+from .rsvp import RSVPForm, create_rsvp, rsvp_open
 
 
 def _listing_queryset(filters: dict[str, str]):
@@ -79,9 +84,22 @@ def _get_visible_event(request: HttpRequest, slug: str) -> Event:
     return event
 
 
-def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
+def _rsvp_initial(request: HttpRequest) -> dict[str, str]:
+    user = request.user
+    if not user.is_authenticated:
+        return {}
+    return {"name": user.full_name, "email": user.email, "reg_number": user.reg_number}
+
+
+def event_detail(
+    request: HttpRequest, slug: str, rsvp_form: RSVPForm | None = None, status: int = 200
+) -> HttpResponse:
     event = _get_visible_event(request, slug)
     now = timezone.now()
+    if event.is_public:
+        record_view(request, event)
+    from archive.context import past_event_extras
+
     cover_url = event.cover_image.url if event.cover_image else ""
     from elections.context import election_context
     from sponsors.visibility import event_sponsors
@@ -98,6 +116,12 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "ticket_types": types_on_sale(event, now),
         "election": election_context(event),
         "announcements": list(event.announcements.live(now)),
+        "rsvp_form": (
+            rsvp_form or RSVPForm(event=event, initial=_rsvp_initial(request))
+            if rsvp_open(event, now)
+            else None
+        ),
+        **(past_event_extras(event) if event.has_ended(now) else {}),
         "organisers": event.organisers,
         "is_past": event.has_ended(now),
         "is_live": event.has_started(now) and not event.has_ended(now),
@@ -106,7 +130,28 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "share": share_links(event.get_absolute_url(), event.title),
         **og_context(event.title, event.summary, cover_url, og_type="article"),
     }
-    return render(request, "events/event_detail.html", context)
+    return render(request, "events/event_detail.html", context, status=status)
+
+
+@require_POST
+@ratelimit(key="ip", rate="20/h", method="POST", block=True)
+def event_rsvp(request: HttpRequest, slug: str) -> HttpResponse:
+    """FR-06. No account needed (FR-06 asks only for name, email and an optional reg no.)."""
+    event = _get_visible_event(request, slug)
+    if not rsvp_open(event):
+        messages.error(request, "RSVPs are closed for this event.")
+        return redirect(event)
+    form = RSVPForm(request.POST, event=event)
+    if form.is_valid():
+        if create_rsvp(form, request.user) is None:
+            form.add_error("email", "This email address already has a place at this event.")
+        else:
+            messages.success(
+                request,
+                "You're on the list. We've emailed you a confirmation and will remind you before it starts.",
+            )
+            return redirect(f"{event.get_absolute_url()}#rsvp")
+    return event_detail(request, slug, rsvp_form=form, status=400)
 
 
 def event_ics(request: HttpRequest, slug: str) -> HttpResponse:

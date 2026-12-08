@@ -176,3 +176,83 @@ def event_reject(request: HttpRequest, slug: str) -> HttpResponse:
             "button": "Reject and notify organisers",
         },
     )
+
+
+# --- FR-13 announcements ---------------------------------------------------------------------
+
+
+@require(perms.event_check(perms.is_event_organiser))
+def announcements(request: HttpRequest, slug: str, pk: int | None = None) -> HttpResponse:
+    """List, create and edit the event's announcements (organisers of this event only)."""
+    from .forms import AnnouncementForm
+    from .models import Announcement
+
+    event = get_object_or_404(Event, slug=slug)
+    instance = get_object_or_404(Announcement, pk=pk, event=event) if pk else None
+    form = AnnouncementForm(request.POST or None, instance=instance)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.event = event
+        item.save()
+        messages.success(request, "Announcement saved.")
+        return redirect("events_manage:announcements", slug=event.slug)
+    return render(
+        request,
+        "events/manage/announcements.html",
+        {"event": event, "form": form, "editing": instance, "items": event.announcements.all()},
+    )
+
+
+@require_POST
+@require(perms.event_check(perms.is_event_organiser))
+def announcement_delete(request: HttpRequest, slug: str, pk: int) -> HttpResponse:
+    from .models import Announcement
+
+    get_object_or_404(Announcement, pk=pk, event__slug=slug).delete()
+    messages.success(request, "Announcement deleted.")
+    return redirect("events_manage:announcements", slug=slug)
+
+
+# --- Attendees and FR-09 exports ---------------------------------------------------------------
+
+
+@require(perms.event_check(perms.can_view_attendees))
+def attendees(request: HttpRequest, slug: str) -> HttpResponse:
+    from tickets.models import Order, Ticket
+
+    event = get_object_or_404(Event, slug=slug)
+    tickets = Ticket.objects.filter(
+        ticket_type__event=event, is_void=False, order__status=Order.Status.PAID
+    ).select_related("ticket_type", "order")
+    return render(
+        request,
+        "events/manage/attendees.html",
+        {"event": event, "rsvps": event.rsvps.all(), "tickets": tickets},
+    )
+
+
+@require_POST
+@require(perms.event_check(perms.can_view_attendees))
+def rsvp_attended(request: HttpRequest, slug: str, pk: int) -> HttpResponse:
+    from .models import RSVP
+
+    rsvp = get_object_or_404(RSVP, pk=pk, event__slug=slug)
+    rsvp.attended = request.POST.get("attended") == "1"
+    rsvp.save(update_fields=["attended", "updated_at"])
+    return redirect("events_manage:attendees", slug=slug)
+
+
+EXPORTS = {"attendees": "attendees_csv", "tickets": "tickets_csv", "payments": "payments_csv"}
+
+
+@require(perms.event_check(perms.can_view_attendees))
+def export(request: HttpRequest, slug: str, kind: str) -> HttpResponse:
+    from django.http import Http404
+
+    from . import exports
+
+    if kind not in EXPORTS:
+        raise Http404
+    event = get_object_or_404(Event, slug=slug)
+    audit(request.user, "export.downloaded", event, changes={"kind": kind})
+    return getattr(exports, EXPORTS[kind])(event)

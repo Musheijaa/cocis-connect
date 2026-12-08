@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block title %}Attendees · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <p class="eyebrow"><a href="{% url 'events_manage:list' %}">My events</a> · <a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl">Attendees</h1>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:export' event.slug 'attendees' %}">Attendees CSV</a>
+      <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:export' event.slug 'tickets' %}">Tickets CSV</a>
+      <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:export' event.slug 'payments' %}">Payments CSV</a>
+    </div>
+  </div>
+  <p class="mt-2 text-sm text-slate-700">Personal data: use it only to run this event, and delete downloaded files afterwards (privacy notice).</p>
+
+  <section class="mt-6" aria-labelledby="rsvp-h">
+    <h2 id="rsvp-h" class="text-lg">RSVPs ({{ rsvps|length }})</h2>
+    <div class="mt-2 overflow-x-auto"><table class="w-full bg-white text-sm">
+      <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Name</th><th scope="col" class="p-2">Email</th><th scope="col" class="p-2">Reg no.</th><th scope="col" class="p-2">Attended</th></tr></thead>
+      <tbody>{% for r in rsvps %}<tr class="border-b border-slate-100"><td class="p-2">{{ r.name }}</td><td class="p-2">{{ r.email }}</td><td class="p-2">{{ r.reg_number }}</td>
+        <td class="p-2"><form method="post" action="{% url 'events_manage:rsvp_attended' event.slug r.pk %}">{% csrf_token %}<input type="hidden" name="attended" value="{% if r.attended %}0{% else %}1{% endif %}"><button type="submit" class="btn btn-secondary min-h-9 text-sm" aria-label="{% if r.attended %}Mark {{ r.name }} as not attended{% else %}Mark {{ r.name }} as attended{% endif %}">{% if r.attended %}✓ Yes{% else %}Mark attended{% endif %}</button></form></td></tr>
+      {% empty %}<tr><td colspan="4" class="p-2 text-slate-600">No RSVPs.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+
+  <section class="mt-6" aria-labelledby="tix-h">
+    <h2 id="tix-h" class="text-lg">Ticket holders ({{ tickets|length }})</h2>
+    <div class="mt-2 overflow-x-auto"><table class="w-full bg-white text-sm">
+      <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Holder</th><th scope="col" class="p-2">Type</th><th scope="col" class="p-2">Buyer email</th><th scope="col" class="p-2">Code</th><th scope="col" class="p-2">Checked in</th></tr></thead>
+      <tbody>{% for t in tickets %}<tr class="border-b border-slate-100"><td class="p-2">{{ t.holder_name }}{% if t.reg_number %} <span class="text-slate-600">({{ t.reg_number }})</span>{% endif %}</td><td class="p-2">{{ t.ticket_type.name }}</td><td class="p-2">{{ t.order.email }}</td><td class="p-2 font-mono">{{ t.code }}</td><td class="p-2">{{ t.checked_in_at|date:"j M, H:i"|default:"–" }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="p-2 text-slate-600">No tickets sold.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

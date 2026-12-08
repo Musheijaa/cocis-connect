@@ -84,6 +84,7 @@ def privacy(request: HttpRequest) -> HttpResponse:
 @require(committee_member)
 def manage_dashboard(request: HttpRequest) -> HttpResponse:
     user = request.user
+    from archive.permissions import can_view_impact
     from events.models import Event, EventSeries
     from programme.permissions import can_manage_dinner, can_manage_fair
 
@@ -100,7 +101,13 @@ def manage_dashboard(request: HttpRequest) -> HttpResponse:
         "is_treasurer": has_role(user, Role.TREASURER),
         "is_approver": has_role(user, Role.APPROVER),
         "is_super_admin": is_super_admin(user),
+        "can_view_impact": can_view_impact(user),
         "tournaments": _managed_tournaments(user),
+        "treasurer_events": (
+            Event.objects.published().order_by("-starts_at")[:12]
+            if has_role(user, Role.TREASURER)
+            else []
+        ),
         "contribution_events": (
             Event.objects.filter(contribution_target_ugx__isnull=False).order_by("starts_at")
             if has_role(user, Role.TREASURER)
@@ -117,6 +124,13 @@ def _managed_tournaments(user) -> list:
     return [
         t for t in Tournament.objects.select_related("series") if can_manage_tournament(user, t)
     ]
+
+
+def search_page(request: HttpRequest) -> HttpResponse:
+    from .search import search
+
+    results = search(request.GET.get("q", ""))
+    return render(request, "core/search.html", {"results": results})
 
 
 def ratelimited(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:

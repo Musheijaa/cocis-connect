@@ -1,0 +1,14 @@
+Hello {{ rsvp.name }},
+
+You have a place at {{ event.title }}.
+
+When: {{ event.starts_at|date:"l j F Y, H:i" }} EAT
+Where: {{ event.venue }}{% if event.map_url %}
+Map: {{ event.map_url }}{% endif %}
+
+Event page: {{ site_url }}{{ event.get_absolute_url }}
+Add to your calendar: {{ site_url }}{% url 'events:ics' event.slug %}
+
+We'll remind you 48 hours and 3 hours before it starts. Can't come any more? Reply to this email.
+
+{{ site_settings.site_name }}

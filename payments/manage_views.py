@@ -205,3 +205,109 @@ def roster_payment(request: HttpRequest, slug: str, pk: int) -> HttpResponse:
     else:
         messages.error(request, "Enter an amount and method.")
     return redirect("payments_manage:contributions", slug=event.slug)
+
+
+# --- FR-09 exports (Treasurer: everything) ---------------------------------------------------
+
+
+@require(is_treasurer)
+def export_payments(request: HttpRequest) -> HttpResponse:
+    from core.csvexport import csv_response
+
+    from .models import OfflinePayment
+
+    header = [
+        "kind",
+        "reference",
+        "event",
+        "name",
+        "email",
+        "amount_ugx",
+        "status",
+        "method_or_provider",
+        "provider_ref",
+        "paid_or_recorded_at",
+        "recorded_by",
+        "note",
+    ]
+    rows = [
+        (
+            "Order",
+            o.reference,
+            o.event.title,
+            o.buyer_name,
+            o.email,
+            o.total_ugx,
+            o.get_status_display(),
+            o.provider,
+            o.provider_ref,
+            o.paid_at,
+            "",
+            o.status_note,
+        )
+        for o in Order.objects.select_related("event").order_by("created_at")
+    ]
+    offline = OfflinePayment.objects.select_related(
+        "event", "order__event", "donation", "roster_entry", "recorded_by"
+    ).order_by("created_at")
+    for p in offline:
+        event = p.event or (p.order.event if p.order_id else None)
+        ref = p.order.reference if p.order_id else (p.donation.reference if p.donation_id else "")
+        name = p.roster_entry.full_name if p.roster_entry_id else ""
+        rows.append(
+            (
+                "Offline",
+                ref,
+                event.title if event else "",
+                name,
+                "",
+                p.amount_ugx,
+                "Received",
+                p.get_method_display(),
+                "",
+                p.created_at,
+                p.recorded_by.full_name,
+                p.note,
+            )
+        )
+    return csv_response("payments.csv", header, rows)
+
+
+@require(is_treasurer)
+def export_donations(request: HttpRequest) -> HttpResponse:
+    from core.csvexport import csv_response
+
+    header = [
+        "reference",
+        "series",
+        "name",
+        "email",
+        "phone",
+        "amount_ugx",
+        "anonymous",
+        "message",
+        "status",
+        "provider",
+        "provider_ref",
+        "paid_at",
+        "created_at",
+    ]
+    rows = [
+        (
+            d.reference,
+            d.series.name,
+            d.name,
+            d.email,
+            d.phone,
+            d.amount_ugx,
+            d.is_anonymous,
+            d.message,
+            d.get_status_display(),
+            d.provider,
+            d.provider_ref,
+            d.paid_at,
+            d.created_at,
+        )
+        for d in Donation.objects.select_related("series").order_by("created_at")
+    ]
+    return csv_response("donations.csv", header, rows)

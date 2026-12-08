@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "payments",
     "football",
     "elections",
+    "archive",
 ]
 
 MIDDLEWARE = [

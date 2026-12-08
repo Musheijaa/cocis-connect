@@ -1,0 +1,11 @@
+Hello {{ name }},
+
+{% if kind == "3h" %}{{ event.title }} starts in a few hours, at {{ event.starts_at|date:"H:i" }} EAT today.{% else %}{{ event.title }} is coming up on {{ event.starts_at|date:"l j F, H:i" }} EAT.{% endif %}
+
+Where: {{ event.venue }}{% if event.map_url %}
+Map: {{ event.map_url }}{% endif %}
+{% if event.is_paid %}Bring your e-ticket (on your phone or printed). It's in your order email.
+{% endif %}
+Event page and latest announcements: {{ site_url }}{{ event.get_absolute_url }}
+
+{{ site_settings.site_name }}

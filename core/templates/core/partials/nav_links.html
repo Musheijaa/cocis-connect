@@ -3,6 +3,7 @@
 <li><a class="{{ link_class }}" href="{% url 'events:calendar' %}">Events</a></li>
 {% if site_settings.featured %}<li><a class="{{ link_class }}" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name|cut:"CoCIS " }}</a></li>{% endif %}
 <li><a class="{{ link_class }}" href="{% url 'sponsors:partners' %}">Partners</a></li>
+<li><a class="{{ link_class }}" href="{% url 'core:search' %}">Search</a></li>
 {% if user.is_authenticated %}
   {% if user_is_committee %}<li><a class="{{ link_class }}" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}
   <li>

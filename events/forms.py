@@ -8,7 +8,7 @@ from django.forms import inlineformset_factory
 
 from accounts.roles import Role, has_role
 
-from .models import Event, EventSeries, ProgrammeItem
+from .models import Announcement, Event, EventSeries, ProgrammeItem
 
 DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
 
@@ -140,3 +140,14 @@ class ReasonForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["reason"].required = required
         self.fields["reason"].label = label
+
+
+class AnnouncementForm(forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ["title", "body", "pinned", "published_at"]
+        widgets = {"published_at": DateTimeLocalInput(), "body": forms.Textarea(attrs={"rows": 4})}
+        help_texts = {
+            "pinned": "Pinned announcements also show on the Home page.",
+            "published_at": "Leave as now to post straight away, or pick a later time (EAT).",
+        }
