@@ -11,7 +11,7 @@ from .permissions import committee_member, require
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """FR-01. Sponsor logos by tier arrive in milestone 4."""
+    """FR-01: Up next, featured series, next 6 events, pinned announcements, sponsors by tier."""
     from events.calendar import countdown_text
     from events.models import Announcement, Event
     from events.upnext import get_up_next
@@ -20,7 +20,12 @@ def home(request: HttpRequest) -> HttpResponse:
     site_settings = SiteSettings.load()
     up_next = get_up_next(now)
     upcoming = Event.objects.published().not_ended(now).select_related("series")
+    from sponsors.visibility import logos_for, presented_by
+
+    featured = site_settings.featured_series
     context = {
+        "presented_by": presented_by(featured),
+        "sponsor_logos": logos_for(featured),
         "up_next": up_next,
         "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
         "featured_series": site_settings.featured_series,

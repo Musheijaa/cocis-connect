@@ -88,6 +88,8 @@ def seed_events(stdout=None) -> None:
         owner=organiser,
         co_organisers=[treasurer],
         is_paid=False,
+        budget_ugx=25_690_500,
+        sponsorship_target_ugx=25_690_500,
         **published,
     )
     _programme(
@@ -145,6 +147,9 @@ def seed_events(stdout=None) -> None:
         co_organisers=[treasurer],
         is_paid=True,
         contribution_target_ugx=28_000_000,
+        # Dinner budget 44,100,000 is a placeholder (45,100,000 under review, spec §12).
+        budget_ugx=44_100_000,
+        sponsorship_target_ugx=16_100_000,
         **published,
     )
     _programme(

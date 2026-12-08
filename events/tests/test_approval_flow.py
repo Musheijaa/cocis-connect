@@ -247,14 +247,39 @@ def test_event_form_rejects_end_before_start(client, organiser):
     assert not Event.objects.filter(title="Backwards").exists()
 
 
-def test_contribution_target_field_only_for_treasurer(client, organiser, treasurer):
+@pytest.mark.parametrize(
+    "field", ["budget_ugx", "sponsorship_target_ugx", "contribution_target_ugx"]
+)
+def test_money_fields_only_for_treasurer(client, organiser, treasurer, field):
     client.force_login(organiser)
-    assert (
-        "contribution_target_ugx"
-        not in client.get(reverse("events_manage:create")).content.decode()
-    )
+    assert field not in client.get(reverse("events_manage:create")).content.decode()
     client.force_login(treasurer)
-    assert "contribution_target_ugx" in client.get(reverse("events_manage:create")).content.decode()
+    assert field in client.get(reverse("events_manage:create")).content.decode()
+
+
+def test_organiser_cannot_set_budget_by_posting_it(client, organiser):
+    client.force_login(organiser)
+    client.post(
+        reverse("events_manage:create"),
+        {
+            "title": "Sneaky",
+            "summary": "x",
+            "type": "tech",
+            "audience": "all",
+            "starts_at": "2027-02-01T17:00",
+            "ends_at": "2027-02-01T19:00",
+            "venue": "Lab",
+            "order_in_series": 0,
+            "programme-TOTAL_FORMS": "0",
+            "programme-INITIAL_FORMS": "0",
+            "budget_ugx": "999",
+            "sponsorship_target_ugx": "999",
+            "contribution_target_ugx": "999",
+        },
+    )
+    event = Event.objects.get(title="Sneaky")
+    assert event.budget_ugx is None and event.sponsorship_target_ugx is None
+    assert event.contribution_target_ugx is None
 
 
 def test_students_cannot_open_organiser_area(client, student):

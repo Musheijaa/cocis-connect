@@ -55,6 +55,9 @@ class EventFilterForm(forms.Form):
         return data
 
 
+MONEY_FIELDS = ("budget_ugx", "sponsorship_target_ugx", "contribution_target_ugx")
+
+
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
@@ -73,6 +76,8 @@ class EventForm(forms.ModelForm):
             "cover_image",
             "cover_image_alt",
             "is_paid",
+            "budget_ugx",
+            "sponsorship_target_ugx",
             "contribution_target_ugx",
             "order_in_series",
             "co_organisers",
@@ -107,9 +112,10 @@ class EventForm(forms.ModelForm):
             .order_by("full_name")
         )
         self.fields["co_organisers"].help_text = "Committee members who can also manage this event."
-        # Contribution targets are money decisions: only the Treasurer sets them.
+        # Budgets and targets are money decisions: only the Treasurer sets them.
         if not has_role(user, Role.TREASURER):
-            del self.fields["contribution_target_ugx"]
+            for name in MONEY_FIELDS:
+                del self.fields[name]
         self.fields["cover_image"].widget.attrs[
             "accept"
         ] = "image/jpeg,image/png,image/webp,image/gif"

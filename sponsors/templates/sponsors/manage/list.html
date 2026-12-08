@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+{% load ugx %}
+{% block title %}Sponsorships · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl">Sponsorships</h1>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-secondary" href="{% url 'sponsors_manage:enquiries' %}">Enquiries{% if open_enquiries %} ({{ open_enquiries }} open){% endif %}</a>
+      <a class="btn btn-secondary" href="{% url 'sponsors_manage:sponsor_create' %}">Add sponsor</a>
+      <a class="btn btn-primary" href="{% url 'sponsors_manage:sponsorship_create' %}">Record sponsorship</a>
+    </div>
+  </div>
+  <p class="mt-2 text-slate-700">Sponsorships are paid by invoice and recorded here. Every change is written to the audit log.</p>
+
+  {% for row in series_list %}
+  <section class="mt-8" aria-labelledby="s-{{ row.series.pk }}">
+    <h2 id="s-{{ row.series.pk }}" class="text-xl">{{ row.series.name }}</h2>
+    <p class="text-slate-700">Paid {{ row.paid|ugx }} · Pledged {{ row.pledged|ugx }}</p>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full min-w-[40rem] border-collapse bg-white text-sm">
+        <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Sponsor</th><th scope="col" class="p-2">Tier</th><th scope="col" class="p-2 text-right">Amount</th><th scope="col" class="p-2">Status</th><th scope="col" class="p-2">Budget line</th><th scope="col" class="p-2"><span class="sr-only">Edit</span></th></tr></thead>
+        <tbody>
+          {% for sp in row.sponsorships %}
+          <tr class="border-b border-slate-200">
+            <td class="p-2"><a href="{% url 'sponsors_manage:sponsor_edit' sp.sponsor.slug %}">{{ sp.sponsor.name }}</a>{% if sp.in_kind_description %}<span class="block text-xs text-slate-600">In-kind: {{ sp.in_kind_description }}</span>{% endif %}</td>
+            <td class="p-2">{{ sp.tier.name }}</td>
+            <td class="p-2 text-right tabular-nums">{{ sp.amount_ugx|ugx }}</td>
+            <td class="p-2">{{ sp.get_status_display }}</td>
+            <td class="p-2">{{ sp.allocated_to|default:"–" }}</td>
+            <td class="p-2"><a href="{% url 'sponsors_manage:sponsorship_edit' sp.pk %}">Edit</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% empty %}
+  <p class="card mt-6 text-slate-700">No sponsorships recorded yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

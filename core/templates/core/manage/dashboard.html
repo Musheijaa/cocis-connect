@@ -9,13 +9,13 @@
     {% for series, fair, dinner in career_weeks %}
     <li class="card"><h2 class="font-semibold">{{ series.name }}</h2>
       <ul class="mt-1 space-y-1 text-sm">
-        {% if fair %}<li><a href="{% url 'programme_manage:projects' series.slug %}">Fair projects</a> · <a href="{% url 'programme_manage:pitch_slots' series.slug %}">Pitching schedule</a></li>{% endif %}
+        {% if fair %}<li><a href="{% url 'programme_manage:projects' series.slug %}">Fair projects</a> · <a href="{% url 'programme_manage:pitch_slots' series.slug %}">Pitching schedule</a> · <a href="{% url 'programme_manage:exhibitors' series.slug %}">Exhibitors</a></li>{% endif %}
         {% if dinner %}<li><a href="{% url 'programme_manage:awards' series.slug %}">Award categories and nominees</a></li>{% endif %}
       </ul>
     </li>
     {% endfor %}
     {% if is_approver %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:approvals' %}">Approvals queue</a></h2><p class="mt-1 text-sm text-slate-600">{{ pending_count }} event{{ pending_count|pluralize }} waiting. Publish or reject with a reason.</p></li>{% endif %}
-    {% if is_treasurer %}<li class="card"><h2 class="font-semibold">Payments</h2><p class="mt-1 text-sm text-slate-600">Orders, offline payments, donations and contributions. (Milestone 5)</p></li>{% endif %}
+    {% if is_treasurer %}<li class="card"><h2 class="font-semibold">Payments</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'sponsors_manage:list' %}">Sponsorships and enquiries</a>. Orders, offline payments, donations and contributions arrive in milestone 5.</p></li>{% endif %}
     {% if is_election_officer %}<li class="card"><h2 class="font-semibold">CoCIS Decides</h2><p class="mt-1 text-sm text-slate-600">Positions, candidate approvals and results. (Milestone 7)</p></li>{% endif %}
     {% if is_super_admin %}<li class="card"><h2 class="font-semibold">Site administration</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'admin:index' %}">Open the Django admin</a> to manage users, roles, tiers and site settings.</p></li>{% endif %}
   </ul>

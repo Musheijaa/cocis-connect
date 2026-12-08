@@ -148,3 +148,34 @@ def nominees(request: HttpRequest, series_slug: str, pk: int) -> HttpResponse:
             "back_url": "programme_manage:awards",
         },
     )
+
+
+@require(series_check(can_manage_fair))
+def exhibitors(request: HttpRequest, series_slug: str) -> HttpResponse:
+    from sponsors.forms import ExhibitorFormSet
+    from sponsors.models import Exhibitor
+
+    series = _series(series_slug)
+    fair = series.fair_event
+    formset = ExhibitorFormSet(
+        request.POST or None, queryset=Exhibitor.objects.filter(event=fair), prefix="ex"
+    )
+    if request.method == "POST" and formset.is_valid():
+        with transaction.atomic():
+            for exhibitor in formset.save(commit=False):
+                exhibitor.event = fair
+                exhibitor.save()
+            for exhibitor in formset.deleted_objects:
+                exhibitor.delete()
+        messages.success(request, "Exhibitors saved.")
+        return redirect("programme_manage:exhibitors", series_slug=series.slug)
+    return render(
+        request,
+        "programme/manage/formset_page.html",
+        {
+            "series": series,
+            "formset": formset,
+            "heading": "Career Fair exhibitors",
+            "intro": "Company, booth and roles on offer (one per line). Link a sponsor if they also sponsor.",
+        },
+    )

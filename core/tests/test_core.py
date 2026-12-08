@@ -261,3 +261,36 @@ def test_production_settings_pass_check_deploy():
         timeout=60,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@override_settings(DEBUG=True)
+def test_seed_loads_career_week_facts_from_the_spec():
+    """Spec §2 figures must come through the seed exactly."""
+    from events.models import Event, EventSeries
+    from programme.progress import contribution_progress, sponsorship_progress
+    from sponsors.models import SponsorTier
+
+    call_command("seed", stdout=io.StringIO())
+    series = EventSeries.objects.get(slug="career-week-2027")
+    fair, dinner = series.fair_event, series.dinner_event
+    assert (fair.budget_ugx, fair.sponsorship_target_ugx) == (25_690_500, 25_690_500)
+    assert (dinner.budget_ugx, dinner.sponsorship_target_ugx) == (44_100_000, 16_100_000)
+    assert dinner.contribution_target_ugx == 28_000_000
+    assert fair.budget_ugx + dinner.budget_ugx == 69_790_500
+    assert sponsorship_progress(series).target == 41_790_500
+    assert contribution_progress(series).target == 28_000_000
+    assert (
+        fair.starts_at.date().isoformat() == "2027-03-18"
+        and fair.venue == "CoCIS, Makerere University"
+    )
+    assert (
+        dinner.starts_at.date().isoformat() == "2027-03-20"
+        and dinner.venue == "Arirang Hotel, Kampala"
+    )
+    assert list(SponsorTier.objects.values_list("name", "min_amount_ugx", "max_slots")) == [
+        ("Gold (Lead Sponsor)", 12_000_000, 1),
+        ("Platinum", 6_000_000, 3),
+        ("Silver", 2_000_000, 6),
+        ("Exhibitor", 0, None),
+    ]
+    assert Event.objects.filter(series=series).count() == 2

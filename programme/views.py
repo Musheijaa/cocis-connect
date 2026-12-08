@@ -77,7 +77,7 @@ def generic_series(request: HttpRequest, series: EventSeries) -> HttpResponse:
 
 def fair(request: HttpRequest, series_slug: str) -> HttpResponse:
     series = _career_week(series_slug)
-    ctx = career_week_context(series, "fair")
+    ctx = career_week_context(series, "fair", event=series.fair_event)
     event = ctx["fair"]
     if event is None:
         raise Http404
@@ -127,7 +127,7 @@ def exhibitors(request: HttpRequest, series_slug: str) -> HttpResponse:
 
 def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
     series = _career_week(series_slug)
-    ctx = career_week_context(series, "dinner")
+    ctx = career_week_context(series, "dinner", event=series.dinner_event)
     event = ctx["dinner"]
     if event is None:
         raise Http404
@@ -143,9 +143,14 @@ def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
 
 
 def get_involved(request: HttpRequest, series_slug: str) -> HttpResponse:
+    from sponsors.forms import SponsorEnquiryForm
+    from sponsors.visibility import partner_groups
+
     series = _career_week(series_slug)
     ctx = career_week_context(series, "get_involved")
     ctx.update(
+        groups=partner_groups(series),
+        enquiry_form=SponsorEnquiryForm(initial={"kind": request.GET.get("kind", "sponsor")}),
         share=share_links(request.path, f"Get involved: {series.name}"),
         **og_context(f"Get involved · {series.name}", "Buy a ticket, donate, sponsor or exhibit."),
     )

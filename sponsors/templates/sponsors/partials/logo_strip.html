@@ -1,0 +1,9 @@
+{% comment %}Sponsor logos, biggest tier first. Pass sponsor_logos (Sponsorships) and optional heading.{% endcomment %}
+{% if sponsor_logos %}
+<section aria-labelledby="sponsors-heading-{{ strip_id|default:'main' }}">
+  <h2 id="sponsors-heading-{{ strip_id|default:'main' }}" class="{{ heading_class|default:'text-xl' }}">{{ heading|default:"Supported by" }}</h2>
+  <ul class="mt-3 flex flex-wrap items-center gap-3">
+    {% for sp in sponsor_logos %}<li>{% include "sponsors/partials/logo.html" with sponsor=sp.sponsor size=sp.tier.logo_size %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}

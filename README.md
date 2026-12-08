@@ -4,7 +4,7 @@ A mobile-first website for student events at the College of Computing and Inform
 
 Built with Django 5, PostgreSQL 16, Django templates, HTMX and Tailwind CSS.
 
-> **Status:** Milestones 1–3 (Foundation, Events, Career Week) are done. See [docs/PLAN.md](docs/PLAN.md) for the plan and the decisions behind it, and [CLAUDE.md](CLAUDE.md) for the full spec.
+> **Status:** Milestones 1–4 (Foundation, Events, Career Week, Sponsors) are done. See [docs/PLAN.md](docs/PLAN.md) for the plan and the decisions behind it, and [CLAUDE.md](CLAUDE.md) for the full spec.
 
 ## Quick start (Docker, about 5 minutes)
 
@@ -113,7 +113,7 @@ accounts/   User (email login), roles, sign-up, role-change auditing
 core/       site settings, audit log, email outbox, permissions, images, sharing, base templates
 events/     series, events, programme, announcements, calendar, .ics, approval flow, /manage/events
 programme/  Career Week: series pages, Up next, Fair projects and pitching, Dinner awards, recap
-sponsors/   sponsors and Fair exhibitors (tiers and enquiries in milestone 4)
+sponsors/   tiers (data), sponsors, sponsorships, logo placement, exhibitors, enquiries, /manage/sponsors
 docs/       PLAN.md (and later HANDOVER.md, GAPS.md)
 scripts/    container entrypoints, cron and backup loops
 ```

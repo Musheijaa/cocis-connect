@@ -1,7 +1,7 @@
 """CW-01 progress bars. Targets come from the series' events (data, not code).
 
 Raised amounts are filled in by later milestones:
-- sponsorship: paid sponsorships (milestone 4); pledges shown separately (PLAN.md Q1)
+- sponsorship: paid sponsorships; pledges shown separately (PLAN.md Q1)
 - contributions: paid contribution tickets + offline payments (milestone 5)
 """
 
@@ -43,8 +43,10 @@ def _target(series: EventSeries, field: str) -> int:
 
 
 def sponsorship_raised(series: EventSeries) -> tuple[int, int]:
-    """(paid, pledged). Replaced with real totals in milestone 4."""
-    return 0, 0
+    """(paid, pledged) from recorded sponsorships; in-kind at declared value (PLAN.md Q1)."""
+    from sponsors.models import Sponsorship
+
+    return Sponsorship.objects.filter(series=series).totals()
 
 
 def contributions_collected(series: EventSeries) -> int:

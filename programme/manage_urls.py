@@ -12,6 +12,7 @@ urlpatterns = [
         name="review_project",
     ),
     path("career-week/<slug:series_slug>/pitch-slots/", views.pitch_slots, name="pitch_slots"),
+    path("career-week/<slug:series_slug>/exhibitors/", views.exhibitors, name="exhibitors"),
     path("career-week/<slug:series_slug>/awards/", views.award_categories, name="awards"),
     path("career-week/<slug:series_slug>/awards/<int:pk>/", views.nominees, name="nominees"),
 ]

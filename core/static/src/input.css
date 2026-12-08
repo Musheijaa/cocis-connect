@@ -41,3 +41,11 @@
   .help-text { @apply mt-1 text-sm text-slate-600; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-slate-600; }
 }
+
+/* Sponsor logo sizes follow tier rank (FR-11). */
+@layer components {
+  .logo-xl { @apply h-24 min-w-48; }
+  .logo-lg { @apply h-20 min-w-40; }
+  .logo-md { @apply h-14 min-w-32; }
+  .logo-sm { @apply h-11 min-w-24 text-sm; }
+}

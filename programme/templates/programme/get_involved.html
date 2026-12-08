@@ -20,14 +20,22 @@
 
   <section id="sponsor" class="card scroll-mt-24" aria-labelledby="sponsor-h">
     <h2 id="sponsor-h" class="text-xl">Sponsor</h2>
-    <p class="mt-2 text-slate-700">Put your brand in front of the Class of 2027 and their lecturers. Sponsorship tiers and an enquiry form are coming to this page.</p>
-    <p class="mt-3"><a href="mailto:{{ site_settings.contact_email }}?subject={{ series.name|urlencode }}%20sponsorship">Email the committee</a></p>
+    <p class="mt-2 text-slate-700">Put your brand in front of the Class of 2027, their lecturers and industry guests. Sponsorships are invoiced; choose a tier below and send an enquiry.</p>
   </section>
 
   <section id="exhibit" class="card scroll-mt-24" aria-labelledby="exhibit-h">
     <h2 id="exhibit-h" class="text-xl">Exhibit at the Career Fair</h2>
-    <p class="mt-2 text-slate-700">Meet students, see their projects and recruit interns and graduates. Exhibiting is free.</p>
-    <p class="mt-3"><a href="mailto:{{ site_settings.contact_email }}?subject={{ series.name|urlencode }}%20exhibitor">Email the committee</a></p>
+    <p class="mt-2 text-slate-700">Meet students, see their projects and recruit interns and graduates. Exhibiting is free; choose “Exhibit at the Career Fair” in the form below.</p>
+  </section>
+
+  <section aria-labelledby="tiers-h">
+    <h2 id="tiers-h" class="text-2xl">Sponsorship tiers</h2>
+    <div class="mt-4">{% include "sponsors/partials/tier_table.html" %}</div>
+  </section>
+
+  <section aria-labelledby="enquire-h">
+    <h2 id="enquire-h" class="text-2xl">Send an enquiry</h2>
+    <div class="mt-4">{% include "sponsors/partials/enquiry_form.html" with form=enquiry_form %}</div>
   </section>
 </div>
 {% endblock %}

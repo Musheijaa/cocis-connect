@@ -83,8 +83,13 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
     event = _get_visible_event(request, slug)
     now = timezone.now()
     cover_url = event.cover_image.url if event.cover_image else ""
+    from sponsors.visibility import event_sponsors
+
+    presented, logos = event_sponsors(event)
     context = {
         "event": event,
+        "presented_by": presented,
+        "sponsor_logos": logos,
         "is_preview": not event.is_public,
         "can_manage": can_preview_event(request.user, event) and not event.is_public,
         "programme": list(event.programme_items.all()),

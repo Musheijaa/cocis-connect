@@ -1,0 +1,8 @@
+<form method="post" action="{% url 'sponsors:enquire' %}" class="card" novalidate id="enquire">
+  {% csrf_token %}
+  {% if series %}<input type="hidden" name="series" value="{{ series.slug }}">{% endif %}
+  <input type="hidden" name="next" value="{{ next_url|default:request.path }}">
+  {% include "core/partials/form.html" with form=form %}
+  <button type="submit" class="btn btn-primary">Send enquiry</button>
+  <p class="help-text mt-2">The committee replies by email. Large sponsorships are invoiced; there's no online checkout for sponsors.</p>
+</form>

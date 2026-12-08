@@ -53,3 +53,7 @@ def super_admin(db) -> User:
     return User.objects.create_superuser(
         email="admin@test.ug", password="pw-test-123", full_name="Admin"
     )
+
+
+# Shared Career Week fixture (series with Fair and Dinner), used across apps.
+from programme.tests.conftest import career_week  # noqa: E402,F401
