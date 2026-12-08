@@ -1,0 +1,23 @@
+{% extends "football/base.html" %}
+{% block content %}
+<div class="container-page">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <h1 class="section-title">Teams</h1>
+    {% if tournament.registration_open %}<a class="btn btn-primary" href="{% url 'football:register' tournament.year %}">Register a team</a>{% endif %}
+  </div>
+  {% if my_teams %}
+  <section class="card mt-5" aria-labelledby="mine-h"><h2 id="mine-h" class="text-lg">Your teams</h2>
+    <ul class="mt-2 space-y-1">{% for t in my_teams %}<li><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> · {{ t.get_status_display }}{% if t.review_note %} · “{{ t.review_note }}”{% endif %}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for t in teams %}
+    <li><a href="{{ t.get_absolute_url }}" class="card block h-full text-ink no-underline hover:border-brand-600 hover:no-underline">
+      <p class="text-lg font-semibold">{{ t.name }}</p>
+      <p class="text-sm text-slate-600">{% if t.group %}Group {{ t.group }} · {% endif %}{{ t.programme|default:"" }}</p>
+      {% if t.colours %}<p class="text-sm text-slate-600">{{ t.colours }}</p>{% endif %}
+    </a></li>
+    {% empty %}<li class="card text-slate-700">No approved teams yet.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

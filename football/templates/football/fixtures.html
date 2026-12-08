@@ -1,0 +1,17 @@
+{% extends "football/base.html" %}
+{% block content %}
+<div class="container-page max-w-3xl">
+  <h1 class="section-title">{% if team %}{{ team.name }}: fixtures{% else %}Fixtures and results{% endif %}</h1>
+  <form method="get" class="mt-5 flex flex-wrap items-end gap-2">
+    <div><label for="team" class="mb-1 block text-sm font-medium">Team</label>
+      <select id="team" name="team" class="w-auto"><option value="">All teams</option>{% for t in teams %}<option value="{{ t.slug }}" {% if team and t.pk == team.pk %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary" type="submit">Show</button>
+  </form>
+  {% for day, matches in days %}
+  <section class="mt-6" aria-labelledby="d-{{ forloop.counter }}">
+    <h2 id="d-{{ forloop.counter }}" class="text-base font-semibold text-slate-700">{{ day|date:"l j F" }}</h2>
+    <ul class="mt-2 space-y-2">{% for m in matches %}<li>{% include "football/partials/match_row.html" with match=m %}</li>{% endfor %}</ul>
+  </section>
+  {% empty %}<p class="card mt-6 text-slate-700">No fixtures yet.</p>{% endfor %}
+</div>
+{% endblock %}

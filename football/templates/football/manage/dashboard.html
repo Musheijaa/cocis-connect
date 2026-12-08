@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+{% block title %}Manage · {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <p class="eyebrow"><a href="{% url 'core:manage' %}">Manage</a></p>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl">{{ tournament.name }}</h1>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-secondary" href="{{ tournament.get_absolute_url }}">View public page</a>
+      <a class="btn btn-secondary" href="{% url 'football_manage:settings' tournament.year %}">Settings</a>
+      <a class="btn btn-primary" href="{% url 'football_manage:match_new' tournament.year %}">New match</a>
+    </div>
+  </div>
+  {% if not tournament.is_published %}<p class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-amber-950">Not published yet: only organisers can see the public pages. Publish it in Settings.</p>{% endif %}
+
+  <section class="mt-8" aria-labelledby="teams-h">
+    <h2 id="teams-h" class="text-lg">Teams</h2>
+    <ul class="mt-2 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+      {% for t in teams %}
+      <li class="flex flex-wrap items-center justify-between gap-2 p-3">
+        <span><a class="font-semibold" href="{% url 'football_manage:team' tournament.year t.slug %}">{{ t.name }}</a> <span class="text-sm text-slate-600">· {{ t.get_status_display }}{% if t.group %} · Group {{ t.group }}{% endif %}{% if t.captain %} · captain {{ t.captain.full_name }}{% endif %}</span></span>
+        {% if t.status == "pending" %}<a class="btn btn-primary min-h-10 text-sm" href="{% url 'football_manage:team' tournament.year t.slug %}">Review</a>{% endif %}
+      </li>
+      {% empty %}<li class="p-3 text-slate-700">No teams yet.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="mt-8" aria-labelledby="m-h">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="m-h" class="text-lg">Matches</h2>
+      {% if tournament.has_groups %}<form method="post" action="{% url 'football_manage:fill_knockouts' tournament.year %}">{% csrf_token %}<button class="btn btn-secondary min-h-10 text-sm" type="submit">Fill knockouts from group tables</button></form>{% endif %}
+    </div>
+    <div class="mt-2 overflow-x-auto">
+      <table class="w-full min-w-[40rem] border-collapse bg-white text-sm">
+        <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Kick-off</th><th scope="col" class="p-2">Stage</th><th scope="col" class="p-2">Match</th><th scope="col" class="p-2">Score</th><th scope="col" class="p-2">Status</th></tr></thead>
+        <tbody>
+          {% for m in matches %}
+          <tr class="border-b border-slate-200">
+            <td class="p-2">{{ m.kickoff_at|date:"D j M, H:i" }}</td>
+            <td class="p-2">{{ m.stage_label }}</td>
+            <td class="p-2"><a href="{% url 'football_manage:match' tournament.year m.pk %}">{{ m.home_name }} v {{ m.away_name }}</a></td>
+            <td class="p-2 tabular-nums">{% if m.has_score %}{{ m.score_text }}{% endif %}</td>
+            <td class="p-2">{{ m.get_status_display }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="p-3 text-slate-700">No matches yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

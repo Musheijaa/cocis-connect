@@ -1,0 +1,7 @@
+Hello{% if team.captain %} {{ team.captain.full_name }}{% endif %},
+
+{% if team.status == "approved" %}{{ team.name }} is approved for {{ team.tournament.name }}.{% if team.group %} You are in Group {{ team.group }}.{% endif %}{% else %}{{ team.name }} was not approved for {{ team.tournament.name }}.{% endif %}
+{% if team.review_note %}
+Note from the organisers: {{ team.review_note }}
+{% endif %}
+{{ site_url }}{{ team.get_absolute_url }}

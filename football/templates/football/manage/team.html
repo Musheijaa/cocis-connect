@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <p class="eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p>
+  <h1 class="mt-2 text-2xl">{{ team.name }}</h1>
+  <p class="text-slate-700">{{ team.get_status_display }} · {{ team.programme|default:"No programme" }}{% if team.colours %} · {{ team.colours }}{% endif %}</p>
+  {% if team.captain %}<p class="text-slate-700">Captain: {{ team.captain.full_name }} · <a href="mailto:{{ team.captain.email }}">{{ team.captain.email }}</a>{% if team.captain.phone %} · {{ team.captain.phone }}{% endif %}</p>{% endif %}
+  <h2 class="mt-6 text-lg">Squad ({{ players|length }})</h2>
+  <table class="mt-2 w-full border-collapse bg-white text-sm">
+    <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">No.</th><th scope="col" class="p-2">Name</th><th scope="col" class="p-2">Reg. no.</th></tr></thead>
+    <tbody>{% for p in players %}<tr class="border-b border-slate-200"><td class="p-2">{{ p.shirt_number }}</td><td class="p-2">{{ p.name }}</td><td class="p-2 font-mono">{{ p.reg_number }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="mt-2"><a href="{% url 'football:squad' tournament.year team.slug %}">Edit squad</a></p>
+  <form method="post" class="card mt-6" novalidate>{% csrf_token %}
+    {% include "core/partials/form.html" %}
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary" type="submit" name="decision" value="approve">Approve</button>
+      <button class="btn btn-secondary text-red-800" type="submit" name="decision" value="reject">Reject</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}{{ page_title|default:tournament.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block header_extra %}
+<div class="border-t border-slate-200 bg-white">
+  <nav class="container-page flex items-center justify-between gap-4" aria-label="{{ tournament.name }}">
+    <ul class="-mx-1 flex flex-wrap gap-1 py-2 text-sm font-medium">
+      {% for item in subnav %}
+      <li><a href="{{ item.url }}" class="block rounded-md px-3 py-2 no-underline {% if item.key == subnav_active %}bg-brand-50 text-brand-800{% else %}text-slate-700 hover:bg-slate-100{% endif %}" {% if item.key == subnav_active %}aria-current="page"{% endif %}>{{ item.label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if can_manage %}<a class="btn btn-secondary hidden min-h-10 text-sm sm:inline-flex" href="{% url 'football_manage:dashboard' tournament.year %}">Manage</a>{% endif %}
+  </nav>
+</div>
+{% include "sponsors/partials/presented_by.html" %}
+{% endblock %}

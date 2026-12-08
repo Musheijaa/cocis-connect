@@ -1,0 +1,22 @@
+{% extends "football/base.html" %}
+{% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="container-page grid gap-8 lg:grid-cols-[2fr_3fr]">
+  <section aria-labelledby="team-h">
+    <p class="eyebrow">{% if team.group %}Group {{ team.group }}{% endif %}{% if team.programme %} · {{ team.programme }}{% endif %}</p>
+    <h1 id="team-h" class="mt-1 text-3xl">{{ team.name }}</h1>
+    {% if team.status != "approved" %}<p class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-amber-950">{{ team.get_status_display }}{% if team.review_note %}: {{ team.review_note }}{% endif %}</p>{% endif %}
+    {% if team.colours %}<p class="mt-1 text-slate-700">Colours: {{ team.colours }}</p>{% endif %}
+    <h2 class="mt-6 text-lg">Squad</h2>
+    <ul class="mt-2 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+      {% for p in players %}<li class="flex gap-3 p-2"><span class="w-8 text-right font-bold tabular-nums">{{ p.shirt_number }}</span><span>{{ p.name }}{% if show_details %} <span class="text-sm text-slate-600">· {{ p.reg_number }}</span>{% endif %}</span></li>{% endfor %}
+    </ul>
+    {% if show_details %}<p class="mt-2 text-sm text-slate-600">Registration numbers are visible only to you and the organisers.</p>{% endif %}
+    {% if can_edit %}<p class="mt-3"><a class="btn btn-secondary" href="{% url 'football:squad' tournament.year team.slug %}">Edit squad</a></p>{% endif %}
+  </section>
+  <section aria-labelledby="tf-h">
+    <h2 id="tf-h" class="section-title">Fixtures</h2>
+    <ul class="mt-4 space-y-2">{% for m in matches %}<li>{% include "football/partials/match_row.html" with match=m show_date=True %}</li>{% empty %}<li class="card text-slate-700">No fixtures yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

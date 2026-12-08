@@ -1,0 +1,17 @@
+{% extends "football/base.html" %}
+{% block title %}{{ match.home_name }} v {{ match.away_name }} · {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl space-y-6">
+  {% include "football/partials/scoreboard.html" %}
+  {% if events %}
+  <section aria-labelledby="ev-h" class="card">
+    <h2 id="ev-h" class="text-lg">Match events</h2>
+    <ol class="mt-2 divide-y divide-slate-200">
+      {% for e in events %}<li class="flex gap-3 py-2"><span class="w-10 text-right font-semibold tabular-nums">{{ e.minute }}′</span><span>{% if e.type == "goal" %}⚽ Goal{% elif e.type == "own_goal" %}⚽ Own goal{% elif e.type == "yellow" %}🟨 Yellow card{% else %}🟥 Red card{% endif %}: {{ e.player.name }} <span class="text-sm text-slate-600">({{ e.team.name }})</span></span></li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  {% include "core/partials/share_buttons.html" %}
+  <p class="text-sm text-slate-600">Share text: “{{ match.share_text }}”</p>
+</div>
+{% endblock %}

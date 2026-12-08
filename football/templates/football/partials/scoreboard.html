@@ -1,0 +1,23 @@
+{% comment %}FT-04: while live, this panel replaces itself every 30 s (HTMX); polling stops at full-time.{% endcomment %}
+<section id="scoreboard" class="rounded-lg bg-brand-900 p-5 text-white" aria-live="polite" aria-label="Score"
+  {% if match.is_live %}hx-get="{% url 'football:match_live' tournament.year match.pk %}" hx-trigger="every 30s" hx-swap="outerHTML"{% endif %}>
+  <p class="text-center text-xs font-semibold uppercase tracking-wider text-brand-100">{{ match.stage_label }} · {{ match.kickoff_at|date:"D j M, H:i" }} EAT{% if match.pitch %} · {{ match.pitch }}{% endif %}</p>
+  <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <p class="text-right text-lg font-bold leading-tight sm:text-2xl">{% if match.home %}<a class="text-white" href="{{ match.home.get_absolute_url }}">{{ match.home_name }}</a>{% else %}{{ match.home_name }}{% endif %}</p>
+    <p class="text-center text-4xl font-bold tabular-nums sm:text-5xl">{% if match.has_score %}{{ match.home_score }}–{{ match.away_score }}{% else %}v{% endif %}</p>
+    <p class="text-lg font-bold leading-tight sm:text-2xl">{% if match.away %}<a class="text-white" href="{{ match.away.get_absolute_url }}">{{ match.away_name }}</a>{% else %}{{ match.away_name }}{% endif %}</p>
+  </div>
+  {% if match.went_to_penalties %}<p class="mt-1 text-center text-brand-100">{{ match.home_pens }}–{{ match.away_pens }} on penalties</p>{% endif %}
+  <p class="mt-2 text-center"><span class="inline-block rounded px-2 py-0.5 text-sm font-bold {% if match.is_live %}bg-red-600 text-white{% else %}bg-white/15{% endif %}">{{ match.get_status_display }}</span></p>
+  {% with goals=events %}
+  {% if goals %}
+  <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-brand-100">
+    {% for e in goals %}
+      {% if e.type == "goal" or e.type == "own_goal" %}
+      <li class="{% if e.scoring_team_id == match.home_id %}col-start-1 text-right{% else %}col-start-2{% endif %}">⚽ {{ e.player.name }} {{ e.minute }}′{% if e.type == "own_goal" %} (o.g.){% endif %}</li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endwith %}
+</section>

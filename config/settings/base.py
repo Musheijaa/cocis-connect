@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "sponsors",
     "tickets",
     "payments",
+    "football",
 ]
 
 MIDDLEWARE = [

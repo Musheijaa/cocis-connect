@@ -1,0 +1,36 @@
+{% comment %}FT-06 league table. Pass group and rows; compact hides GF/GA on small screens.{% endcomment %}
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full text-sm">
+    <caption class="px-3 pt-3 text-left font-semibold">{% if group %}Group {{ group }}{% else %}League table{% endif %}</caption>
+    <thead>
+      <tr class="border-b border-slate-300 text-slate-600">
+        <th scope="col" class="p-2 text-left">#</th>
+        <th scope="col" class="p-2 text-left">Team</th>
+        <th scope="col" class="p-2 text-right"><abbr title="Played">P</abbr></th>
+        <th scope="col" class="p-2 text-right"><abbr title="Won">W</abbr></th>
+        <th scope="col" class="p-2 text-right"><abbr title="Drawn">D</abbr></th>
+        <th scope="col" class="p-2 text-right"><abbr title="Lost">L</abbr></th>
+        <th scope="col" class="p-2 text-right {% if compact %}hidden sm:table-cell{% endif %}"><abbr title="Goals for">GF</abbr></th>
+        <th scope="col" class="p-2 text-right {% if compact %}hidden sm:table-cell{% endif %}"><abbr title="Goals against">GA</abbr></th>
+        <th scope="col" class="p-2 text-right"><abbr title="Goal difference">GD</abbr></th>
+        <th scope="col" class="p-2 text-right"><abbr title="Points">Pts</abbr></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="border-b border-slate-100 last:border-0">
+        <td class="p-2 tabular-nums">{{ forloop.counter }}</td>
+        <th scope="row" class="p-2 text-left font-semibold"><a class="text-ink" href="{{ row.team.get_absolute_url }}">{{ row.team.name }}</a>{% if row.decided_by_organisers %}<sup><a href="#tie-note" aria-label="Level on every tie-breaker">*</a></sup>{% endif %}</th>
+        <td class="p-2 text-right tabular-nums">{{ row.played }}</td>
+        <td class="p-2 text-right tabular-nums">{{ row.won }}</td>
+        <td class="p-2 text-right tabular-nums">{{ row.drawn }}</td>
+        <td class="p-2 text-right tabular-nums">{{ row.lost }}</td>
+        <td class="p-2 text-right tabular-nums {% if compact %}hidden sm:table-cell{% endif %}">{{ row.goals_for }}</td>
+        <td class="p-2 text-right tabular-nums {% if compact %}hidden sm:table-cell{% endif %}">{{ row.goals_against }}</td>
+        <td class="p-2 text-right tabular-nums">{% if row.goal_difference > 0 %}+{% endif %}{{ row.goal_difference }}</td>
+        <td class="p-2 text-right font-bold tabular-nums">{{ row.points }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="10" class="p-3 text-slate-700">No teams yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -34,6 +34,8 @@ def _series_image(series: EventSeries) -> str:
 
 def series_page(request: HttpRequest, series_slug: str) -> HttpResponse:
     series = get_object_or_404(EventSeries, slug=series_slug)
+    if series.kind == EventSeries.Kind.FOOTBALL and hasattr(series, "tournament"):
+        return redirect(series.tournament)
     if series.kind != EventSeries.Kind.CAREER_WEEK:
         return generic_series(request, series)
     now = timezone.now()

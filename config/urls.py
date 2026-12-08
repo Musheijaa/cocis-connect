@@ -17,6 +17,8 @@ urlpatterns = [
     path("manage/", include("sponsors.manage_urls")),
     path("manage/", include("tickets.manage_urls")),
     path("manage/", include("payments.manage_urls")),
+    path("manage/", include("football.manage_urls")),
+    path("football/", include("football.urls")),
     path("partners/", include("sponsors.urls")),
     path("", include("core.urls")),
     # Catch-all series routes (/<series-slug>/...) must stay last.

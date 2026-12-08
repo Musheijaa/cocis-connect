@@ -1,0 +1,17 @@
+{% extends "football/base.html" %}
+{% block content %}
+<div class="container-page">
+  <h1 class="section-title">Knockouts</h1>
+  {% if rounds %}
+  <div class="mt-6 grid gap-6 md:auto-cols-fr md:grid-flow-col">
+    {% for stage, matches in rounds %}
+    <section aria-labelledby="r-{{ forloop.counter }}">
+      <h2 id="r-{{ forloop.counter }}" class="text-base font-semibold text-slate-700">{{ stage }}</h2>
+      <ul class="mt-2 space-y-3">{% for m in matches %}<li>{% include "football/partials/match_row.html" with match=m show_date=True %}</li>{% endfor %}</ul>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="mt-4 text-sm text-slate-700">Drawn knockout matches go to penalties. Winners move on automatically when the result is confirmed.</p>
+  {% else %}<p class="card mt-6 text-slate-700">The knockout draw hasn't been set yet.</p>{% endif %}
+</div>
+{% endblock %}

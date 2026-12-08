@@ -1,0 +1,14 @@
+<fieldset class="mt-4">
+  <legend class="font-semibold">Squad ({{ tournament.squad_min }}–{{ tournament.squad_max }} players)</legend>
+  <p class="help-text">Registration numbers are shown only to you and the organisers. Leave unused rows empty.</p>
+  {% if squad.non_field_errors %}<div class="mt-2 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-900" role="alert">{% for e in squad.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <ol class="mt-3 space-y-3">
+    {% for n, name, reg, shirt in squad.rows %}
+    <li class="grid grid-cols-[1fr_1fr_5rem] gap-2">
+      <div><label class="sr-only" for="{{ name.id_for_label }}">{{ name.label }}</label><input type="text" name="{{ name.html_name }}" id="{{ name.id_for_label }}" value="{{ name.value|default_if_none:'' }}" placeholder="Player {{ n }} name">{% for e in name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+      <div><label class="sr-only" for="{{ reg.id_for_label }}">{{ reg.label }}</label><input type="text" name="{{ reg.html_name }}" id="{{ reg.id_for_label }}" value="{{ reg.value|default_if_none:'' }}" placeholder="Reg. no.">{% for e in reg.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+      <div><label class="sr-only" for="{{ shirt.id_for_label }}">{{ shirt.label }}</label><input type="number" min="1" max="99" inputmode="numeric" name="{{ shirt.html_name }}" id="{{ shirt.id_for_label }}" value="{{ shirt.value|default_if_none:'' }}" placeholder="No.">{% for e in shirt.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+    </li>
+    {% endfor %}
+  </ol>
+</fieldset>

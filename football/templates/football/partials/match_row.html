@@ -1,0 +1,14 @@
+{% comment %}One fixture or result. Pass `match`; optional `show_date`.{% endcomment %}
+<a href="{{ match.get_absolute_url }}" class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 text-ink no-underline hover:border-brand-600 hover:no-underline">
+  <span class="text-right font-semibold leading-tight">{{ match.home_name }}</span>
+  <span class="min-w-20 text-center">
+    {% if match.has_score %}
+      <span class="block rounded-md {% if match.is_live %}bg-red-700{% else %}bg-brand-900{% endif %} px-2 py-1 text-lg font-bold tabular-nums text-white">{{ match.home_score }}–{{ match.away_score }}</span>
+      {% if match.went_to_penalties %}<span class="block text-xs text-slate-600">{{ match.home_pens }}–{{ match.away_pens }} pens</span>{% endif %}
+    {% else %}
+      <span class="block text-sm font-semibold text-slate-700">{{ match.kickoff_at|date:"H:i" }}</span>
+    {% endif %}
+    <span class="mt-0.5 block text-xs {% if match.is_live %}font-bold text-red-700{% else %}text-slate-600{% endif %}">{% if match.status == "full_time" %}FT{% elif match.status == "half_time" %}HT{% elif match.status == "live" %}LIVE{% elif match.status == "postponed" %}Postponed{% else %}{% if show_date %}{{ match.kickoff_at|date:"D j M" }}{% else %}{{ match.stage_label }}{% endif %}{% endif %}</span>
+  </span>
+  <span class="font-semibold leading-tight">{{ match.away_name }}</span>
+</a>

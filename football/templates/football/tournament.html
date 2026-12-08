@@ -1,0 +1,62 @@
+{% extends "football/base.html" %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<section class="bg-brand-900 text-white" aria-labelledby="t-heading">
+  <div class="container-page py-10">
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-100">{{ tournament.get_format_display }}</p>
+    <h1 id="t-heading" class="mt-2 text-3xl text-white sm:text-5xl">{{ tournament.name }}</h1>
+    <p class="mt-3 text-lg text-brand-100">{{ tournament.starts_on|date:"j M" }} – {{ tournament.ends_on|date:"j M Y" }}{% if tournament.venue_list %} · {{ tournament.venue_list|join:", " }}{% endif %}</p>
+    {% if tournament.series.description %}<p class="mt-3 max-w-2xl text-brand-100">{{ tournament.series.description }}</p>{% endif %}
+    <p class="mt-6 flex flex-wrap gap-3">
+      <a class="btn btn-accent" href="{% url 'football:fixtures' tournament.year %}">Fixtures and results</a>
+      {% if registration_open %}<a class="btn border border-white/70 text-white hover:bg-white/10" href="{% url 'football:register' tournament.year %}">Register a team</a>{% endif %}
+    </p>
+    {% if registration_open %}<p class="mt-3 text-sm text-brand-100">Team registration closes {{ tournament.registration_deadline|date:"D j M Y, H:i" }} EAT.</p>{% endif %}
+  </div>
+</section>
+
+<div class="container-page space-y-10 py-8">
+  {% if champion %}
+  <section class="rounded-lg border-2 border-accent bg-white p-5" aria-labelledby="champ-h">
+    <p id="champ-h" class="eyebrow">Champions</p>
+    <p class="mt-1 text-3xl font-bold">🏆 {{ champion.name }}</p>
+    <p class="mt-1 text-slate-700">Final: {{ final.home_name }} {{ final.score_text }} {{ final.away_name }}</p>
+    <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+      {% if top_scorers %}<div><dt class="text-sm text-slate-600">Top scorer</dt><dd class="font-semibold">{% for p in top_scorers %}{% if p.goals == top_scorer_goals %}{{ p.name }} ({{ p.team.name }}){% if not forloop.last %}, {% endif %}{% endif %}{% endfor %} · {{ top_scorer_goals }} goal{{ top_scorer_goals|pluralize }}</dd></div>{% endif %}
+      {% if tournament.player_of_tournament %}<div><dt class="text-sm text-slate-600">Player of the tournament</dt><dd class="font-semibold">{{ tournament.player_of_tournament.name }} ({{ tournament.player_of_tournament.team.name }})</dd></div>{% endif %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if up_next %}
+  <section aria-labelledby="next-h">
+    <h2 id="next-h" class="section-title">{% if up_next.is_live %}Live now{% else %}Up next{% endif %}</h2>
+    <div class="mt-4">{% include "football/partials/match_row.html" with match=up_next show_date=True %}</div>
+  </section>
+  {% endif %}
+
+  {% if recent %}
+  <section aria-labelledby="results-h">
+    <div class="flex items-start justify-between gap-3"><h2 id="results-h" class="section-title">Latest results</h2><a class="mt-1 font-semibold" href="{% url 'football:fixtures' tournament.year %}">All fixtures</a></div>
+    <ul class="mt-4 grid gap-2 md:grid-cols-2">{% for m in recent %}<li>{% include "football/partials/match_row.html" with match=m show_date=True %}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="tables-h">
+    <div class="flex items-start justify-between gap-3"><h2 id="tables-h" class="section-title">{% if tournament.has_groups %}Groups{% else %}Table{% endif %}</h2><a class="mt-1 font-semibold" href="{% url 'football:table' tournament.year %}">Full table</a></div>
+    <div class="mt-4 grid gap-6 lg:grid-cols-2">
+      {% for group, rows in tables %}{% include "football/partials/table.html" with compact=True %}{% endfor %}
+    </div>
+  </section>
+
+  {% if tournament.rules %}
+  <section aria-labelledby="rules-h" class="card">
+    <h2 id="rules-h" class="text-xl">Rules</h2>
+    <div class="mt-2 space-y-2 text-slate-700">{{ tournament.rules|linebreaks }}</div>
+  </section>
+  {% endif %}
+
+  {% include "sponsors/partials/logo_strip.html" with heading="Tournament partners" %}
+  {% include "core/partials/share_buttons.html" %}
+</div>
+{% endblock %}

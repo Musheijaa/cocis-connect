@@ -1,0 +1,13 @@
+{% extends "football/base.html" %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <h1 class="section-title">Register a team</h1>
+  <p class="mt-4 text-slate-700">You'll be the captain. The organisers approve each team; you can edit the squad until {{ tournament.registration_deadline|date:"D j M Y, H:i" }} EAT.</p>
+  <form method="post" class="card mt-6" novalidate>
+    {% csrf_token %}
+    {% include "core/partials/form.html" with form=form %}
+    {% include "football/partials/squad_rows.html" %}
+    <button type="submit" class="btn btn-primary mt-6">Register team</button>
+  </form>
+</div>
+{% endblock %}

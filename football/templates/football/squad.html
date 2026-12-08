@@ -1,0 +1,11 @@
+{% extends "football/base.html" %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <h1 class="section-title">{{ team.name }}: squad</h1>
+  <form method="post" class="card mt-6" novalidate>
+    {% csrf_token %}
+    {% include "football/partials/squad_rows.html" %}
+    <button type="submit" class="btn btn-primary mt-6">Save squad</button>
+  </form>
+</div>
+{% endblock %}

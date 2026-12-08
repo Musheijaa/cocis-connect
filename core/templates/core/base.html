@@ -71,6 +71,7 @@
         <ul class="mt-3 space-y-2">
           <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
           {% if site_settings.featured_series %}<li><a class="footer-link" href="{{ site_settings.featured_series.get_absolute_url }}">{{ site_settings.featured_series.name }}</a></li>{% endif %}
+          {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football tournament</a></li>{% endif %}
           <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
         </ul>
       </nav>

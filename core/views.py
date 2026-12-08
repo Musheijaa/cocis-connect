@@ -92,6 +92,7 @@ def manage_dashboard(request: HttpRequest) -> HttpResponse:
         "is_approver": has_role(user, Role.APPROVER),
         "is_election_officer": has_role(user, Role.ELECTION_OFFICER),
         "is_super_admin": is_super_admin(user),
+        "tournaments": _managed_tournaments(user),
         "contribution_events": (
             Event.objects.filter(contribution_target_ugx__isnull=False).order_by("starts_at")
             if has_role(user, Role.TREASURER)
@@ -99,6 +100,15 @@ def manage_dashboard(request: HttpRequest) -> HttpResponse:
         ),
     }
     return render(request, "core/manage/dashboard.html", context)
+
+
+def _managed_tournaments(user) -> list:
+    from football.models import Tournament
+    from football.permissions import can_manage_tournament
+
+    return [
+        t for t in Tournament.objects.select_related("series") if can_manage_tournament(user, t)
+    ]
 
 
 def ratelimited(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:

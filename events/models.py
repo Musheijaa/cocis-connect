@@ -105,6 +105,8 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
             raise ValidationError(errors)
 
     def get_absolute_url(self) -> str:
+        if self.kind == self.Kind.FOOTBALL and hasattr(self, "tournament"):
+            return self.tournament.get_absolute_url()
         return reverse("programme:series", args=[self.slug])
 
     def public_events(self) -> EventQuerySet:
