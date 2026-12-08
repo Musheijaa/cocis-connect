@@ -108,6 +108,13 @@ class SiteSettings(TimeStampedModel):
         validators=[validate_hex_colour],
         help_text="Accent colour as #RRGGBB for stripes and highlights. Empty: neutral amber.",
     )
+    brand_dark = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[validate_brand_colour],
+        help_text="Dark colour as #RRGGBB for the top bar and footer. Empty: a dark shade "
+        "of the main colour.",
+    )
     brand_logo = models.ImageField(
         upload_to="branding/",
         blank=True,

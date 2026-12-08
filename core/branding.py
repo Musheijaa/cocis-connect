@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from django.core.exceptions import ValidationError
+from django.utils.safestring import mark_safe
 
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 WHITE = (255, 255, 255)
@@ -73,15 +74,41 @@ def palette(primary: str, accent: str = "") -> dict[str, str]:
     return colours
 
 
+def readable_fill(colour: str) -> tuple[str, str]:
+    """(fill, text) for a button in `colour`: white or ink text, whichever reads better; if
+    neither reaches 4.5:1, darken the fill until white text does."""
+    ink = "#0f172a"
+    if contrast(colour, ink) >= 4.5 and contrast(colour, ink) >= contrast(colour, "#ffffff"):
+        return colour, ink
+    fill = colour
+    step = 0.0
+    while contrast(fill, "#ffffff") < 4.5 and step < 1:
+        step += 0.04
+        fill = mix(colour, BLACK, step)
+    return fill, "#ffffff"
+
+
+BRAND_FONT = '"Book Antiqua", Palatino, "Palatino Linotype", Georgia, serif'
+
+
 def theme_css(site_settings) -> str:
-    """CSS overriding the neutral palette, or '' when branding is off or no colours are set."""
+    """CSS overriding the neutral palette, or '' when branding is off."""
     if not site_settings.branding_enabled:
         return ""
     colours: dict[str, str] = {}
     if site_settings.brand_primary and HEX_RE.match(site_settings.brand_primary):
         colours.update(palette(site_settings.brand_primary))
+    if site_settings.brand_dark and HEX_RE.match(site_settings.brand_dark):
+        colours["brand-900"] = site_settings.brand_dark
     if site_settings.brand_accent and HEX_RE.match(site_settings.brand_accent):
-        colours["accent"] = site_settings.brand_accent
-    if not colours:
-        return ""
-    return ":root{" + ";".join(f"--color-{k}:{v}" for k, v in colours.items()) + "}"
+        fill, text = readable_fill(site_settings.brand_accent)
+        colours.update(
+            {"accent": site_settings.brand_accent, "accent-button": fill, "on-accent": text}
+        )
+    rules = []
+    if colours:
+        rules.append(":root{" + ";".join(f"--color-{k}:{v}" for k, v in colours.items()) + "}")
+    # University name typeface from the Makerere branding guidelines (system fonts only).
+    rules.append(f".brand-name{{font-family:{BRAND_FONT}}}")
+    # Safe: built only from validated #RRGGBB values and constants above.
+    return mark_safe("".join(rules))  # noqa: S308

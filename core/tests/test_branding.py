@@ -58,3 +58,30 @@ def test_home_quick_links(client, career_week):
     for label in ("Events calendar", "Buy tickets", "Partners", "Donate"):
         assert f"<span>{label}</span>" in html
     assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
+
+
+def test_accent_button_is_darkened_until_readable():
+    from core.branding import readable_fill
+
+    fill, text = readable_fill("#ff0000")  # Makerere corporate red: 4.0:1 with white
+    assert text == "#ffffff" and contrast(fill, text) >= 4.5
+    assert readable_fill("#f59e0b") == ("#f59e0b", "#0f172a")
+
+
+def test_seed_turns_on_makerere_colours(client):
+    from core.seed import seed_site_settings
+
+    s = seed_site_settings()
+    assert s.branding_enabled and (s.brand_primary, s.brand_accent, s.brand_dark) == (
+        "#007a00",
+        "#ff0000",
+        "#000000",
+    )
+    s.full_clean()  # every seeded colour passes the contrast rules
+    html = client.get(reverse("core:home")).content.decode()
+    assert "--color-brand-700:#007a00" in html and "--color-brand-900:#000000" in html
+    assert (
+        '"Book Antiqua"' in html
+        and "&quot;" not in html.split("</style>")[0]
+        and "<img" not in html.split("</header>")[0]
+    )  # no University logo
