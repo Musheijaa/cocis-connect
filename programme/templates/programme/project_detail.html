@@ -1,0 +1,38 @@
+{% extends base_template %}
+{% load media %}
+{% block title %}{{ project.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ project.summary|truncatechars:160 }}{% endblock %}
+{% block content %}
+<article class="container-page max-w-3xl">
+  {% if is_preview %}
+  <p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status"><strong>Not public yet.</strong> Status: {{ project.get_status_display }}.{% if can_edit %} <a href="{% url 'programme:edit_project' project.slug %}">Edit your submission</a>{% endif %}</p>
+  {% endif %}
+  <p class="eyebrow"><a href="{% if series %}{% url 'programme:fair' series.slug %}{% else %}{{ project.event.get_absolute_url }}{% endif %}">{{ project.event.title }}</a> · {{ project.programme }}</p>
+  <h1 class="mt-2 text-3xl">{{ project.title }}</h1>
+  <p class="mt-1 text-lg text-slate-700">by {{ project.team_name }}</p>
+  {% if project.image %}
+  <div class="mt-5 overflow-hidden rounded-lg">
+    {% picture project.image project.image_renditions project.image_alt sizes="(min-width: 768px) 768px, 100vw" css="w-full object-cover" eager=True %}
+  </div>
+  {% endif %}
+  <div class="mt-5 space-y-3 leading-relaxed">{{ project.summary|linebreaks }}</div>
+
+  {% if nominations %}
+  <ul class="mt-5 space-y-2">
+    {% for n in nominations %}<li class="rounded-md bg-amber-50 px-3 py-2"><strong>{% if n.is_winner %}Winner{% else %}Nominated{% endif %}:</strong> {{ n.category.name }}{% if series %} · <a href="{% url 'programme:dinner' series.slug %}">Dinner & Awards</a>{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+    <div class="card"><dt class="font-semibold">Team</dt><dd class="mt-1"><ul class="text-slate-700">{% for m in project.member_list %}<li>{{ m }}</li>{% endfor %}</ul></dd></div>
+    <div class="card"><dt class="font-semibold">Pitch</dt><dd class="mt-1 text-slate-700">{% if project.pitch_slot %}<time datetime="{{ project.pitch_slot.starts_at|date:'c' }}">{{ project.pitch_slot.starts_at|date:"D j M, H:i" }}</time> EAT · {{ project.pitch_slot.room }}{% else %}Not scheduled{% endif %}</dd></div>
+  </dl>
+  {% if project.demo_url or project.repo_url %}
+  <p class="mt-5 flex flex-wrap gap-2">
+    {% if project.demo_url %}<a class="btn btn-secondary" href="{{ project.demo_url }}" rel="noopener nofollow" target="_blank">Live demo</a>{% endif %}
+    {% if project.repo_url %}<a class="btn btn-secondary" href="{{ project.repo_url }}" rel="noopener nofollow" target="_blank">Code</a>{% endif %}
+  </p>
+  {% endif %}
+  {% if not is_preview %}<div class="mt-6">{% include "core/partials/share_buttons.html" %}</div>{% endif %}
+</article>
+{% endblock %}

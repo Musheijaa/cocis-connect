@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}{{ heading }} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl">
+  <h1 class="text-2xl">{{ heading }}</h1>
+  <p class="mt-2 text-slate-700">{{ intro }}</p>
+  <form method="post" class="mt-6" novalidate>
+    {% csrf_token %}
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="mb-4 rounded-md bg-red-50 px-4 py-3 text-red-900" role="alert">{{ formset.non_form_errors }}</div>{% endif %}
+    {% for form in formset %}
+    <fieldset class="card mb-4">
+      <legend class="px-1 font-semibold">Row {{ forloop.counter }}</legend>
+      {% include "core/partials/form.html" %}
+    </fieldset>
+    {% endfor %}
+    <div class="flex gap-3">
+      <button class="btn btn-primary" type="submit">Save</button>
+      {% if back_url %}<a class="btn btn-secondary" href="{% url back_url series.slug %}">Back</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "programme/series_base.html" %}
+{% block title %}Exhibitors · {{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <p class="eyebrow"><a href="{% url 'programme:fair' series.slug %}">{{ event.title }}</a></p>
+  <h1 class="mt-2 text-3xl">Exhibitors</h1>
+  <form method="get" role="search" class="mt-4 flex gap-2">
+    <label for="q" class="sr-only">Search exhibitors</label>
+    <input type="search" id="q" name="q" value="{{ query }}" placeholder="Company, role or booth">
+    <button class="btn btn-secondary" type="submit">Search</button>
+  </form>
+  <ul class="mt-5 grid gap-3 md:grid-cols-2">
+    {% for ex in exhibitors %}
+    <li class="card">
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 class="text-lg">{% if ex.website %}<a href="{{ ex.website }}" rel="noopener" target="_blank" class="text-ink">{{ ex.company_name }}</a>{% else %}{{ ex.company_name }}{% endif %}</h2>
+        {% if ex.booth %}<span class="shrink-0 rounded bg-slate-100 px-2 py-1 text-sm">Booth {{ ex.booth }}</span>{% endif %}
+      </div>
+      {% if ex.role_list %}
+      <p class="mt-2 text-sm font-semibold text-slate-600">Roles offered</p>
+      <ul class="mt-1 list-disc pl-5 text-slate-700">{% for role in ex.role_list %}<li>{{ role }}</li>{% endfor %}</ul>
+      {% endif %}
+    </li>
+    {% empty %}
+    <li class="card text-slate-700">{% if query %}No exhibitors match “{{ query }}”.{% else %}Exhibitors will be announced soon.{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

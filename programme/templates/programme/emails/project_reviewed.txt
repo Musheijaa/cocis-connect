@@ -1,0 +1,10 @@
+Hello,
+
+Your Career Fair project "{{ project.title }}" ({{ project.team_name }}) is now: {{ project.get_status_display }}.
+{% if project.review_note %}
+Note from the organisers:
+{{ project.review_note }}
+{% endif %}{% if project.status == "accepted" %}
+It's now public: {{ site_url }}{{ project.get_absolute_url }}
+{% endif %}
+{{ site_settings.site_name }}

@@ -1,0 +1,63 @@
+{% extends "programme/series_base.html" %}
+{% block title %}{{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ event.summary }}{% endblock %}
+{% block content %}
+<div class="container-page space-y-10">
+  <header>
+    <p class="eyebrow">Step 1 · <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y" }}</time> · {{ event.venue }}</p>
+    <h1 class="mt-2 text-3xl">{{ event.title }}</h1>
+    <p class="mt-2 text-slate-700">{{ event.summary }}</p>
+    <p class="mt-4 flex flex-wrap gap-2">
+      <a class="btn btn-secondary" href="{{ event.get_absolute_url }}">Times, venue and programme</a>
+      {% if can_submit %}<a class="btn btn-secondary" href="{% url 'programme:submit_project' series.slug %}">Submit your project</a>{% endif %}
+    </p>
+  </header>
+
+  <section aria-labelledby="projects-heading">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="projects-heading" class="text-xl">Projects{% if chosen_programme %}: {{ chosen_programme }}{% endif %}</h2>
+      <form method="get" class="flex items-end gap-2" aria-label="Filter projects">
+        <div><label for="id_programme" class="mb-1 block text-sm font-medium">Programme</label>{{ filter_form.programme }}</div>
+        <button class="btn btn-secondary" type="submit">Filter</button>
+      </form>
+    </div>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for project in projects %}
+      <li>{% include "programme/partials/project_card.html" %}</li>
+      {% empty %}
+      <li class="card text-slate-700 sm:col-span-2 lg:col-span-3">No projects {% if chosen_programme %}from this programme {% endif %}yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section aria-labelledby="pitch-heading">
+    <h2 id="pitch-heading" class="text-xl">Pitching schedule</h2>
+    {% if pitch_slots %}
+    <ol class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+      {% for slot in pitch_slots %}
+      <li class="grid grid-cols-[4.5rem_1fr] gap-3 p-3">
+        <span class="font-semibold tabular-nums"><time datetime="{{ slot.starts_at|date:'c' }}">{{ slot.starts_at|date:"H:i" }}</time></span>
+        <span><a href="{{ slot.project.get_absolute_url }}">{{ slot.project.title }}</a><span class="block text-sm text-slate-600">{{ slot.project.team_name }} · {{ slot.room }}</span></span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="mt-3 text-slate-700">The pitching schedule will be posted soon.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="exhibitors-heading">
+    <div class="flex items-baseline justify-between gap-3">
+      <h2 id="exhibitors-heading" class="text-xl">Exhibitors</h2>
+      {% if exhibitor_count %}<a href="{% url 'programme:exhibitors' series.slug %}">All {{ exhibitor_count }} exhibitors</a>{% endif %}
+    </div>
+    {% if exhibitors_teaser %}
+    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {% for ex in exhibitors_teaser %}
+      <li class="card"><p class="font-semibold">{{ ex.company_name }}</p>{% if ex.booth %}<p class="text-sm text-slate-600">Booth {{ ex.booth }}</p>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mt-3 text-slate-700">Exhibitors will be announced soon. <a href="{% url 'programme:get_involved' series.slug %}#exhibit">Want to exhibit?</a></p>{% endif %}
+  </section>
+
+  {% include "core/partials/share_buttons.html" %}
+</div>
+{% endblock %}

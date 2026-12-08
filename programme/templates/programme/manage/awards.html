@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Awards · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl">
+  <h1 class="text-2xl">Award categories</h1>
+  {% if categories %}
+  <ul class="mt-4 space-y-2">
+    {% for c in categories %}<li class="card flex items-center justify-between gap-3"><span>{{ c.name }} <span class="text-sm text-slate-600">{% if c.nominees_published %}· nominees public{% else %}· nominees hidden{% endif %}</span></span><a href="{% url 'programme_manage:nominees' series.slug c.pk %}">Nominees and winners</a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <h2 class="mt-8 text-xl">Edit categories</h2>
+  <form method="post" class="mt-4" novalidate>
+    {% csrf_token %}
+    {{ formset.management_form }}
+    {% for form in formset %}
+    <fieldset class="card mb-4"><legend class="px-1 font-semibold">Category {{ forloop.counter }}</legend>{% include "core/partials/form.html" %}</fieldset>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Save categories</button>
+  </form>
+</div>
+{% endblock %}

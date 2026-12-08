@@ -6,6 +6,14 @@
   <p class="mt-2 text-slate-700">Signed in as {{ user.full_name }} ({{ user.email }}).</p>
   <ul class="mt-6 grid gap-4 sm:grid-cols-2">
     {% if is_organiser %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:list' %}">My events</a></h2><p class="mt-1 text-sm text-slate-600">Create drafts, submit them for approval, cancel events.</p></li>{% endif %}
+    {% for series, fair, dinner in career_weeks %}
+    <li class="card"><h2 class="font-semibold">{{ series.name }}</h2>
+      <ul class="mt-1 space-y-1 text-sm">
+        {% if fair %}<li><a href="{% url 'programme_manage:projects' series.slug %}">Fair projects</a> · <a href="{% url 'programme_manage:pitch_slots' series.slug %}">Pitching schedule</a></li>{% endif %}
+        {% if dinner %}<li><a href="{% url 'programme_manage:awards' series.slug %}">Award categories and nominees</a></li>{% endif %}
+      </ul>
+    </li>
+    {% endfor %}
     {% if is_approver %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:approvals' %}">Approvals queue</a></h2><p class="mt-1 text-sm text-slate-600">{{ pending_count }} event{{ pending_count|pluralize }} waiting. Publish or reject with a reason.</p></li>{% endif %}
     {% if is_treasurer %}<li class="card"><h2 class="font-semibold">Payments</h2><p class="mt-1 text-sm text-slate-600">Orders, offline payments, donations and contributions. (Milestone 5)</p></li>{% endif %}
     {% if is_election_officer %}<li class="card"><h2 class="font-semibold">CoCIS Decides</h2><p class="mt-1 text-sm text-slate-600">Positions, candidate approvals and results. (Milestone 7)</p></li>{% endif %}

@@ -28,6 +28,8 @@
             {% if event.status == "draft" or event.status == "rejected" %}
               <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:edit' event.slug %}">Edit</a>
               <form method="post" action="{% url 'events_manage:submit' event.slug %}">{% csrf_token %}<button class="btn btn-primary min-h-10 text-sm" type="submit">Submit for approval</button></form>
+            {% elif event.status == "published" %}
+              <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:edit' event.slug %}">Edit</a>
             {% elif event.status == "pending" %}
               <form method="post" action="{% url 'events_manage:withdraw' event.slug %}">{% csrf_token %}<button class="btn btn-secondary min-h-10 text-sm" type="submit">Withdraw to edit</button></form>
             {% endif %}

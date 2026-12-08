@@ -14,6 +14,8 @@ SEED_STEPS: list[str] = [
     "core.seed.seed_site_settings",
     "accounts.seed.seed_users",
     "events.seed.seed_events",
+    "programme.seed.seed_programme",
+    "sponsors.seed.seed_sponsors",
 ]
 
 

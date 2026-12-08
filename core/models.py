@@ -95,6 +95,14 @@ class SiteSettings(TimeStampedModel):
         help_text="Allow official election results on the site. Off until the electoral "
         "commission approves.",
     )
+    programmes = models.TextField(
+        default="BSc Computer Science\nBSc Software Engineering\n"
+        "Bachelor of Information Technology\n"
+        "Bachelor of Information Systems and Technology\n"
+        "Bachelor of Library and Information Science\n"
+        "Bachelor of Records and Archives Management",
+        help_text="CoCIS programmes, one per line. Used in forms and filters.",
+    )
     signup_email_domain = models.CharField(
         max_length=100,
         blank=True,
@@ -147,6 +155,10 @@ class SiteSettings(TimeStampedModel):
     def load(cls) -> SiteSettings:
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    @property
+    def programme_list(self) -> list[str]:
+        return [line.strip() for line in self.programmes.splitlines() if line.strip()]
 
     @property
     def donation_preset_amounts(self) -> list[int]:

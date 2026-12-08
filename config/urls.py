@@ -11,7 +11,11 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("events/", include("events.urls")),
     path("manage/", include("events.manage_urls")),
+    path("manage/", include("programme.manage_urls")),
+    path("partners/", include("sponsors.urls")),
     path("", include("core.urls")),
+    # Catch-all series routes (/<series-slug>/...) must stay last.
+    path("", include("programme.urls")),
 ]
 
 if settings.DEBUG:

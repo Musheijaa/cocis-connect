@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "events",
+    "programme",
+    "sponsors",
 ]
 
 MIDDLEWARE = [

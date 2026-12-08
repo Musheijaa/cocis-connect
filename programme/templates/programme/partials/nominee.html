@@ -1,0 +1,5 @@
+<div class="{% if winner %}mt-1 rounded-md bg-amber-50 px-3 py-2{% endif %}">
+  <p class="font-semibold">{{ n.name }}</p>
+  {% if n.project %}<p class="text-sm">Pitched at the Career Fair: <a href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a></p>{% endif %}
+  {% if n.citation %}<p class="text-sm text-slate-700">{{ n.citation }}</p>{% endif %}
+</div>

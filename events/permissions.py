@@ -11,7 +11,8 @@ from accounts.roles import Role, has_role, is_super_admin
 
 from .models import Event
 
-EDITABLE_STATUSES = {Event.Status.DRAFT, Event.Status.REJECTED}
+EDITABLE_STATUSES = {Event.Status.DRAFT, Event.Status.REJECTED, Event.Status.PUBLISHED}
+SUBMITTABLE_STATUSES = {Event.Status.DRAFT, Event.Status.REJECTED}
 
 
 def _active(user: Any) -> bool:
@@ -30,11 +31,14 @@ def can_create_event(user: Any, **_: Any) -> bool:
 
 
 def can_edit_event(user: Any, event: Event) -> bool:
+    """Drafts and rejected events, and published events (decision 2026-12-08: published
+    edits go live immediately and are audited with old and new values). Pending events are
+    withdrawn first; cancelled events are final."""
     return event.status in EDITABLE_STATUSES and is_event_organiser(user, event)
 
 
 def can_submit_event(user: Any, event: Event) -> bool:
-    return can_edit_event(user, event)
+    return event.status in SUBMITTABLE_STATUSES and is_event_organiser(user, event)
 
 
 def can_withdraw_event(user: Any, event: Event) -> bool:

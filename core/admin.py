@@ -21,6 +21,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "show_contribution_bar",
                     "election_results_enabled",
                     "signup_email_domain",
+                    "programmes",
                 )
             },
         ),

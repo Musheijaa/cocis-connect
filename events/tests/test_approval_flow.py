@@ -16,7 +16,7 @@ from events.permissions import (
     can_view_attendees,
     can_view_event,
 )
-from events.tests.factories import make_event
+from events.tests.factories import EAT, make_event
 
 pytestmark = pytest.mark.django_db
 S = Event.Status
@@ -112,15 +112,56 @@ def test_organiser_who_loses_role_loses_access(draft, organiser):
     assert not can_edit_event(organiser, draft)
 
 
-def test_published_and_pending_events_are_not_editable(draft, organiser, approver):
+def test_pending_events_are_withdrawn_before_editing(draft, organiser):
     services.submit(draft, organiser)
     assert not can_edit_event(organiser, draft)
     services.withdraw(draft, organiser)
     draft.refresh_from_db()
     assert draft.status == S.DRAFT and can_edit_event(organiser, draft)
-    services.submit(draft, organiser)
-    services.approve(draft, approver)
-    assert not can_edit_event(organiser, draft)
+
+
+def test_published_event_can_be_edited_and_edit_is_audited(client, organiser, other_organiser):
+    event = make_event(organiser, title="Robotics Night", venue="Lab 1")
+    assert can_edit_event(organiser, event)
+    assert not can_edit_event(other_organiser, event)
+    client.force_login(organiser)
+    response = client.get(reverse("events_manage:edit", args=[event.slug]))
+    assert "Changes go live" in response.content.decode()
+    form = response.context["form"]
+    data = {
+        k: v
+        for k, v in form.initial.items()
+        if v is not None and k not in ("cover_image", "co_organisers")
+    }
+    data.update(
+        {
+            "venue": "Main Hall",
+            "starts_at": event.starts_at.astimezone(EAT).strftime("%Y-%m-%dT%H:%M"),
+            "ends_at": event.ends_at.astimezone(EAT).strftime("%Y-%m-%dT%H:%M"),
+            "programme-TOTAL_FORMS": "0",
+            "programme-INITIAL_FORMS": "0",
+        }
+    )
+    response = client.post(reverse("events_manage:edit", args=[event.slug]), data)
+    assert response.status_code == 302, response.content.decode()[:3000]
+    event.refresh_from_db()
+    assert event.venue == "Main Hall"
+    assert event.status == S.PUBLISHED  # stays live
+    entry = AuditLog.objects.get(action="event.edited", object_id=str(event.pk))
+    assert entry.changes["status"] == "published"
+    assert entry.changes["fields"]["venue"] == ["Lab 1", "Main Hall"]
+    assert entry.actor == organiser
+
+
+def test_published_event_cannot_be_resubmitted(organiser):
+    event = make_event(organiser)
+    with pytest.raises(services.TransitionError):
+        services.submit(event, organiser)
+
+
+def test_cancelled_event_is_not_editable(organiser):
+    event = make_event(organiser, status=S.CANCELLED)
+    assert not can_edit_event(organiser, event)
 
 
 def test_cancel_by_owner_or_approver_only(organiser, other_organiser, approver):

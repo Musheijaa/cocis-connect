@@ -1,0 +1,33 @@
+{% extends "programme/series_base.html" %}
+{% block title %}Get involved · {{ series.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl space-y-8">
+  <header>
+    <h1 class="text-3xl">Get involved</h1>
+    <p class="mt-2 text-slate-700">Four ways to be part of {{ series.name }}. You don't need an account for any of them.</p>
+  </header>
+
+  <section id="ticket" class="card scroll-mt-24" aria-labelledby="ticket-h">
+    <h2 id="ticket-h" class="text-xl">Buy a ticket</h2>
+    <p class="mt-2 text-slate-700">Finalists and guests buy tickets for {% if dinner %}the {{ dinner.title }}{% else %}the Dinner{% endif %}. Finalist tickets count towards the class contribution.</p>
+    {% for action in actions %}{% if action.key == "ticket" %}<p class="mt-3"><a class="btn btn-primary" href="{{ action.url }}">Buy a ticket</a></p>{% endif %}{% endfor %}
+  </section>
+
+  <section id="donate" class="card scroll-mt-24" aria-labelledby="donate-h">
+    <h2 id="donate-h" class="text-xl">Donate</h2>
+    <p class="mt-2 text-slate-700">Alumni, parents and friends can give any amount from {{ site_settings.donation_minimum_ugx|default:5000|stringformat:"d" }} UGX by Mobile Money or card. Online donations open soon.</p>
+  </section>
+
+  <section id="sponsor" class="card scroll-mt-24" aria-labelledby="sponsor-h">
+    <h2 id="sponsor-h" class="text-xl">Sponsor</h2>
+    <p class="mt-2 text-slate-700">Put your brand in front of the Class of 2027 and their lecturers. Sponsorship tiers and an enquiry form are coming to this page.</p>
+    <p class="mt-3"><a href="mailto:{{ site_settings.contact_email }}?subject={{ series.name|urlencode }}%20sponsorship">Email the committee</a></p>
+  </section>
+
+  <section id="exhibit" class="card scroll-mt-24" aria-labelledby="exhibit-h">
+    <h2 id="exhibit-h" class="text-xl">Exhibit at the Career Fair</h2>
+    <p class="mt-2 text-slate-700">Meet students, see their projects and recruit interns and graduates. Exhibiting is free.</p>
+    <p class="mt-3"><a href="mailto:{{ site_settings.contact_email }}?subject={{ series.name|urlencode }}%20exhibitor">Email the committee</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Partners · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <h1 class="text-3xl">Partners</h1>
+  <p class="mt-2 text-slate-700">The companies and organisations behind CoCIS student events.</p>
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for s in sponsors %}<li class="card"><p class="font-semibold">{{ s.name }}</p>{% if s.website %}<a href="{{ s.website }}" rel="noopener" target="_blank" class="text-sm">Website</a>{% endif %}</li>
+    {% empty %}<li class="card text-slate-700">Partners will be announced soon.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -14,6 +14,30 @@ from django.utils import timezone
 from core.models import ImageRenditionsMixin, TimeStampedModel, unique_slug
 from core.validators import validate_image_upload
 
+# Top-level paths used by the site; a series slug can't take one (series live at /<slug>/).
+RESERVED_SERIES_SLUGS = {
+    "admin",
+    "accounts",
+    "events",
+    "manage",
+    "partners",
+    "projects",
+    "privacy",
+    "healthz",
+    "static",
+    "media",
+    "tickets",
+    "orders",
+    "payments",
+    "donate",
+    "archive",
+    "search",
+    "football",
+    "decides",
+    "sponsors",
+    "api",
+}
+
 
 class EventSeries(ImageRenditionsMixin, TimeStampedModel):
     """A group of events that share a page, e.g. Career Week 2027 or Football 2027."""
@@ -41,6 +65,23 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         default="#1e40af",
         validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Use a hex colour like #1e40af.")],
     )
+    # Career Week: which events are the Fair and the Dinner.
+    fair_event = models.ForeignKey(
+        "Event",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Career Week only: the Career Fair event.",
+    )
+    dinner_event = models.ForeignKey(
+        "Event",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Career Week only: the Finalists' Dinner event.",
+    )
 
     class Meta:
         ordering = ["-year", "name"]
@@ -50,11 +91,28 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         return self.name
 
     def clean(self) -> None:
+        errors: dict[str, str] = {}
         if self.hero_image and not self.hero_image_alt.strip():
-            raise ValidationError({"hero_image_alt": "Describe the image for screen readers."})
+            errors["hero_image_alt"] = "Describe the image for screen readers."
+        if self.slug in RESERVED_SERIES_SLUGS:
+            errors["slug"] = "This address is used by another part of the site. Choose another."
+        for field in ("fair_event", "dinner_event"):
+            event = getattr(self, field)
+            if event is not None and self.pk and event.series_id != self.pk:
+                errors[field] = "Choose an event that belongs to this series."
+        if errors:
+            raise ValidationError(errors)
 
     def get_absolute_url(self) -> str:
-        return reverse("events:calendar") + f"?series={self.slug}"
+        return reverse("programme:series", args=[self.slug])
+
+    def public_events(self) -> EventQuerySet:
+        return self.events.filter(status=Event.Status.PUBLISHED)
+
+    def is_over(self, now: datetime | None = None) -> bool:
+        """True once every published event in the series has ended (CW-10 recap mode)."""
+        events = self.public_events()
+        return events.exists() and not events.not_ended(now).exists()
 
 
 class EventQuerySet(models.QuerySet["Event"]):
@@ -143,6 +201,10 @@ class Event(ImageRenditionsMixin, TimeStampedModel):
         "contribution target (UGX)", null=True, blank=True
     )
     order_in_series = models.PositiveSmallIntegerField(default=0)
+    budget_ugx = models.PositiveBigIntegerField("budget (UGX)", null=True, blank=True)
+    sponsorship_target_ugx = models.PositiveBigIntegerField(
+        "sponsorship target (UGX)", null=True, blank=True
+    )
 
     objects = EventQuerySet.as_manager()
 

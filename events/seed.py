@@ -194,6 +194,10 @@ def seed_events(stdout=None) -> None:
         status=Event.Status.PENDING,
     )
 
+    series.fair_event = fair
+    series.dinner_event = dinner
+    series.save()
+
     site = SiteSettings.load()
     site.featured_series = series
     site.save()

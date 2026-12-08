@@ -183,3 +183,12 @@ There's no git repo yet. Default: `git init` on branch `main` and a GitHub Actio
 - Base layout (360 px first, neutral theme, skip link, nav, footer with privacy link), privacy page, Home shell
 - Tests: user creation, email login, role groups exist, deny-by-default decorator, home renders
 - Commit, then stop and summarise.
+
+## 8. Decisions made during the build
+
+| Date | Decision |
+|---|---|
+| 2026-12-08 | Plan approved with all §6 defaults. |
+| 2026-12-08 | Organisers may edit **published** events directly; changes go live at once and the audit log records old and new values (option a). Pending events are withdrawn to draft before editing; cancelled events are final. |
+| 2026-12-08 | Only the Treasurer sets an event's contribution target. |
+| 2026-12-08 | Fair 09:00–17:00 and Dinner 18:30–23:00 EAT are placeholder times in the seed; the spec gives dates only. |

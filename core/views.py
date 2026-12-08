@@ -11,13 +11,18 @@ from .permissions import committee_member, require
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """FR-01. The Up next banner arrives in milestone 3 and sponsor logos in milestone 4."""
+    """FR-01. Sponsor logos by tier arrive in milestone 4."""
+    from events.calendar import countdown_text
     from events.models import Announcement, Event
+    from events.upnext import get_up_next
 
     now = timezone.now()
     site_settings = SiteSettings.load()
+    up_next = get_up_next(now)
     upcoming = Event.objects.published().not_ended(now).select_related("series")
     context = {
+        "up_next": up_next,
+        "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
         "featured_series": site_settings.featured_series,
         "next_events": list(upcoming.order_by("starts_at")[:6]),
         "pinned_announcements": list(
@@ -36,9 +41,17 @@ def privacy(request: HttpRequest) -> HttpResponse:
 @require(committee_member)
 def manage_dashboard(request: HttpRequest) -> HttpResponse:
     user = request.user
-    from events.models import Event
+    from events.models import Event, EventSeries
+    from programme.permissions import can_manage_dinner, can_manage_fair
 
+    career_weeks = [
+        (s, can_manage_fair(user, s), can_manage_dinner(user, s))
+        for s in EventSeries.objects.filter(kind=EventSeries.Kind.CAREER_WEEK).select_related(
+            "fair_event", "dinner_event"
+        )
+    ]
     context = {
+        "career_weeks": [cw for cw in career_weeks if cw[1] or cw[2]],
         "pending_count": Event.objects.filter(status=Event.Status.PENDING).count(),
         "is_organiser": has_role(user, Role.ORGANISER),
         "is_treasurer": has_role(user, Role.TREASURER),

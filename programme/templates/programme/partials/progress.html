@@ -1,0 +1,12 @@
+{% load ugx %}
+<div>
+  <div class="flex items-baseline justify-between gap-2">
+    <p class="font-semibold">{{ p.label }}</p>
+    <p class="text-sm tabular-nums text-slate-700">{{ p.percent }}%</p>
+  </div>
+  <div class="mt-2 flex h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin="0" aria-valuemax="{{ p.target }}" aria-valuenow="{{ p.raised }}" aria-valuetext="{{ p.raised|ugx }} of {{ p.target|ugx }}" aria-label="{{ p.label }}">
+    <div class="h-full bg-brand-700" style="width: {{ p.bar_percent }}%"></div>
+    {% if p.pledged_bar_percent %}<div class="h-full bg-brand-100" style="width: {{ p.pledged_bar_percent }}%"></div>{% endif %}
+  </div>
+  <p class="mt-1 text-sm text-slate-700"><span class="font-semibold text-ink">{{ p.raised|ugx }}</span> of {{ p.target|ugx }}{% if p.pledged %} · {{ p.pledged|ugx }} pledged{% endif %}</p>
+</div>

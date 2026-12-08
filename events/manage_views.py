@@ -34,6 +34,19 @@ def event_list(request: HttpRequest) -> HttpResponse:
     )
 
 
+def _field_changes(form: EventForm) -> dict[str, list[str]]:
+    """Old and new values of each changed field, for the audit log."""
+    changes: dict[str, list[str]] = {}
+    for name in form.changed_data:
+        old = form.initial.get(name)
+        new = form.cleaned_data.get(name)
+        if hasattr(old, "__iter__") and not isinstance(old, str):  # M2M
+            old = sorted(str(getattr(o, "pk", o)) for o in old)
+            new = sorted(str(getattr(o, "pk", o)) for o in (new or []))
+        changes[name] = [str(old if old is not None else ""), str(new if new is not None else "")]
+    return changes
+
+
 def _save_event_form(request: HttpRequest, event: Event | None) -> HttpResponse:
     instance = event or Event(owner=request.user)
     form = EventForm(
@@ -43,18 +56,24 @@ def _save_event_form(request: HttpRequest, event: Event | None) -> HttpResponse:
     if request.method == "POST" and form.is_valid() and formset.is_valid():
         with transaction.atomic():
             is_new = instance.pk is None
+            changes = _field_changes(form)
             saved = form.save()
             formset.instance = saved
             formset.save()
+            if formset.has_changed():
+                changes["programme"] = ["edited", "edited"]
             audit(
                 request.user,
                 "event.created" if is_new else "event.edited",
                 saved,
-                changes={"fields": sorted(form.changed_data)},
+                changes={"status": saved.status, "fields": changes},
             )
-        messages.success(
-            request, "Saved as a draft." if saved.status == Event.Status.DRAFT else "Saved."
-        )
+        if saved.status == Event.Status.PUBLISHED:
+            messages.success(request, "Saved. The changes are live on the event page.")
+        else:
+            messages.success(
+                request, "Saved as a draft." if saved.status == Event.Status.DRAFT else "Saved."
+            )
         return redirect("events_manage:list")
     return render(
         request,

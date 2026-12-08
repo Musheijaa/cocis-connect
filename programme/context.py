@@ -1,0 +1,82 @@
+"""Shared context for every Career Week page: sub-navigation (CW-05) and action bar (CW-06)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from django.urls import reverse
+from django.utils import timezone
+
+from events.models import Event, EventSeries
+from events.upnext import get_up_next
+
+
+@dataclass(frozen=True)
+class NavItem:
+    key: str
+    label: str
+    url: str
+
+
+@dataclass(frozen=True)
+class Action:
+    key: str
+    label: str
+    url: str
+    primary: bool = False
+
+
+def subnav(series: EventSeries) -> list[NavItem]:
+    s = series.slug
+    return [
+        NavItem("overview", "Overview", reverse("programme:series", args=[s])),
+        NavItem("fair", "Career Fair", reverse("programme:fair", args=[s])),
+        NavItem("dinner", "Dinner & Awards", reverse("programme:dinner", args=[s])),
+        NavItem("partners", "Partners", reverse("sponsors:partners")),
+        NavItem("get_involved", "Get involved", reverse("programme:get_involved", args=[s])),
+    ]
+
+
+def next_ticketed_event(series: EventSeries, now: datetime) -> Event | None:
+    """CW-06: 'Buy ticket' goes to the next event with tickets on sale.
+
+    Until ticketing arrives (milestone 5) this is the next paid event of the series.
+    """
+    return series.public_events().not_ended(now).filter(is_paid=True).order_by("starts_at").first()
+
+
+def action_bar(series: EventSeries, now: datetime) -> list[Action]:
+    involved = reverse("programme:get_involved", args=[series.slug])
+    actions = []
+    ticketed = next_ticketed_event(series, now)
+    if ticketed is not None:
+        actions.append(
+            Action("ticket", "Buy ticket", ticketed.get_absolute_url() + "#tickets", True)
+        )
+    actions += [
+        Action("donate", "Donate", involved + "#donate"),
+        Action("sponsor", "Sponsor", involved + "#sponsor"),
+        Action("exhibit", "Exhibit", involved + "#exhibit"),
+    ]
+    return actions
+
+
+def career_week_context(
+    series: EventSeries, active: str, now: datetime | None = None
+) -> dict[str, Any]:
+    now = now or timezone.now()
+    return {
+        "series": series,
+        "fair": series.fair_event if series.fair_event and series.fair_event.is_public else None,
+        "dinner": (
+            series.dinner_event if series.dinner_event and series.dinner_event.is_public else None
+        ),
+        "subnav": subnav(series),
+        "subnav_active": active,
+        "actions": [] if series.is_over(now) else action_bar(series, now),
+        "series_up_next": get_up_next(now, series=series),
+        "is_recap": series.is_over(now),
+        "now": now,
+    }

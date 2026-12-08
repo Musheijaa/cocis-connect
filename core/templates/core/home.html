@@ -29,6 +29,8 @@
 {% endif %}
 
 <div class="container-page space-y-10 py-8">
+  {% include "core/partials/up_next.html" %}
+
   {% if pinned_announcements %}
   <section aria-labelledby="news-heading">
     <h2 id="news-heading" class="text-xl">Announcements</h2>
@@ -59,3 +61,4 @@
   </section>
 </div>
 {% endblock %}
+{% block scripts %}{% load static %}{% if up_next_countdown %}<script src="{% static 'events/countdown.js' %}" defer></script>{% endif %}{% endblock %}
