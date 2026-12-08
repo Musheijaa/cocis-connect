@@ -14,7 +14,6 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 
 | # | Gap | Why | Suggested next step |
 |---|---|---|---|
-| G1 | **Ticket types are managed only in the Django admin** (Super-admin), not in `/manage/` | Ticket prices are money; who may set them (Organiser, Treasurer or both) hasn't been decided | Decide, then add a ticket-type page to the Treasurer or Organiser area |
 | G2 | **Data retention isn't automated** | The privacy notice promises deletion after the financial year + 1 (enquiries after 2 years), but the exact rules need the committee's sign-off | A `purge_personal_data` command run at each handover (HANDOVER §7 covers the manual process) |
 | G3 | **Lighthouse ≥ 85 isn't measured automatically** | Lighthouse needs a browser in CI; this build checks the page-weight budget (< 500 KB) in a test instead | Run Lighthouse (mobile) on the live site before launch; add Lighthouse CI if wanted |
 | G4 | **WCAG 2.1 AA: automated checks only** | Tests check one h1, `lang`, alt attributes, labelled form fields and unique ids on 28 pages. Colour contrast is checked for brand colours. No screen-reader or keyboard-only audit has been done | A manual audit (NVDA / TalkBack, keyboard only) before launch |
@@ -46,7 +45,7 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | FR-13 Announcements | ✅ | Organiser page per event; pinned ones on Home and the event page |
 | FR-14 Archive | ✅ | `/archive/` by year with photos; galleries; winners; sponsor thank-yous |
 | FR-15 Impact report | ✅ ⇄ | Per event and per series, print-friendly; access for Super-admin and Approvers ("admins only", PLAN 8 Dec) |
-| FR-16 Organiser area | ✅ | `/manage/`: own events, drafts, approvals queue, payments; see G1 for ticket types |
+| FR-16 Organiser area | ✅ | `/manage/`: own events, drafts, approvals queue, payments; ticket types and prices for the Treasurer (PLAN 8 Dec) |
 | FR-17 Approval flow | ✅ | draft → pending → published / rejected with reason; emails on each change; published edits audited |
 | FR-18 Search | ✅ | Events, accepted projects, publicly shown sponsors; every word must match |
 

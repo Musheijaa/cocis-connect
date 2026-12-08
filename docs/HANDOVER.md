@@ -27,7 +27,7 @@ New developers: start with the README quick start. It should take less than 15 m
 | Students and visitors | Everyone else | Sign up at `/accounts/signup/`, or no account at all |
 
 - Every role change, payment change and event status change is written to the audit log (Admin → Audit logs).
-- Only Approvers publish events. Only the Treasurer sets budgets and targets, and records offline payments and sponsorships.
+- Only Approvers publish events. Only the Treasurer sets budgets, targets and ticket prices, and records offline payments and sponsorships.
 
 ## 2. Yearly handover checklist
 
@@ -49,7 +49,7 @@ Do this when the new committee takes over, in this order.
    - [ ] On the series, set "Fair event" and "Dinner event". This drives the Fair and Dinner pages and Up next.
    - [ ] The Treasurer sets the budgets and the sponsorship and contribution targets on the events.
    - [ ] Sponsor tiers: check names, minimums, slots and benefits (Admin → Sponsor tiers). Tiers are data, so editing them is safe.
-   - [ ] Ticket types (Admin → Ticket types): price in whole UGX, sales window, quantity, and whether it needs a reg number or counts toward the contribution target.
+   - [ ] The Treasurer sets up ticket types at Manage → Payments → Ticket types: price in whole UGX, sales window, quantity, and whether it needs a reg number or counts toward the contribution target. Every change is logged.
    - [ ] Award categories and nominees: in the manage area, under the Dinner.
 4. **Archive last year**
    - [ ] Upload the remaining photos to last year's events (My events → Gallery). Alt text is required.

@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}{% if ticket_type %}Edit {{ ticket_type.name }}{% else %}New ticket type{% endif %} · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <p class="eyebrow"><a href="{% url 'tickets_manage:ticket_types' %}">Ticket types</a></p>
+  <h1 class="mt-2 text-2xl">{% if ticket_type %}Edit “{{ ticket_type.name }}”{% else %}New ticket type{% endif %}</h1>
+  <p class="text-slate-700">{{ event.title }} · {{ event.starts_at|date:"j M Y, H:i" }} EAT. Times are in EAT.</p>
+  <form method="post" class="card mt-6" novalidate>{% csrf_token %}{% include "core/partials/form.html" %}<button class="btn btn-primary" type="submit">Save</button></form>
+  {% if ticket_type %}
+  <form method="post" action="{% url 'tickets_manage:ticket_type_delete' ticket_type.pk %}" class="mt-4">{% csrf_token %}<button class="btn btn-secondary text-red-800" type="submit">Delete this ticket type</button></form>
+  {% endif %}
+</div>
+{% endblock %}
