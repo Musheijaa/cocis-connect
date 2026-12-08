@@ -5,7 +5,10 @@
 {% block main_class %}{% endblock %}
 {% block content %}{# Tailwind classes built from data: lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 #}
 {# Hero: full-width image, caption panel bottom right, highlight band bottom left. #}
-<section class="relative isolate flex min-h-[38rem] flex-col justify-end overflow-hidden bg-brand-900 pt-28 text-white sm:min-h-[44rem]" aria-labelledby="hero-heading">
+<section class="relative isolate flex min-h-[44rem] flex-col justify-end overflow-hidden bg-brand-900 pt-72 text-white md:min-h-[44rem] md:pt-28" aria-labelledby="hero-heading">
+  {% if hero_slides %}
+    {% include "core/partials/hero_slides.html" with slides=hero_slides %}
+  {% else %}
   <div class="absolute inset-0 -z-10" aria-hidden="true">
     {% if featured_series.hero_image %}
       {% picture featured_series.hero_image featured_series.hero_renditions "" sizes="100vw" css="h-full w-full object-cover" eager=True %}
@@ -13,6 +16,7 @@
       <div class="hero-fallback h-full w-full"></div>
     {% endif %}
   </div>
+  {% endif %}
   <div class="absolute bottom-0 left-0 -z-10 hidden h-24 w-1/2 bg-highlight md:block" aria-hidden="true"></div>
   <div class="mb-0 w-full bg-brand-800/90 px-6 py-8 sm:px-10 sm:py-12 md:mb-24 md:ml-auto md:w-1/2">
     {% if featured_series %}
@@ -127,4 +131,4 @@
 </section>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% load static %}{% if up_next_countdown %}<script src="{% static 'events/countdown.js' %}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% load static %}{% if hero_slides|length > 1 %}<script src="{% static 'js/slideshow.js' %}" defer></script>{% endif %}{% if up_next_countdown %}<script src="{% static 'events/countdown.js' %}" defer></script>{% endif %}{% endblock %}

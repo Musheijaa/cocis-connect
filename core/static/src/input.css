@@ -84,6 +84,10 @@
   .site-header--overlay { @apply absolute inset-x-0 top-0 bg-transparent bg-gradient-to-b from-black/60 to-transparent shadow-none; }
   .site-header--overlay.is-solid { @apply fixed bg-brand-700 bg-none shadow-md; }
   .nav-link { @apply whitespace-nowrap rounded px-1 py-2 font-medium text-white no-underline decoration-highlight decoration-2 underline-offset-8 hover:text-white hover:underline; }
+  .slide-btn { @apply grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white/80 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-highlight; }
+  .slide-dot { @apply grid size-7 cursor-pointer place-items-center rounded-full; }
+  .slide-dot > span { @apply block size-3.5 rounded-full border-2 border-white bg-black/30; }
+  .slide-dot[aria-current="true"] > span { @apply border-highlight bg-highlight; }
   .back-to-top { @apply fixed bottom-5 right-5 z-30 hidden size-11 place-items-center rounded-full bg-feature text-white shadow-lg no-underline hover:brightness-110 md:grid; }
 
   /* Quick links: icon tiles that overlap the bottom of the hero on larger screens. */

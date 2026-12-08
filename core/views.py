@@ -10,7 +10,7 @@ from django_ratelimit.decorators import ratelimit
 
 from accounts.roles import Role, has_role, is_super_admin
 
-from .models import SiteSettings
+from .models import HeroSlide, SiteSettings
 from .permissions import committee_member, require
 
 
@@ -61,6 +61,7 @@ def home(request: HttpRequest) -> HttpResponse:
             QuickLink("Donate", reverse("programme:donate", args=[featured.slug]), "heart")
         )
     context = {
+        "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:8]),
         "hero_ticket_url": hero_ticket_url,
         "quick_links": quick_links,
         "presented_by": presented_by(featured),

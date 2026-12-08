@@ -18,6 +18,7 @@ def picture(
     eager: bool = False,
     width: int | None = None,
     height: int | None = None,
+    deferred: bool = False,
 ) -> str:
     """<img> with a WebP srcset when renditions exist; lazy-loaded unless eager."""
     if not image:
@@ -41,5 +42,8 @@ def picture(
     if width and height:
         attrs += [("width", width), ("height", height)]
     attrs += [("decoding", "async")]
+    if deferred:
+        # Slideshow: the script fills src/srcset just before the slide is shown.
+        attrs = [(f"data-{k}" if k in ("src", "srcset") else k, v) for k, v in attrs]
     attrs += [("fetchpriority", "high")] if eager else [("loading", "lazy")]
     return format_html("<img {}>", format_html_join(" ", '{}="{}"', attrs))

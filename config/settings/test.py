@@ -15,3 +15,5 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+# Tests never pick up a real badge dropped into local/brand/.
+BRAND_LOGO_FILE = str(BASE_DIR / ".pytest_cache" / "no-badge.png")

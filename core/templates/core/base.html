@@ -18,7 +18,7 @@
     <div class="mx-auto flex min-h-[4.5rem] w-full max-w-7xl items-center gap-6 px-4 py-2 sm:px-6">
       <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 lg:shrink-0 text-white no-underline hover:no-underline">
         {% if site_settings.show_brand_logo %}
-          <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-12 w-auto" width="48" height="48">
+          <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-14 w-auto" width="64" height="56">
         {% else %}
           <span class="grid size-11 shrink-0 place-items-center rounded-full border-2 border-highlight bg-white/10 font-display text-base font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
         {% endif %}

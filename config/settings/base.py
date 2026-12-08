@@ -164,3 +164,6 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {"django.db.backends": {"level": "WARNING"}},
 }
+
+# Official University badge for the header (never committed; see core/seed.py).
+BRAND_LOGO_FILE = env("BRAND_LOGO_FILE", default=str(BASE_DIR / "local" / "brand" / "badge.png"))

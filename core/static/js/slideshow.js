@@ -1,0 +1,71 @@
+// Home hero slideshow: fades between photos every 6 s. Pause/play, previous/next and dot
+// buttons; pauses on hover or keyboard focus; never autoplays for reduced-motion users.
+(function () {
+  var root = document.querySelector("[data-slideshow]");
+  if (!root) return;
+  var slides = root.querySelectorAll("[data-slide]");
+  if (slides.length < 2) return;
+  var controls = root.querySelector("[data-slide-controls]");
+  var caption = root.querySelector("[data-slide-caption]");
+  var toggle = root.querySelector("[data-slide-toggle]");
+  var dots = root.querySelectorAll("[data-slide-dot]");
+  var hero = root.closest("section") || root;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = 0, timer = null, userPaused = reduce, hovering = false;
+
+  function load(i) {
+    var img = slides[i].querySelector("img[data-src]");
+    if (!img) return;
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+    img.removeAttribute("data-srcset");
+  }
+  function show(i, announce) {
+    i = (i + slides.length) % slides.length;
+    load(i);
+    load((i + 1) % slides.length); // fetch the next photo ahead of time
+    slides.forEach(function (s, n) {
+      s.classList.toggle("opacity-0", n !== i);
+      if (n === i) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
+    });
+    dots.forEach(function (d, n) {
+      if (n === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+    });
+    var text = slides[i].dataset.caption || "";
+    caption.textContent = text;
+    caption.hidden = !text;
+    caption.classList.toggle("hidden", !text);
+    caption.setAttribute("aria-live", announce ? "polite" : "off");
+    current = i;
+  }
+  function running() { return !userPaused && !hovering; }
+  function schedule() {
+    clearInterval(timer);
+    timer = running() ? setInterval(function () { show(current + 1, false); }, 6000) : null;
+  }
+  function setPaused(paused) {
+    userPaused = paused;
+    toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+    toggle.querySelector("[data-icon-pause]").classList.toggle("hidden", paused);
+    toggle.querySelector("[data-icon-play]").classList.toggle("hidden", !paused);
+    schedule();
+  }
+  function go(i) { show(i, true); schedule(); }
+
+  controls.hidden = false;
+  root.querySelector("[data-slide-prev]").addEventListener("click", function () { go(current - 1); });
+  root.querySelector("[data-slide-next]").addEventListener("click", function () { go(current + 1); });
+  toggle.addEventListener("click", function () { setPaused(!userPaused); });
+  dots.forEach(function (d) {
+    d.addEventListener("click", function () { go(parseInt(d.dataset.slideDot, 10)); });
+  });
+  hero.addEventListener("mouseenter", function () { hovering = true; schedule(); });
+  hero.addEventListener("mouseleave", function () { hovering = false; schedule(); });
+  hero.addEventListener("focusin", function () { hovering = true; schedule(); });
+  hero.addEventListener("focusout", function (e) {
+    if (!hero.contains(e.relatedTarget)) { hovering = false; schedule(); }
+  });
+  setPaused(userPaused);
+  show(0, false);
+})();

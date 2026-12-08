@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.http import HttpRequest
 
-from .models import AuditLog, EmailOutbox, SiteSettings
+from .models import AuditLog, EmailOutbox, HeroSlide, SiteSettings
 
 
 @admin.register(SiteSettings)
@@ -97,3 +97,10 @@ class EmailOutboxAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
+
+
+@admin.register(HeroSlide)
+class HeroSlideAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "order", "is_active")
+    list_editable = ("order", "is_active")
+    fields = ("image", "alt_text", "caption", "order", "is_active")

@@ -310,3 +310,27 @@ class PageView(models.Model):
 
     def __str__(self) -> str:
         return f"{self.object_type}:{self.object_id} {self.date} = {self.count}"
+
+
+class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
+    """A photo in the home page slideshow. Managed by the Super-admin in the admin."""
+
+    IMAGE_FIELDS = {"image": "renditions"}
+
+    image = models.ImageField(upload_to="slides/", validators=[validate_image_upload])
+    alt_text = models.CharField(
+        max_length=200, help_text="Describe the photo for screen readers (required)."
+    )
+    caption = models.CharField(
+        max_length=120, blank=True, help_text="Short line shown on the photo, e.g. the event."
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField("show on the home page", default=True)
+    renditions = models.JSONField(default=dict, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "home page slide"
+
+    def __str__(self) -> str:
+        return self.caption or self.alt_text
