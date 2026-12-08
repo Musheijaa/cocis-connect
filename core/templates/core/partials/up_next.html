@@ -1,10 +1,13 @@
-{% comment %}FR-01 / CW-02 Up next banner. Pass up_next (Event) and up_next_countdown.{% endcomment %}
+{% comment %}FR-01 / CW-02 Up next. Pass up_next (Event) and up_next_countdown.{% endcomment %}
 {% if up_next %}
-<section aria-labelledby="up-next-heading" class="rounded-lg bg-brand-800 p-5 text-white">
-  <p id="up-next-heading" class="text-xs font-semibold uppercase tracking-wider text-brand-100">Up next{% if up_next.series %} · {{ up_next.series.name }}{% endif %}</p>
-  <h2 class="mt-1 text-2xl text-white"><a href="{{ up_next.get_absolute_url }}" class="text-white">{{ up_next.title }}</a></h2>
-  <p class="mt-1 text-brand-100"><time datetime="{{ up_next.starts_at|date:'c' }}">{{ up_next.starts_at|date:"D j M Y, H:i" }}</time> EAT · {{ up_next.venue }}</p>
-  {% if up_next_countdown %}<p class="mt-2 font-semibold" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>{% else %}<p class="mt-2 font-semibold">Happening now</p>{% endif %}
-  <p class="mt-4"><a class="btn bg-white text-brand-800 hover:bg-brand-50" href="{{ up_next.get_absolute_url }}">Details</a></p>
+<section aria-labelledby="up-next-heading" class="flex gap-5">
+  <div class="date-box"><span class="text-4xl font-bold">{{ up_next.starts_at|date:"d" }}</span><span class="mt-1 text-sm uppercase">{{ up_next.starts_at|date:"M" }}</span></div>
+  <div class="min-w-0">
+    <p class="label-tan">Up next{% if up_next.series %} · {{ up_next.series.name }}{% endif %}</p>
+    <h2 id="up-next-heading" class="mt-1 text-2xl leading-snug sm:text-3xl"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline hover:underline">{{ up_next.title }}</a></h2>
+    <p class="mt-2 text-slate-700"><time datetime="{{ up_next.starts_at|date:'c' }}">{{ up_next.starts_at|date:"D j M Y, H:i" }}</time> EAT · {{ up_next.venue }}</p>
+    {% if up_next_countdown %}<p class="mt-2 font-semibold text-feature" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>{% else %}<p class="mt-2 font-semibold text-feature">Happening now</p>{% endif %}
+    <p class="mt-4"><a class="link-more" href="{{ up_next.get_absolute_url }}">View details<span class="sr-only"> of {{ up_next.title }}</span> <span class="size-6">{% include "core/partials/icon.html" with name="arrow" %}</span></a></p>
+  </div>
 </section>
 {% endif %}

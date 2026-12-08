@@ -19,15 +19,30 @@
   --color-accent-button: #f59e0b;
   --color-on-accent: #0f172a;
   --color-ink: #0f172a;
+  /* Headings, date boxes and tags. Branded: the accent when it carries white text (red). */
+  --color-feature: var(--color-brand-700);
+  /* Call-to-action buttons with dark text (e.g. Donate). */
+  --color-highlight: #fcd34d;
+  --color-on-highlight: #0f172a;
+  /* Page surfaces and card tints (layout inspired by the Makerere University site). */
+  --color-surface: #f4f4f4;
+  --color-cream: #fff2e1;
+  --color-blush: #f4eaea;
+  --color-mist: #e8edf2;
+  --color-sand: #f5f2ee;
+  --color-tan: #94612f;
+  /* Serif display face for large headings; system fonts only (no web-font download). */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-slate-50 text-ink antialiased; }
+  body { @apply bg-surface text-ink antialiased; }
   a { @apply text-brand-700 underline-offset-2; }
   a:hover { @apply underline; }
   :focus-visible { @apply outline-3 outline-offset-2 outline-amber-500; }
   h1, h2, h3 { @apply font-semibold tracking-tight text-ink; }
+  h1, h2 { @apply font-display font-normal tracking-normal; }
 
   input[type="text"], input[type="email"], input[type="password"], input[type="number"],
   input[type="tel"], input[type="url"], input[type="search"], input[type="date"],
@@ -48,11 +63,28 @@
   .help-text { @apply mt-1 text-sm text-slate-600; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-slate-600; }
 
-  /* Section heading with a short accent bar underneath. */
-  .section-title { @apply text-2xl; }
-  .section-title::after { content: ""; @apply mt-2 block h-1 w-12 rounded-full bg-accent; }
+  /* Section headings: serif, in the feature colour; centred with a subtitle on the home page. */
+  .section-title { @apply font-display text-3xl font-normal text-feature sm:text-4xl; }
+  .section-head { @apply mx-auto max-w-2xl text-center; }
+  .section-sub { @apply mt-3 text-lg text-slate-700; }
   .accent-stripe { @apply h-1 bg-accent; }
-  .btn-accent { @apply bg-accent-button text-on-accent hover:brightness-95; }
+  .btn-accent { @apply bg-highlight text-on-highlight hover:brightness-95; }
+  .btn-highlight { @apply bg-highlight text-on-highlight hover:brightness-95; }
+  .btn-outline-light { @apply border-2 border-highlight bg-transparent text-white hover:bg-highlight hover:text-on-highlight; }
+
+  /* Large date box (events list), category tag, small uppercase label, "more" link. */
+  .date-box { @apply flex size-20 shrink-0 flex-col items-center justify-center bg-feature leading-none text-white; }
+  .date-box-sm { @apply flex size-16 shrink-0 flex-col items-center justify-center bg-feature leading-none text-white; }
+  .tag-chip { @apply inline-block bg-feature px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white; }
+  .label-tan { @apply text-sm font-semibold uppercase tracking-wider text-tan; }
+  .link-more { @apply inline-flex items-center gap-3 text-lg text-brand-800 no-underline hover:underline; }
+
+  /* Header: solid main colour; on the home page it starts transparent over the hero. */
+  .site-header { @apply sticky top-0 z-40 bg-brand-700 text-white shadow-md; }
+  .site-header--overlay { @apply absolute inset-x-0 top-0 bg-transparent bg-gradient-to-b from-black/60 to-transparent shadow-none; }
+  .site-header--overlay.is-solid { @apply fixed bg-brand-700 bg-none shadow-md; }
+  .nav-link { @apply whitespace-nowrap rounded px-1 py-2 font-medium text-white no-underline decoration-highlight decoration-2 underline-offset-8 hover:text-white hover:underline; }
+  .back-to-top { @apply fixed bottom-5 right-5 z-30 hidden size-11 place-items-center rounded-full bg-feature text-white shadow-lg no-underline hover:brightness-110 md:grid; }
 
   /* Quick links: icon tiles that overlap the bottom of the hero on larger screens. */
   .quick-tile { @apply flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 text-left sm:flex-col sm:justify-center sm:gap-2 sm:p-4 sm:text-center text-sm font-semibold text-ink no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-md; }
@@ -60,9 +92,9 @@
   .quick-tile svg { @apply size-6 shrink-0 text-brand-700 sm:size-7; }
 
   /* Date badge on event cards. */
-  .date-badge { @apply flex w-14 shrink-0 flex-col items-center rounded-md bg-brand-700 py-1.5 leading-none text-white; }
+  .date-badge { @apply flex w-14 shrink-0 flex-col items-center bg-feature py-1.5 leading-none text-white; }
 
-  .footer-link { @apply text-brand-100 no-underline hover:text-white hover:underline; }
+  .footer-link { @apply text-slate-300 no-underline hover:text-highlight hover:underline; }
 }
 
 /* Sponsor logo sizes follow tier rank (FR-11). */
@@ -71,4 +103,15 @@
   .logo-lg { @apply h-20 min-w-40; }
   .logo-md { @apply h-14 min-w-32; }
   .logo-sm { @apply h-11 min-w-24 text-sm; }
+}
+
+/* Hero / image fallback when no photo is uploaded: layered shades of the main colour. */
+@layer components {
+  .hero-fallback {
+    background-color: var(--color-brand-800);
+    background-image:
+      radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--color-brand-600) 70%, transparent) 0, transparent 45%),
+      radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--color-brand-900) 80%, transparent) 0, transparent 50%),
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 22px);
+  }
 }

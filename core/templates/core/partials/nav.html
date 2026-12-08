@@ -1,12 +1,25 @@
-{% comment %}Works without JavaScript: <details> opens the menu on small screens.{% endcomment %}
-<nav aria-label="Main">
-  <ul class="hidden items-center gap-5 text-sm font-medium md:flex">
-    {% include "core/partials/nav_links.html" %}
+{% comment %}Main navigation (layout after the Makerere University site). Works without JavaScript:
+<details> elements open the Quick links menu and the phone menu.{% endcomment %}
+<nav aria-label="Main" class="flex shrink-0 items-center justify-end gap-3 lg:flex-1 lg:justify-between">
+  <ul class="hidden flex-1 items-center justify-center gap-4 xl:gap-6 xl:text-[1.05rem] lg:flex">
+    {% include "core/partials/nav_links.html" with primary=True %}
   </ul>
-  <details class="relative md:hidden">
-    <summary class="btn btn-secondary cursor-pointer list-none px-3" aria-label="Menu">Menu</summary>
-    <ul class="absolute right-0 z-40 mt-2 w-56 space-y-1 rounded-md border border-slate-200 bg-white p-2 shadow-lg">
-      {% include "core/partials/nav_links.html" with mobile=True %}
-    </ul>
-  </details>
+  <div class="flex items-center gap-3">
+    <details class="relative hidden lg:block">
+      <summary class="nav-link flex cursor-pointer list-none items-center gap-1 text-white/90">Quick links <span class="size-4">{% include "core/partials/icon.html" with name="chevron-down" %}</span></summary>
+      <ul class="absolute right-0 z-50 mt-3 w-60 space-y-1 rounded-md bg-white p-2 text-ink shadow-xl">
+        {% include "core/partials/nav_links.html" with quick=True mobile=True %}
+      </ul>
+    </details>
+    {% if site_settings.featured %}<a class="btn btn-highlight hidden min-h-9 rounded px-3 py-1 font-medium sm:inline-flex" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a>{% endif %}
+    <a class="grid size-10 place-items-center rounded text-white hover:bg-white/10" href="{% url 'core:search' %}" aria-label="Search"><span class="size-6">{% include "core/partials/icon.html" with name="search" %}</span></a>
+    <details class="relative lg:hidden">
+      <summary class="grid size-10 cursor-pointer list-none place-items-center rounded border border-white/60 text-white" aria-label="Menu"><span class="size-6">{% include "core/partials/icon.html" with name="menu" %}</span></summary>
+      <ul class="absolute right-0 z-50 mt-3 w-64 space-y-1 rounded-md bg-white p-2 text-ink shadow-xl">
+        {% include "core/partials/nav_links.html" with primary=True mobile=True %}
+        <li class="my-1 border-t border-slate-200" aria-hidden="true"></li>
+        {% include "core/partials/nav_links.html" with quick=True mobile=True %}
+      </ul>
+    </details>
+  </div>
 </nav>

@@ -67,6 +67,18 @@ def validate_brand_colour(value: str) -> None:
         )
 
 
+INK = "#0f172a"
+
+
+def validate_highlight_colour(value: str) -> None:
+    validate_hex_colour(value)
+    if value and contrast(value, INK) < 4.5:
+        raise ValidationError(
+            f"Dark text on {value} is hard to read (contrast {contrast(value, INK):.1f}:1; "
+            "WCAG AA needs 4.5:1). Choose a lighter colour."
+        )
+
+
 def palette(primary: str, accent: str = "") -> dict[str, str]:
     colours = {f"brand-{name}": mix(primary, target, w) for name, (target, w) in SHADES.items()}
     if accent:
@@ -105,6 +117,11 @@ def theme_css(site_settings) -> str:
         colours.update(
             {"accent": site_settings.brand_accent, "accent-button": fill, "on-accent": text}
         )
+        if text == "#ffffff":
+            # A dark accent (e.g. Makerere red) also carries headings, date boxes and tags.
+            colours["feature"] = fill
+    if site_settings.brand_highlight and HEX_RE.match(site_settings.brand_highlight):
+        colours["highlight"] = site_settings.brand_highlight
     rules = []
     if colours:
         rules.append(":root{" + ";".join(f"--color-{k}:{v}" for k, v in colours.items()) + "}")

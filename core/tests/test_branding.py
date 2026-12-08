@@ -54,9 +54,9 @@ def test_logo_needs_alt_text():
 
 def test_home_quick_links(client, career_week):
     html = client.get(reverse("core:home")).content.decode()
-    assert 'aria-label="Quick links"' in html
+    assert 'aria-labelledby="quick-heading"' in html
     for label in ("Events calendar", "Buy tickets", "Partners", "Donate"):
-        assert f"<span>{label}</span>" in html
+        assert f'<span class="flex-1">{label}</span>' in html
     assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
 
 
@@ -72,16 +72,32 @@ def test_seed_turns_on_makerere_colours(client):
     from core.seed import seed_site_settings
 
     s = seed_site_settings()
-    assert s.branding_enabled and (s.brand_primary, s.brand_accent, s.brand_dark) == (
-        "#007a00",
-        "#ff0000",
-        "#000000",
-    )
+    assert s.branding_enabled and (
+        s.brand_primary,
+        s.brand_accent,
+        s.brand_dark,
+        s.brand_highlight,
+    ) == ("#008642", "#c10e0e", "#3f434b", "#fbca54")
     s.full_clean()  # every seeded colour passes the contrast rules
     html = client.get(reverse("core:home")).content.decode()
-    assert "--color-brand-700:#007a00" in html and "--color-brand-900:#000000" in html
+    assert "--color-brand-700:#008642" in html and "--color-brand-900:#3f434b" in html
+    assert "--color-feature:#c10e0e" in html and "--color-highlight:#fbca54" in html
     assert (
         '"Book Antiqua"' in html
         and "&quot;" not in html.split("</style>")[0]
         and "<img" not in html.split("</header>")[0]
     )  # no University logo
+
+
+def test_highlight_colour_must_carry_dark_text():
+    from core.branding import validate_highlight_colour
+
+    validate_highlight_colour("#fbca54")
+    with pytest.raises(ValidationError):
+        validate_highlight_colour("#7a1f2b")
+
+
+def test_light_accent_does_not_become_the_heading_colour():
+    s = SiteSettings(branding_enabled=True, brand_primary="#7a1f2b", brand_accent="#f59e0b")
+    css = theme_css(s)
+    assert "--color-accent:#f59e0b" in css and "--color-feature" not in css

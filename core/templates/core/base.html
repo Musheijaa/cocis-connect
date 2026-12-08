@@ -11,100 +11,92 @@
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body id="top" class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
-  <div class="bg-brand-900 text-xs text-brand-100 print:hidden">
-    <div class="container-page flex min-h-8 items-center justify-between gap-4">
-      <ul class="flex items-center gap-4">
-        <li><a class="footer-link inline-flex items-center gap-1.5" href="mailto:{{ site_settings.contact_email }}"><span class="size-3.5">{% include "core/partials/icon.html" with name="mail" %}</span>{{ site_settings.contact_email }}</a></li>
-        {% if site_settings.contact_phone %}<li class="hidden sm:block"><a class="footer-link inline-flex items-center gap-1.5" href="tel:{{ site_settings.contact_phone|cut:' ' }}"><span class="size-3.5">{% include "core/partials/icon.html" with name="phone" %}</span>{{ site_settings.contact_phone }}</a></li>{% endif %}
-      </ul>
-      <ul class="hidden items-center gap-4 md:flex">
-        {% include "core/partials/social_links.html" with link_class="footer-link" %}
-        <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <header class="bg-white shadow-sm print:hidden">
-    <div class="container-page flex min-h-16 items-center justify-between gap-4 py-2">
-      <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 text-ink no-underline hover:no-underline">
+  <header class="site-header {% block header_class %}{% endblock %} print:hidden" data-header>
+    <div class="mx-auto flex min-h-[4.5rem] w-full max-w-7xl items-center gap-6 px-4 py-2 sm:px-6">
+      <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 lg:shrink-0 text-white no-underline hover:no-underline">
         {% if site_settings.show_brand_logo %}
-          <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-11 w-auto" width="44" height="44">
+          <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-12 w-auto" width="48" height="48">
         {% else %}
-          <span class="grid size-10 shrink-0 place-items-center rounded-md bg-brand-700 text-sm font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
+          <span class="grid size-11 shrink-0 place-items-center rounded-full border-2 border-highlight bg-white/10 font-display text-base font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
         {% endif %}
-        <span class="min-w-0 leading-tight">
-          <span class="brand-name block truncate font-bold">{{ site_settings.site_name }}</span>
-          <span class="block truncate text-xs text-slate-600">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}{% else %}Student events{% endif %}</span>
+        <span class="min-w-0 leading-[1.05]">
+          <span class="brand-name block truncate font-display text-xl font-semibold tracking-wide [font-variant:small-caps]">{{ site_settings.site_name }}</span>
+          <span class="hidden max-w-[14rem] truncate text-xs text-white/85 sm:block xl:max-w-[18rem]">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}{% else %}Student events{% endif %}</span>
         </span>
       </a>
       {% include "core/partials/nav.html" %}
     </div>
-    <div class="accent-stripe" aria-hidden="true"></div>
     {% block header_extra %}{% endblock %}
   </header>
 
-  {% if messages %}
-  <div class="container-page mt-4 space-y-2" role="status">
-    {% for message in messages %}
-    <p class="rounded-md border px-4 py-3 {% if message.level_tag == 'error' %}border-red-300 bg-red-50 text-red-900{% elif message.level_tag == 'success' %}border-green-300 bg-green-50 text-green-900{% else %}border-slate-300 bg-white{% endif %}">{{ message }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
+  {% block messages %}{% include "core/partials/messages.html" %}{% endblock %}
 
   <main id="main" class="flex-1 {% block main_class %}py-6{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="mt-12 print:hidden bg-brand-900 text-sm text-brand-100 {% block footer_class %}{% endblock %}">
-    <div class="accent-stripe" aria-hidden="true"></div>
-    <div class="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
-      <div>
-        <p class="text-base font-bold text-white">{{ site_settings.site_name }}</p>
-        <p class="mt-2">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}. {% endif %}{{ site_settings.tagline }}</p>
-        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2">{% include "core/partials/social_links.html" with link_class="footer-link" %}</ul>
+  <footer class="mt-16 bg-brand-900 text-slate-200 print:hidden {% block footer_class %}{% endblock %}">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <section class="grid gap-8 border-b border-white/15 py-12 md:grid-cols-2 md:items-center" aria-labelledby="footer-cta">
+        <h2 id="footer-cta" class="font-display text-3xl leading-tight text-white sm:text-4xl">Don't miss what's next.<br>Every CoCIS event in one place.</h2>
+        <div>
+          <p class="text-lg">Add events to your calendar, RSVP to free events and we'll remind you before they start.</p>
+          <a class="btn btn-highlight mt-5 min-h-14 gap-10 rounded-none px-8 text-lg font-medium" href="{% url 'events:calendar' %}">Browse events <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+        </div>
+      </section>
+      <div class="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <h2 class="font-sans text-xl font-semibold text-white">Contact information</h2>
+          <ul class="mt-4 space-y-2">
+            {% if site_settings.branding_enabled %}<li>{{ site_settings.organisation_name }}</li>{% endif %}
+            {% if site_settings.postal_address %}<li>{{ site_settings.postal_address }}</li>{% endif %}
+            <li><a class="footer-link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></li>
+            {% if site_settings.contact_phone %}<li><a class="footer-link" href="tel:{{ site_settings.contact_phone|cut:' ' }}">{{ site_settings.contact_phone }}</a></li>{% endif %}
+          </ul>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" class="font-sans text-xl font-semibold text-white">Explore</h2>
+          <ul class="mt-4 space-y-2">
+            <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
+            {% if site_settings.featured %}<li><a class="footer-link" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name }}</a></li>{% endif %}
+            {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football tournament</a></li>{% endif %}
+            <li><a class="footer-link" href="{% url 'elections:decides' %}">Student elections</a></li>
+            <li><a class="footer-link" href="{% url 'archive:archive' %}">Archive</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-involved">
+          <h2 id="footer-involved" class="font-sans text-xl font-semibold text-white">Get involved</h2>
+          <ul class="mt-4 space-y-2">
+            {% if site_settings.featured %}
+            <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a></li>
+            <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#sponsor">Sponsor</a></li>
+            <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#exhibit">Exhibit</a></li>
+            {% endif %}
+            <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-committee">
+          <h2 id="footer-committee" class="font-sans text-xl font-semibold text-white">Committee</h2>
+          <ul class="mt-4 space-y-2">
+            {% if user.is_authenticated %}<li><a class="footer-link" href="{% url 'core:manage' %}">Manage</a></li>{% else %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
+            <li><a class="footer-link" href="{% url 'core:search' %}">Search</a></li>
+            <li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
+          </ul>
+        </nav>
       </div>
-      <nav aria-label="Explore">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Explore</h2>
-        <ul class="mt-3 space-y-2">
-          <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
-          {% if site_settings.featured %}<li><a class="footer-link" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name }}</a></li>{% endif %}
-          {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football tournament</a></li>{% endif %}
-          <li><a class="footer-link" href="{% url 'elections:decides' %}">Student elections</a></li>
-          <li><a class="footer-link" href="{% url 'archive:archive' %}">Archive</a></li>
-          <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Get involved">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Get involved</h2>
-        <ul class="mt-3 space-y-2">
-          {% if site_settings.featured %}
-          <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a></li>
-          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#sponsor">Sponsor</a></li>
-          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#exhibit">Exhibit</a></li>
-          {% endif %}
-          {% if not user.is_authenticated %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
-        </ul>
-      </nav>
-      <div>
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Contact</h2>
-        <ul class="mt-3 space-y-2">
-          <li><a class="footer-link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></li>
-          {% if site_settings.contact_phone %}<li><a class="footer-link" href="tel:{{ site_settings.contact_phone|cut:' ' }}">{{ site_settings.contact_phone }}</a></li>{% endif %}
-          {% if site_settings.postal_address %}<li>{{ site_settings.postal_address }}</li>{% endif %}
-        </ul>
-      </div>
-    </div>
-    <div class="border-t border-white/15">
-      <div class="container-page flex flex-col gap-2 py-4 text-xs sm:flex-row sm:justify-between">
+      <div class="flex flex-col gap-4 border-t border-white/15 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <p><a class="footer-link" href="{% url 'core:privacy' %}">Privacy</a></p>
         <p>© {% now "Y" %} {{ site_settings.site_name }}</p>
-        <ul class="flex gap-4"><li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li></ul>
+        <ul class="flex gap-4">{% include "core/partials/social_links.html" with link_class="footer-link" icons=True %}</ul>
       </div>
     </div>
   </footer>
+  <a href="#top" class="back-to-top print:hidden" aria-label="Back to top"><span class="size-5">{% include "core/partials/icon.html" with name="arrow-up" %}</span></a>
   {% block action_bar %}{% endblock %}
+  <script src="{% static 'js/header.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

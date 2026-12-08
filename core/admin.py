@@ -28,6 +28,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "brand_primary",
                     "brand_accent",
                     "brand_dark",
+                    "brand_highlight",
                     "brand_logo",
                     "brand_logo_alt",
                 )

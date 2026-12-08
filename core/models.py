@@ -7,7 +7,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
-from .branding import validate_brand_colour, validate_hex_colour
+from .branding import validate_brand_colour, validate_hex_colour, validate_highlight_colour
 from .images import make_renditions
 from .validators import validate_image_upload
 
@@ -117,6 +117,13 @@ class SiteSettings(TimeStampedModel):
         help_text="Dark colour as #RRGGBB for the top bar and footer. Empty: a dark shade "
         "of the main colour.",
     )
+    brand_highlight = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[validate_highlight_colour],
+        help_text="Highlight colour as #RRGGBB for call-to-action buttons (e.g. Donate), with "
+        "dark text on it. Must be light enough for dark text (WCAG AA). Empty: neutral yellow.",
+    )
     brand_logo = models.ImageField(
         upload_to="branding/",
         blank=True,
@@ -197,6 +204,18 @@ class SiteSettings(TimeStampedModel):
         """The featured series, except an elections series (EL-04: never featured)."""
         series = self.featured_series
         return None if series is None or series.kind == "elections" else series
+
+    @property
+    def social_links(self) -> list[tuple[str, str, str]]:
+        """(icon name, url, label) for each social account that is set."""
+        links = [
+            ("facebook", self.facebook_url, "Facebook"),
+            ("instagram", self.instagram_url, "Instagram"),
+            ("linkedin", self.linkedin_url, "LinkedIn"),
+            ("x", self.x_url, "X"),
+            ("whatsapp", self.whatsapp_url, "WhatsApp"),
+        ]
+        return [link for link in links if link[1]]
 
     @property
     def monogram(self) -> str:
