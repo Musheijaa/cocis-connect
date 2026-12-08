@@ -1,0 +1,18 @@
+{% if result.state == "valid" %}
+<div class="rounded-lg border-2 border-green-600 bg-green-50 p-4 text-green-950" role="status">
+  <p class="text-2xl font-bold">✓ {{ result.message }}</p>
+  <p class="mt-1 text-lg">{{ result.ticket.holder_name }}</p>
+  <p>{{ result.ticket.ticket_type.name }}{% if result.ticket.reg_number %} · {{ result.ticket.reg_number }}{% endif %}</p>
+</div>
+{% elif result.state == "duplicate" %}
+<div class="rounded-lg border-2 border-amber-500 bg-amber-50 p-4 text-amber-950" role="status">
+  <p class="text-2xl font-bold">! Already checked in</p>
+  <p class="mt-1 text-lg">{{ result.ticket.holder_name }} · {{ result.ticket.ticket_type.name }}</p>
+  <p>{{ result.message }}</p>
+</div>
+{% else %}
+<div class="rounded-lg border-2 border-red-600 bg-red-50 p-4 text-red-950" role="alert">
+  <p class="text-2xl font-bold">✗ Not valid</p>
+  <p class="mt-1">{{ result.message }}</p>
+</div>
+{% endif %}

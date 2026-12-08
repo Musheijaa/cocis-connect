@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Check-in · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-md">
+  <h1 class="text-2xl">Check-in</h1>
+  <p class="text-slate-700">{{ event.title }} · <span id="counts">{{ checked_in }} of {{ issued }} in</span></p>
+
+  <div id="reader" class="mt-4 hidden overflow-hidden rounded-lg bg-black" aria-label="Camera scanner"></div>
+  <button type="button" id="start-scan" class="btn btn-primary mt-4 hidden w-full">Scan with camera</button>
+
+  <form method="post" class="card mt-4" id="code-form" hx-post="{% url 'tickets_manage:checkin' event.slug %}" hx-target="#result" hx-swap="innerHTML" hx-on::after-request="this.reset(); this.code.focus()">
+    {% csrf_token %}
+    <label for="code" class="mb-1 block font-medium">Ticket code</label>
+    <div class="flex gap-2">
+      <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" class="font-mono uppercase" placeholder="e.g. 7K3QX9MP2A" required autofocus>
+      <button class="btn btn-primary" type="submit">Check</button>
+    </div>
+  </form>
+
+  <div id="result" class="mt-4" aria-live="assertive">{% if result %}{% include "tickets/manage/checkin_result.html" %}{% endif %}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'tickets/html5-qrcode.min.js' %}" defer></script>
+<script src="{% static 'tickets/checkin.js' %}" defer></script>
+{% endblock %}

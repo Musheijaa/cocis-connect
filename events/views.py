@@ -84,6 +84,7 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
     now = timezone.now()
     cover_url = event.cover_image.url if event.cover_image else ""
     from sponsors.visibility import event_sponsors
+    from tickets.services import types_on_sale
 
     presented, logos = event_sponsors(event)
     context = {
@@ -93,6 +94,7 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "is_preview": not event.is_public,
         "can_manage": can_preview_event(request.user, event) and not event.is_public,
         "programme": list(event.programme_items.all()),
+        "ticket_types": types_on_sale(event, now),
         "announcements": list(event.announcements.live(now)),
         "organisers": event.organisers,
         "is_past": event.has_ended(now),

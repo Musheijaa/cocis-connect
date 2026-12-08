@@ -15,7 +15,7 @@
     </li>
     {% endfor %}
     {% if is_approver %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:approvals' %}">Approvals queue</a></h2><p class="mt-1 text-sm text-slate-600">{{ pending_count }} event{{ pending_count|pluralize }} waiting. Publish or reject with a reason.</p></li>{% endif %}
-    {% if is_treasurer %}<li class="card"><h2 class="font-semibold">Payments</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'sponsors_manage:list' %}">Sponsorships and enquiries</a>. Orders, offline payments, donations and contributions arrive in milestone 5.</p></li>{% endif %}
+    {% if is_treasurer %}<li class="card"><h2 class="font-semibold"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></h2><ul class="mt-1 space-y-1 text-sm"><li><a href="{% url 'payments_manage:dashboard' %}">Orders and offline payments</a></li><li><a href="{% url 'payments_manage:donations' %}">Donations</a></li>{% for e in contribution_events %}<li><a href="{% url 'payments_manage:contributions' e.slug %}">Contributions: {{ e.title }}</a></li>{% endfor %}<li><a href="{% url 'sponsors_manage:list' %}">Sponsorships and enquiries</a></li></ul></li>{% endif %}
     {% if is_election_officer %}<li class="card"><h2 class="font-semibold">CoCIS Decides</h2><p class="mt-1 text-sm text-slate-600">Positions, candidate approvals and results. (Milestone 7)</p></li>{% endif %}
     {% if is_super_admin %}<li class="card"><h2 class="font-semibold">Site administration</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'admin:index' %}">Open the Django admin</a> to manage users, roles, tiers and site settings.</p></li>{% endif %}
   </ul>

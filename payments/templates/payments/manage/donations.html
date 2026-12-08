@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% load ugx %}
+{% block title %}Donations · Payments{% endblock %}
+{% block content %}
+<div class="container-page">
+  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
+  <h1 class="mt-2 text-2xl">Donations</h1>
+  <ul class="mt-6 space-y-3">
+    {% for d in donations %}
+    <li class="card">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="font-semibold"><span class="font-mono">{{ d.reference }}</span> · {{ d.amount_ugx|ugx }} · {{ d.get_status_display }}</p>
+          <p class="text-sm text-slate-700">{{ d.name|default:"(no name)" }}{% if d.is_anonymous %} (anonymous){% endif %} · {{ d.email }} · {{ d.series.name }} · {{ d.created_at|date:"j M Y" }} · via {{ d.provider }}</p>
+          {% if d.message %}<p class="text-sm text-slate-600">“{{ d.message }}”</p>{% endif %}
+        </div>
+        {% if d.status != "paid" %}
+        <form method="post" action="{% url 'payments_manage:donation_received' d.reference %}" class="flex flex-wrap items-end gap-2">{% csrf_token %}
+          <input type="hidden" name="amount_ugx" value="{{ d.amount_ugx }}">
+          <label class="sr-only" for="m-{{ d.pk }}">Method</label>
+          <select id="m-{{ d.pk }}" name="method" class="w-auto">{% for v, l in form.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+          <button class="btn btn-secondary min-h-10 text-sm" type="submit">Mark received</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% empty %}<li class="card text-slate-700">No donations yet.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

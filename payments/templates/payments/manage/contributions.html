@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% load ugx %}
+{% block title %}Contributions · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
+  <h1 class="mt-2 text-2xl">Contributions: {{ event.title }}</h1>
+  <dl class="mt-4 grid gap-3 sm:grid-cols-4">
+    <div class="card"><dt class="text-sm text-slate-600">Collected</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.collected|ugx }}</dd></div>
+    <div class="card"><dt class="text-sm text-slate-600">Target</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.target|ugx }}</dd></div>
+    <div class="card"><dt class="text-sm text-slate-600">Progress</dt><dd class="text-xl font-semibold">{{ summary.percent }}%</dd></div>
+    <div class="card"><dt class="text-sm text-slate-600">Online / offline</dt><dd class="tabular-nums">{{ summary.online|ugx }} / {{ summary.offline|ugx }}</dd></div>
+  </dl>
+  <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.bar_percent }}" aria-label="Contributions collected"><div class="h-full bg-blue-800" style="width: {{ summary.bar_percent }}%"></div></div>
+
+  <h2 class="mt-8 text-lg">Class list</h2>
+  <p class="text-slate-700">{{ summary.paid_count }} paid · {{ summary.partial_count }} partly paid · {{ summary.unpaid_count }} not yet paid. Tickets bought online count automatically, matched by registration number.</p>
+  <div class="mt-3 overflow-x-auto">
+    <table class="w-full min-w-[48rem] border-collapse bg-white text-sm">
+      <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Name</th><th scope="col" class="p-2">Reg. no.</th><th scope="col" class="p-2 text-right">Expected</th><th scope="col" class="p-2 text-right">Tickets</th><th scope="col" class="p-2 text-right">Offline</th><th scope="col" class="p-2">Status</th><th scope="col" class="p-2">Record cash / bank / MoMo</th></tr></thead>
+      <tbody>
+        {% for row in summary.rows %}
+        <tr class="border-b border-slate-200">
+          <td class="p-2">{{ row.entry.full_name }}</td>
+          <td class="p-2 font-mono">{{ row.entry.reg_number }}</td>
+          <td class="p-2 text-right tabular-nums">{% if row.entry.expected_ugx is not None %}{{ row.entry.expected_ugx|ugx }}{% else %}–{% endif %}</td>
+          <td class="p-2 text-right tabular-nums">{{ row.paid_tickets_ugx|ugx }}</td>
+          <td class="p-2 text-right tabular-nums">{{ row.paid_offline_ugx|ugx }}</td>
+          <td class="p-2"><span class="rounded px-2 py-0.5 {% if row.status == 'paid' %}bg-green-100 text-green-900{% elif row.status == 'partial' %}bg-amber-100 text-amber-950{% else %}bg-slate-100 text-slate-800{% endif %}">{% if row.status == "paid" %}Paid{% elif row.status == "partial" %}Partly paid{% else %}Not paid{% endif %}</span></td>
+          <td class="p-2">
+            <form method="post" action="{% url 'payments_manage:roster_payment' event.slug row.entry.pk %}" class="flex flex-wrap items-center gap-1">{% csrf_token %}
+              <label class="sr-only" for="a-{{ row.entry.pk }}">Amount for {{ row.entry.full_name }}</label>
+              <input id="a-{{ row.entry.pk }}" name="amount_ugx" type="number" min="1" inputmode="numeric" class="w-32" placeholder="UGX">
+              <label class="sr-only" for="m-{{ row.entry.pk }}">Method</label>
+              <select id="m-{{ row.entry.pk }}" name="method" class="w-auto">{% for v, l in pay_form.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+              <button class="btn btn-secondary min-h-10 text-sm" type="submit">Record</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="p-3 text-slate-700">No class list yet. Upload one below.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="mt-8 max-w-xl"><h2 class="text-lg">Upload the class list</h2>
+    <form method="post" enctype="multipart/form-data" class="card mt-2" novalidate>{% csrf_token %}
+      <input type="hidden" name="action" value="upload">
+      {% include "core/partials/form.html" with form=upload %}
+      <button class="btn btn-primary" type="submit">Upload</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

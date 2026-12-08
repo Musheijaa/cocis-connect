@@ -74,13 +74,13 @@ def test_shared_subnav_and_action_bar_on_every_series_page(client, career_week, 
         assert f">{label}</a>" in html
     for label in ("Buy ticket", "Donate", "Sponsor", "Exhibit"):
         assert f">{label}</a>" in html
-    # Buy ticket goes to the next paid event (the Dinner).
-    assert career_week.dinner_event.get_absolute_url() + "#tickets" in html
+    # Buy ticket goes to the next event with tickets on sale (the Dinner); Donate to the form.
+    assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
+    assert reverse("programme:donate", args=[career_week.slug]) in html
 
 
-def test_buy_ticket_hidden_when_no_paid_event_ahead(client, career_week):
-    career_week.dinner_event.is_paid = False
-    career_week.dinner_event.save()
+def test_buy_ticket_hidden_when_no_tickets_on_sale(client, career_week):
+    career_week.dinner_event.ticket_types.all().delete()
     html = page(client, "series", career_week)
     assert ">Buy ticket</a>" not in html and ">Donate</a>" in html
 

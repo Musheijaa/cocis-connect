@@ -1,0 +1,4 @@
+A payment for order {{ order.reference }} ({{ order.event.title }}, {{ order.total_ugx }} UGX) was confirmed after its ticket hold had expired.
+
+The tickets were issued. Please check the event isn't oversold:
+{{ site_url }}/manage/payments/orders/{{ order.reference }}/

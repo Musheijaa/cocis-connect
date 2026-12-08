@@ -40,11 +40,18 @@ def subnav(series: EventSeries) -> list[NavItem]:
 
 
 def next_ticketed_event(series: EventSeries, now: datetime) -> Event | None:
-    """CW-06: 'Buy ticket' goes to the next event with tickets on sale.
-
-    Until ticketing arrives (milestone 5) this is the next paid event of the series.
-    """
-    return series.public_events().not_ended(now).filter(is_paid=True).order_by("starts_at").first()
+    """CW-06: 'Buy ticket' goes to the next event of the series with tickets on sale."""
+    candidates = (
+        series.public_events()
+        .not_ended(now)
+        .filter(ticket_types__sales_start__lte=now, ticket_types__sales_end__gt=now)
+        .distinct()
+        .order_by("starts_at")
+    )
+    for event in candidates:
+        if any(t.on_sale(now) for t in event.ticket_types.all()):
+            return event
+    return None
 
 
 def action_bar(series: EventSeries, now: datetime) -> list[Action]:
@@ -53,10 +60,10 @@ def action_bar(series: EventSeries, now: datetime) -> list[Action]:
     ticketed = next_ticketed_event(series, now)
     if ticketed is not None:
         actions.append(
-            Action("ticket", "Buy ticket", ticketed.get_absolute_url() + "#tickets", True)
+            Action("ticket", "Buy ticket", reverse("tickets:buy", args=[ticketed.slug]), True)
         )
     actions += [
-        Action("donate", "Donate", involved + "#donate"),
+        Action("donate", "Donate", reverse("programme:donate", args=[series.slug])),
         Action("sponsor", "Sponsor", involved + "#sponsor"),
         Action("exhibit", "Exhibit", involved + "#exhibit"),
     ]

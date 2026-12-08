@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     "events",
     "programme",
     "sponsors",
+    "tickets",
+    "payments",
 ]
 
 MIDDLEWARE = [
@@ -137,6 +139,9 @@ RATELIMIT_IP_META_KEY = env("RATELIMIT_IP_META_KEY", default=None) or None
 
 # Payments (milestone 5)
 PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="manual")
+FLW_BASE_URL = env("FLW_BASE_URL", default="https://api.flutterwave.com")
+FLW_SECRET_KEY = env("FLW_SECRET_KEY", default="")
+FLW_WEBHOOK_HASH = env("FLW_WEBHOOK_HASH", default="")
 
 # Security defaults that hold everywhere; prod.py tightens further.
 SESSION_COOKIE_HTTPONLY = True

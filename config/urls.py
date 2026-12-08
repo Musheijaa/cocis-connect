@@ -9,10 +9,14 @@ admin.site.site_title = "CoCIS Events Hub admin"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
+    path("", include("tickets.urls")),
+    path("", include("payments.urls")),
     path("events/", include("events.urls")),
     path("manage/", include("events.manage_urls")),
     path("manage/", include("programme.manage_urls")),
     path("manage/", include("sponsors.manage_urls")),
+    path("manage/", include("tickets.manage_urls")),
+    path("manage/", include("payments.manage_urls")),
     path("partners/", include("sponsors.urls")),
     path("", include("core.urls")),
     # Catch-all series routes (/<series-slug>/...) must stay last.

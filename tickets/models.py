@@ -1,0 +1,222 @@
+"""Ticket types, orders and e-tickets (spec §8).
+
+An Order holds one OrderLine per ticket requested (with the holder's name). Stock is held by
+pending orders until `expires_at`. Tickets are issued only when the order is confirmed paid,
+one per line (the OneToOne makes issuing idempotent).
+"""
+
+from __future__ import annotations
+
+import secrets
+from datetime import datetime
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Q, Sum
+from django.urls import reverse
+from django.utils import timezone
+
+from core.models import TimeStampedModel
+from events.models import Event
+
+# No 0/O/1/I/L: codes are read aloud and typed at the door.
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+
+def random_code(length: int) -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(length))
+
+
+class TicketType(TimeStampedModel):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="ticket_types")
+    name = models.CharField(max_length=80)
+    description = models.CharField(max_length=200, blank=True)
+    price_ugx = models.PositiveBigIntegerField("price (UGX)", default=0)
+    quantity_total = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Leave empty for unlimited."
+    )
+    sales_start = models.DateTimeField()
+    sales_end = models.DateTimeField()
+    max_per_order = models.PositiveSmallIntegerField(default=10)
+    requires_reg_number = models.BooleanField(
+        default=False, help_text="Each holder must give a registration number (e.g. Finalist)."
+    )
+    counts_toward_contribution = models.BooleanField(
+        default=False, help_text="Paid tickets add to the event's contribution total (FR-08)."
+    )
+
+    class Meta:
+        ordering = ["event", "price_ugx", "name"]
+
+    def __str__(self) -> str:
+        return f"{self.name} – {self.event}"
+
+    def on_sale(self, now: datetime | None = None) -> bool:
+        now = now or timezone.now()
+        return self.sales_start <= now < self.sales_end and self.event.is_public
+
+    def held_or_sold(self, now: datetime | None = None) -> int:
+        """Lines in paid orders plus pending orders that haven't expired."""
+        return (
+            OrderLine.objects.filter(ticket_type=self)
+            .filter(Order.holding_stock_q(now or timezone.now(), prefix="order__"))
+            .count()
+        )
+
+    def remaining(self, now: datetime | None = None) -> int | None:
+        if self.quantity_total is None:
+            return None
+        return max(self.quantity_total - self.held_or_sold(now), 0)
+
+
+class Order(TimeStampedModel):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for payment"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Payment failed"
+        REFUNDED = "refunded", "Refunded"
+        CANCELLED = "cancelled", "Cancelled"
+
+    reference = models.CharField(max_length=20, unique=True, editable=False)
+    access_token = models.CharField(max_length=32, editable=False)
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="orders")
+    buyer_name = models.CharField(max_length=150)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    total_ugx = models.PositiveBigIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    provider = models.CharField(max_length=30)
+    provider_ref = models.CharField(max_length=100, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+    status_note = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "expires_at"])]
+
+    def __str__(self) -> str:
+        return self.reference
+
+    def save(self, *args, **kwargs) -> None:
+        if not self.reference:
+            self.reference = self._new_reference()
+        if not self.access_token:
+            self.access_token = secrets.token_urlsafe(16)
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def _new_reference() -> str:
+        while True:
+            ref = f"T-{random_code(6)}"
+            if not Order.objects.filter(reference=ref).exists():
+                return ref
+
+    @staticmethod
+    def holding_stock_q(now: datetime, prefix: str = "") -> Q:
+        return Q(**{f"{prefix}status": Order.Status.PAID}) | Q(
+            **{f"{prefix}status": Order.Status.PENDING, f"{prefix}expires_at__gt": now}
+        )
+
+    def get_absolute_url(self) -> str:
+        return reverse("tickets:order", args=[self.reference, self.access_token])
+
+    @property
+    def is_expired(self) -> bool:
+        return self.status == self.Status.PENDING and self.expires_at <= timezone.now()
+
+    # Payable protocol (payments.providers.base.Payable)
+    @property
+    def amount_ugx(self) -> int:
+        return self.total_ugx
+
+    @property
+    def payer_name(self) -> str:
+        return self.buyer_name
+
+    @property
+    def description(self) -> str:
+        return f"Tickets for {self.event.title}"
+
+
+class OrderLine(TimeStampedModel):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
+    ticket_type = models.ForeignKey(TicketType, on_delete=models.PROTECT, related_name="lines")
+    holder_name = models.CharField(max_length=150)
+    reg_number = models.CharField(max_length=30, blank=True)
+    unit_price_ugx = models.PositiveBigIntegerField()
+
+    class Meta:
+        ordering = ["pk"]
+
+
+class Ticket(TimeStampedModel):
+    line = models.OneToOneField(OrderLine, on_delete=models.PROTECT, related_name="ticket")
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="tickets")
+    ticket_type = models.ForeignKey(TicketType, on_delete=models.PROTECT, related_name="tickets")
+    holder_name = models.CharField(max_length=150)
+    reg_number = models.CharField(max_length=30, blank=True)
+    code = models.CharField(max_length=10, unique=True, editable=False)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
+    checked_in_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    is_void = models.BooleanField(default=False, help_text="Voided when the order is refunded.")
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return self.code
+
+    def save(self, *args, **kwargs) -> None:
+        if not self.code:
+            self.code = self._new_code()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def _new_code() -> str:
+        while True:
+            code = random_code(10)
+            if not Ticket.objects.filter(code=code).exists():
+                return code
+
+    def get_absolute_url(self) -> str:
+        return reverse("tickets:ticket", args=[self.code])
+
+    @property
+    def event(self) -> Event:
+        return self.ticket_type.event
+
+
+class ContributionRoster(TimeStampedModel):
+    """Who is expected to contribute (PLAN.md Q2). Uploaded by the Treasurer as CSV."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="roster")
+    full_name = models.CharField(max_length=150)
+    reg_number = models.CharField(max_length=30)
+    email = models.EmailField(blank=True)
+    expected_ugx = models.PositiveBigIntegerField(
+        "expected (UGX)", null=True, blank=True, help_text="Empty until the class agrees an amount."
+    )
+
+    class Meta:
+        ordering = ["full_name"]
+        constraints = [
+            models.UniqueConstraint(fields=["event", "reg_number"], name="unique_roster_reg_number")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.full_name} ({self.reg_number})"
+
+
+def paid_contribution_lines(event: Event):
+    return OrderLine.objects.filter(
+        order__event=event,
+        order__status=Order.Status.PAID,
+        ticket_type__counts_toward_contribution=True,
+    )
+
+
+def online_contributions_total(event: Event) -> int:
+    return paid_contribution_lines(event).aggregate(t=Sum("unit_price_ugx"))["t"] or 0

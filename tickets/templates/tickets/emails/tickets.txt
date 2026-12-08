@@ -1,0 +1,13 @@
+Hello {{ order.buyer_name }},
+
+Your tickets for {{ order.event.title }} are confirmed.
+
+When: {{ order.event.starts_at|date:"l j F Y, H:i" }} EAT
+Where: {{ order.event.venue }}
+Order: {{ order.reference }}
+
+{% for t in tickets %}- {{ t.holder_name }} ({{ t.ticket_type.name }}): {{ site_url }}{{ t.get_absolute_url }}
+{% endfor %}
+Show the QR code on your phone or the attached PDF at the door.
+
+{{ site_settings.site_name }}

@@ -2,7 +2,7 @@
 
 Raised amounts are filled in by later milestones:
 - sponsorship: paid sponsorships; pledges shown separately (PLAN.md Q1)
-- contributions: paid contribution tickets + offline payments (milestone 5)
+- contributions: paid contribution tickets + offline payments
 """
 
 from __future__ import annotations
@@ -50,8 +50,12 @@ def sponsorship_raised(series: EventSeries) -> tuple[int, int]:
 
 
 def contributions_collected(series: EventSeries) -> int:
-    """Replaced with real totals in milestone 5."""
-    return 0
+    """Paid contribution tickets + offline contributions, over the series' events (FR-08)."""
+    from tickets.contributions import collected
+
+    return sum(
+        collected(e) for e in series.public_events().filter(contribution_target_ugx__isnull=False)
+    )
 
 
 def sponsorship_progress(series: EventSeries) -> Progress:

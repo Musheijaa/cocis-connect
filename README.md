@@ -68,7 +68,10 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |
 | `DEFAULT_FROM_EMAIL` | `CoCIS Events Hub <no-reply@localhost>` | |
 | `USE_S3` and `AWS_*` | `False` | S3-compatible media storage |
-| `PAYMENT_PROVIDER` | `manual` | `manual` or `flutterwave` (sandbox), from milestone 5 |
+| `PAYMENT_PROVIDER` | `manual` | `manual` (Treasurer confirms) or `flutterwave` (MoMo MTN/Airtel + card) |
+| `FLW_BASE_URL` | `https://api.flutterwave.com` | Flutterwave API base; sandbox uses TEST keys |
+| `FLW_SECRET_KEY` | | Flutterwave secret key (server only) |
+| `FLW_WEBHOOK_HASH` | | Secret hash set in the Flutterwave dashboard; checked on every webhook |
 | `RATELIMIT_IP_META_KEY` | – | Set to `HTTP_X_FORWARDED_FOR` behind a reverse proxy |
 
 Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email, social links, branding switch, progress-bar switches, the election-results switch, donation presets and minimum, order hold times and manual-payment instructions.

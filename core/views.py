@@ -63,6 +63,11 @@ def manage_dashboard(request: HttpRequest) -> HttpResponse:
         "is_approver": has_role(user, Role.APPROVER),
         "is_election_officer": has_role(user, Role.ELECTION_OFFICER),
         "is_super_admin": is_super_admin(user),
+        "contribution_events": (
+            Event.objects.filter(contribution_target_ugx__isnull=False).order_by("starts_at")
+            if has_role(user, Role.TREASURER)
+            else []
+        ),
     }
     return render(request, "core/manage/dashboard.html", context)
 

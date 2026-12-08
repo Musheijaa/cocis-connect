@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+{% load ugx %}
+{% block title %}{{ order.reference }} · Payments{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl">
+  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
+  <h1 class="mt-2 text-2xl">Order <span class="font-mono">{{ order.reference }}</span></h1>
+  <p class="text-slate-700">{{ order.event.title }} · {{ order.get_status_display }}{% if order.is_expired %} (hold expired){% endif %} · {{ order.total_ugx|ugx }} · via {{ order.provider }}</p>
+  <p class="text-slate-700">{{ order.buyer_name }} · <a href="mailto:{{ order.email }}">{{ order.email }}</a> · {{ order.phone }}</p>
+
+  <section class="card mt-6"><h2 class="text-lg">Tickets</h2>
+    <ul class="mt-2 divide-y divide-slate-200">
+      {% for line in lines %}<li class="py-2">{{ line.holder_name }} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %} · {{ line.unit_price_ugx|ugx }}</li>{% endfor %}
+    </ul>
+    {% if tickets %}<p class="mt-2 text-sm text-slate-600">Issued: {% for t in tickets %}<span class="font-mono">{{ t.code }}</span>{% if t.is_void %} (void){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </section>
+
+  {% if order.status != "paid" and order.status != "refunded" %}
+  <section class="mt-6"><h2 class="text-lg">Record a payment received</h2>
+    <form method="post" class="card mt-2" novalidate>{% csrf_token %}{% include "core/partials/form.html" %}<button class="btn btn-primary" type="submit">Record payment</button></form>
+  </section>
+  {% endif %}
+
+  {% if order.status == "paid" %}
+  <section class="mt-6"><h2 class="text-lg">Refund</h2>
+    <form method="post" action="{% url 'payments_manage:refund' order.reference %}" class="card mt-2">{% csrf_token %}
+      <label for="note" class="mb-1 block font-medium">Note (how the money was returned)</label>
+      <input id="note" name="note" type="text" maxlength="255">
+      <button class="btn mt-3 bg-red-700 text-white hover:bg-red-800" type="submit">Mark refunded and void tickets</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card mt-6"><h2 class="text-lg">Payment records</h2>
+    <ul class="mt-2 space-y-1 text-sm">
+      {% for p in payments %}<li>{{ p.created_at|date:"j M H:i" }} · {{ p.provider }} · {{ p.status }} · {{ p.currency }} {{ p.amount_ugx }}{% if p.provider_ref %} · {{ p.provider_ref }}{% endif %}</li>{% endfor %}
+      {% for p in offline %}<li>{{ p.created_at|date:"j M H:i" }} · offline ({{ p.get_method_display }}) · {{ p.amount_ugx|ugx }} · by {{ p.recorded_by.full_name }}{% if p.note %} · {{ p.note }}{% endif %}</li>{% endfor %}
+      {% if not payments and not offline %}<li class="text-slate-600">None yet.</li>{% endif %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

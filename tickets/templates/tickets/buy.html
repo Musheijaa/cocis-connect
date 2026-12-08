@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% load ugx %}
+{% block title %}Tickets · {{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <p class="eyebrow"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> · {{ event.starts_at|date:"D j M Y, H:i" }} EAT</p>
+  <h1 class="mt-2 text-3xl">Tickets</h1>
+  {% if closed %}
+    <p class="card mt-6 text-slate-700">Tickets aren't on sale right now.</p>
+  {% else %}
+  <p class="mt-2 text-slate-700">No account needed. Step 1 of 2: choose your tickets.</p>
+  <form method="post" class="mt-6" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="step" value="quantities">
+    {% if qty_form.non_field_errors %}<div class="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-900" role="alert">{% for e in qty_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <ul class="space-y-3">
+      {% for tt, field in qty_form.rows %}
+      <li class="card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-lg font-semibold">{{ tt.name }}</p>
+          <p class="text-slate-700">{% if tt.price_ugx %}{{ tt.price_ugx|ugx }}{% else %}Free{% endif %}{% if tt.requires_reg_number %} · registration number needed{% endif %}</p>
+          {% if tt.description %}<p class="text-sm text-slate-600">{{ tt.description }}</p>{% endif %}
+          <p class="text-sm text-slate-600">Sales close {{ tt.sales_end|date:"D j M, H:i" }} EAT</p>
+        </div>
+        <div>
+          <label for="{{ field.id_for_label }}" class="sr-only">How many {{ tt.name }} tickets</label>
+          {{ field }}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <button type="submit" class="btn btn-primary mt-6 w-full sm:w-auto">Continue</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -30,6 +30,7 @@ RESERVED_SERIES_SLUGS = {
     "orders",
     "payments",
     "donate",
+    "donations",
     "archive",
     "search",
     "football",
