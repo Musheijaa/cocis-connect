@@ -32,24 +32,11 @@ SEED_USERS: list[dict] = [
         "roles": [Role.APPROVER],
     },
     {
-        "email": "officer@example.com",
-        "full_name": "Elijah Officer (sample)",
-        "roles": [Role.ELECTION_OFFICER],
-    },
-    {
         "email": "student@example.com",
         "full_name": "Sarah Student (sample)",
         "reg_number": "23/U/0001",
         "programme": "BSc Computer Science",
         "year": 4,
-    },
-    {
-        "email": "candidate@example.com",
-        "full_name": "Calvin Candidate (sample)",
-        "reg_number": "23/U/0002",
-        "programme": "BSc Software Engineering",
-        "year": 3,
-        "candidate": True,
     },
 ]
 
@@ -64,7 +51,6 @@ def seed_users(stdout=None) -> list[User]:
         user.reg_number = spec.get("reg_number", "")
         user.programme = spec.get("programme", "")
         user.year = spec.get("year")
-        user.is_candidate = spec.get("candidate", False)
         user.is_superuser = user.is_staff = spec.get("super", False)
         if created:
             user.set_password(DEV_PASSWORD)

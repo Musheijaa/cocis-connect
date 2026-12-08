@@ -44,11 +44,6 @@ def approver(db) -> User:
 
 
 @pytest.fixture
-def election_officer(db) -> User:
-    return make_user("officer@test.ug", Role.ELECTION_OFFICER)
-
-
-@pytest.fixture
 def super_admin(db) -> User:
     return User.objects.create_superuser(
         email="admin@test.ug", password="pw-test-123", full_name="Admin"

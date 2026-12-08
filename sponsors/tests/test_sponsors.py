@@ -252,7 +252,7 @@ def test_enquiry_rate_limited(client, career_week, tiers):
 # --- Treasurer area --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("fixture", ["organiser", "approver", "student", "election_officer"])
+@pytest.mark.parametrize("fixture", ["organiser", "approver", "student"])
 def test_only_treasurer_manages_sponsorships(client, request, fixture, career_week, tiers):
     client.force_login(request.getfixturevalue(fixture))
     for name in ("list", "sponsorship_create", "enquiries", "sponsor_create"):

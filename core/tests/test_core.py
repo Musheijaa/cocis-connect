@@ -62,9 +62,7 @@ def test_manage_forbidden_for_students(client, student):
     assert client.get(reverse("core:manage")).status_code == 403
 
 
-@pytest.mark.parametrize(
-    "fixture", ["organiser", "treasurer", "approver", "election_officer", "super_admin"]
-)
+@pytest.mark.parametrize("fixture", ["organiser", "treasurer", "approver", "super_admin"])
 def test_manage_allowed_for_committee_roles(client, request, fixture):
     client.force_login(request.getfixturevalue(fixture))
     assert client.get(reverse("core:manage")).status_code == 200
@@ -226,13 +224,9 @@ def test_seed_creates_one_user_per_role_and_is_idempotent():
     assert User.objects.filter(email="organiser@example.com", groups__name="Organiser").exists()
     assert User.objects.filter(email="treasurer@example.com", groups__name="Treasurer").exists()
     assert User.objects.filter(email="approver@example.com", groups__name="Approver").exists()
-    assert User.objects.filter(
-        email="officer@example.com", groups__name="Election Officer"
-    ).exists()
     assert User.objects.get(email="superadmin@example.com").is_superuser
-    assert User.objects.get(email="candidate@example.com").is_candidate
     assert User.objects.get(email="student@example.com").check_password("changeme")
-    assert User.objects.filter(email__endswith="@example.com").count() == 8
+    assert User.objects.filter(email__endswith="@example.com").count() == 6
 
 
 def test_seed_refuses_without_debug():

@@ -17,7 +17,10 @@ from core.models import SiteSettings
 from .models import Event, EventSeries
 
 
-def get_up_next(now: datetime | None = None, series: EventSeries | None = None) -> Event | None:
+def get_up_next(
+    now: datetime | None = None, series: EventSeries | None = None, *, neutral: bool = False
+) -> Event | None:
+    """neutral=True leaves out election events (EL-04: never featured on Home)."""
     now = now or timezone.now()
     upcoming = (
         Event.objects.published()
@@ -25,6 +28,8 @@ def get_up_next(now: datetime | None = None, series: EventSeries | None = None) 
         .select_related("series")
         .order_by("starts_at", "order_in_series", "pk")
     )
+    if neutral:
+        upcoming = upcoming.exclude(type=Event.Type.ELECTIONS).exclude(series__kind="elections")
     if series is not None:
         return upcoming.filter(series=series).first()
     featured_id = SiteSettings.load().featured_series_id

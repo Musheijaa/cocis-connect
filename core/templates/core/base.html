@@ -70,18 +70,19 @@
         <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Explore</h2>
         <ul class="mt-3 space-y-2">
           <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
-          {% if site_settings.featured_series %}<li><a class="footer-link" href="{{ site_settings.featured_series.get_absolute_url }}">{{ site_settings.featured_series.name }}</a></li>{% endif %}
+          {% if site_settings.featured %}<li><a class="footer-link" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name }}</a></li>{% endif %}
           {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football tournament</a></li>{% endif %}
+          <li><a class="footer-link" href="{% url 'elections:decides' %}">Student elections</a></li>
           <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
         </ul>
       </nav>
       <nav aria-label="Get involved">
         <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Get involved</h2>
         <ul class="mt-3 space-y-2">
-          {% if site_settings.featured_series %}
-          <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured_series.slug %}">Donate</a></li>
-          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured_series.slug %}#sponsor">Sponsor</a></li>
-          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured_series.slug %}#exhibit">Exhibit</a></li>
+          {% if site_settings.featured %}
+          <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a></li>
+          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#sponsor">Sponsor</a></li>
+          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#exhibit">Exhibit</a></li>
           {% endif %}
           {% if not user.is_authenticated %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
         </ul>

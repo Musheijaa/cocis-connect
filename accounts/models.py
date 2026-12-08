@@ -42,9 +42,6 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     reg_number = models.CharField("registration number", max_length=30, blank=True)
     programme = models.CharField(max_length=100, blank=True)
     year = models.PositiveSmallIntegerField(null=True, blank=True)
-    is_candidate = models.BooleanField(
-        default=False, help_text="Can edit their own CoCIS Decides candidate profile."
-    )
     is_staff = models.BooleanField(
         default=False, help_text="Can log in to the Django admin (Super-admin only)."
     )

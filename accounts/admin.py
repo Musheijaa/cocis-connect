@@ -7,8 +7,8 @@ from .models import User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "full_name", "programme", "year", "is_candidate", "is_staff")
-    list_filter = ("groups", "is_candidate", "is_staff", "is_superuser", "is_active")
+    list_display = ("email", "full_name", "programme", "year", "is_staff")
+    list_filter = ("groups", "is_staff", "is_superuser", "is_active")
     search_fields = ("email", "full_name", "reg_number")
     readonly_fields = ("created_at", "updated_at", "last_login")
     fieldsets = (
@@ -17,7 +17,7 @@ class UserAdmin(BaseUserAdmin):
         (
             "Roles",
             {
-                "fields": ("groups", "is_candidate", "is_active", "is_staff", "is_superuser"),
+                "fields": ("groups", "is_active", "is_staff", "is_superuser"),
                 "description": "Roles are groups: Organiser, Treasurer, Approver, Election "
                 "Officer. Super-admin = superuser. Every change is written to the audit log.",
             },

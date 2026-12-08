@@ -83,6 +83,7 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
     event = _get_visible_event(request, slug)
     now = timezone.now()
     cover_url = event.cover_image.url if event.cover_image else ""
+    from elections.context import election_context
     from sponsors.visibility import event_sponsors
     from tickets.services import types_on_sale
 
@@ -95,6 +96,7 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "can_manage": can_preview_event(request.user, event) and not event.is_public,
         "programme": list(event.programme_items.all()),
         "ticket_types": types_on_sale(event, now),
+        "election": election_context(event),
         "announcements": list(event.announcements.live(now)),
         "organisers": event.organisers,
         "is_past": event.has_ended(now),

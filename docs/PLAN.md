@@ -47,7 +47,6 @@ Things built in-house instead of adding packages:
 - `SiteSettings` is a singleton model, editable in the admin. It holds:
   - `show_sponsorship_bar` and `show_contribution_bar`
   - `branding_enabled`
-  - `election_results_enabled`
   - donation presets and minimum
   - manual-payment instructions
 - Env-only settings: `PAYMENT_PROVIDER`, `FLW_*` keys, SMTP, `USE_S3`.
@@ -58,7 +57,7 @@ The spec's models are used as written, plus these changes:
 
 | Model / field | Why |
 |---|---|
-| `accounts.User`: custom `AbstractBaseUser`, `USERNAME_FIELD="email"`, `is_candidate` | Email login; Candidate flag (§7B). Created in migration 0001, before anything else |
+| `accounts.User`: custom `AbstractBaseUser`, `USERNAME_FIELD="email"` | Email login. Created in migration 0001, before anything else |
 | `core.TimeStampedModel` (abstract) | `created_at` / `updated_at` everywhere |
 | `EventSeries.kind` [career_week, football, elections, other] | Picks the page layout for a series by kind, not slug, so next year's series needs no code change |
 | `events.EventOrganiser` (event, user) | FR-03 lists "organisers", plural; committee members other than the owner can co-manage an event |
@@ -75,7 +74,7 @@ The spec's models are used as written, plus these changes:
 | `Election.status`, `Position.vote_scope` | Already in the spec; the models leave room for a future `voting` app (EL-09) |
 | `Result` edits | Allowed only through a view that writes an AuditLog entry; the admin is read-only once published |
 
-Permissions: roles are Django groups (`Organiser`, `Treasurer`, `Approver`, `Election Officer`). The Super-admin is `is_superuser`. Object-level checks live in `<app>/permissions.py` functions, for example `can_view_attendees(user, event)`, and are tested directly. Views use one `require(perm_fn)` decorator, and anything without an explicit check is denied.
+Permissions: roles are Django groups (`Organiser`, `Treasurer`, `Approver`). The Super-admin is `is_superuser`. Object-level checks live in `<app>/permissions.py` functions, for example `can_view_attendees(user, event)`, and are tested directly. Views use one `require(perm_fn)` decorator, and anything without an explicit check is denied.
 
 ## 4. URLs
 
@@ -195,3 +194,4 @@ There's no git repo yet. Default: `git init` on branch `main` and a GitHub Actio
 | 2026-12-08 | Design pass: layout inspired by the CoCIS/Makerere sites (utility bar, accent stripe, hero with calls to action, quick-link tiles, card grid with date badges, dark multi-column footer). Neutral by default; College colours, logo and organisation name are Site settings used only when branding is on. Official colours and logo to be supplied and approved by the College; nothing copied from the University's site. |
 | 2026-12-08 | Use Makerere University colours (user request). Seed turns branding on with green #007a00 (DICTS #009900 deepened to pass WCAG AA with white text), red #ff0000 (stripes; button fill auto-darkened to #eb0000) and black #000000; site name in Book Antiqua per the MakSPH guidelines. Source: Makerere DICTS web publishing guidelines (an approximation, 2022). No University logo: use needs Public Relations Office approval (pro@admin.mak.ac.ug). Confirm final values against the official Branding Guidelines. |
 | 2026-12-08 | Football (default, not yet confirmed): each tournament names its organisers (Organiser role); they and the Super-admin approve teams, set fixtures and enter results. Captains edit their squad until the registration deadline. Players' reg numbers are shown only to the captain and organisers. Result edits after full-time are audited. Tournament galleries arrive with the shared gallery in milestone 8. |
+| 2026-12-08 | CoCIS Decides is an information page, not an election platform (user decision; supersedes §7B EL-03, EL-05, EL-07 and the Election Officer and Candidate roles). An election is an ordinary event of type Elections: an organiser drafts it and an Approver publishes it. The event page shows how and where to vote, who can vote, the commission's contact, the positions with candidate names (typed in, one per line), debates and other events in the same series, and a link to the official results once the commission posts them elsewhere. `/decides/` lists upcoming and past elections. Neutrality stays: names in random order on every load, no sponsors, never featured on Home. Edits to a published election's details are audited. |

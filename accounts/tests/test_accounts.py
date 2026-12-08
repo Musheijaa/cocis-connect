@@ -104,7 +104,7 @@ def test_treasurer_has_organiser_rights_but_not_the_reverse(treasurer, organiser
 
 def test_superuser_does_not_implicitly_hold_roles(super_admin):
     assert is_super_admin(super_admin)
-    assert not has_role(super_admin, Role.ELECTION_OFFICER)
+    assert not has_role(super_admin, Role.APPROVER)
     assert is_committee(super_admin)
 
 
@@ -140,7 +140,6 @@ def test_role_change_records_the_acting_admin(client, super_admin, student):
             "full_name": student.full_name,
             "groups": [group.pk],
             "is_active": "on",
-            "is_candidate": "",
         },
     )
     assert response.status_code == 302, response.content[:500]

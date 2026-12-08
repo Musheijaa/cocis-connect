@@ -28,11 +28,20 @@ def home(request: HttpRequest) -> HttpResponse:
 
     now = timezone.now()
     site_settings = SiteSettings.load()
-    up_next = get_up_next(now)
-    upcoming = Event.objects.published().not_ended(now).select_related("series")
+    up_next = get_up_next(now, neutral=True)
+    # EL-04: election events are never featured on Home (they stay in the calendar).
+    upcoming = (
+        Event.objects.published()
+        .not_ended(now)
+        .select_related("series")
+        .exclude(type=Event.Type.ELECTIONS)
+        .exclude(series__kind="elections")
+    )
     from sponsors.visibility import logos_for, presented_by
 
     featured = site_settings.featured_series
+    if featured is not None and featured.kind == featured.Kind.ELECTIONS:
+        featured = None  # EL-04, even if set directly in the database
     hero_ticket_url, quick_links = "", []
     quick_links.append(QuickLink("Events calendar", reverse("events:calendar"), "calendar"))
     if featured is not None:
@@ -57,7 +66,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "sponsor_logos": logos_for(featured),
         "up_next": up_next,
         "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
-        "featured_series": site_settings.featured_series,
+        "featured_series": featured,
         "next_events": list(upcoming.order_by("starts_at")[:6]),
         "pinned_announcements": list(
             Announcement.objects.live(now)
@@ -90,7 +99,6 @@ def manage_dashboard(request: HttpRequest) -> HttpResponse:
         "is_organiser": has_role(user, Role.ORGANISER),
         "is_treasurer": has_role(user, Role.TREASURER),
         "is_approver": has_role(user, Role.APPROVER),
-        "is_election_officer": has_role(user, Role.ELECTION_OFFICER),
         "is_super_admin": is_super_admin(user),
         "tournaments": _managed_tournaments(user),
         "contribution_events": (

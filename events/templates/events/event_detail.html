@@ -74,6 +74,8 @@
       </section>
       {% endif %}
 
+      {% if election %}{% include "elections/event_section.html" %}{% endif %}
+
       {% if announcements %}
       <section aria-labelledby="announcements-heading">
         <h2 id="announcements-heading" class="text-xl">Announcements</h2>

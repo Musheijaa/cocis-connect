@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Election details · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl">
+  <p class="eyebrow"><a href="{% url 'events_manage:list' %}">My events</a></p>
+  <h1 class="mt-2 text-2xl">Election details: {{ event.title }}</h1>
+  <p class="mt-1 text-slate-700">Shown on the event page. {% if event.status == "published" %}Changes go live at once and are logged.{% else %}They go live when the event is published.{% endif %}</p>
+  <form method="post" class="mt-6 space-y-6" novalidate>{% csrf_token %}
+    <div class="card">{% include "core/partials/form.html" %}</div>
+    <fieldset class="card">
+      <legend class="font-semibold">Positions</legend>
+      <p class="help-text">Candidate names: one per line. They are shown in a random order.</p>
+      {{ positions.management_form }}
+      {% if positions.non_form_errors %}<p class="field-error">{{ positions.non_form_errors|join:" " }}</p>{% endif %}
+      {% for pf in positions %}
+      <div class="mt-4 border-t border-slate-200 pt-4">{% include "core/partials/form.html" with form=pf %}</div>
+      {% endfor %}
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

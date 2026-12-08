@@ -82,7 +82,9 @@ class SiteSettings(TimeStampedModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Shown as the hero on the home page and preferred by Up next.",
+        help_text="Shown as the hero on the home page and preferred by Up next. "
+        "Elections can't be featured (neutrality).",
+        limit_choices_to=~models.Q(kind="elections"),
     )
 
     # Feature switches (§12 placeholders)
@@ -126,11 +128,6 @@ class SiteSettings(TimeStampedModel):
     postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
     show_sponsorship_bar = models.BooleanField(default=True)
     show_contribution_bar = models.BooleanField(default=True)
-    election_results_enabled = models.BooleanField(
-        default=False,
-        help_text="Allow official election results on the site. Off until the electoral "
-        "commission approves.",
-    )
     programmes = models.TextField(
         default="BSc Computer Science\nBSc Software Engineering\n"
         "Bachelor of Information Technology\n"
@@ -190,8 +187,16 @@ class SiteSettings(TimeStampedModel):
     def clean(self) -> None:
         from django.core.exceptions import ValidationError
 
+        if self.featured_series_id and self.featured_series.kind == "elections":
+            raise ValidationError({"featured_series": "Elections are never featured (neutrality)."})
         if self.brand_logo and not self.brand_logo_alt.strip():
             raise ValidationError({"brand_logo_alt": "Describe the logo for screen readers."})
+
+    @property
+    def featured(self):
+        """The featured series, except an elections series (EL-04: never featured)."""
+        series = self.featured_series
+        return None if series is None or series.kind == "elections" else series
 
     @property
     def monogram(self) -> str:

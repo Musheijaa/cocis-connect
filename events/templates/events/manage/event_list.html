@@ -34,6 +34,9 @@
             {% elif event.status == "pending" %}
               <form method="post" action="{% url 'events_manage:withdraw' event.slug %}">{% csrf_token %}<button class="btn btn-secondary min-h-10 text-sm" type="submit">Withdraw to edit</button></form>
             {% endif %}
+            {% if event.type == "elections" and event.status != "cancelled" and event.status != "pending" %}
+              <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'elections_manage:details' event.slug %}">Election details</a>
+            {% endif %}
             {% if event.status != "cancelled" %}
               <a class="btn btn-secondary min-h-10 text-sm text-red-800" href="{% url 'events_manage:cancel' event.slug %}">Cancel event</a>
             {% endif %}

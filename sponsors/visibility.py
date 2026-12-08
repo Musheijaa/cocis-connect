@@ -48,7 +48,11 @@ def logos_for(series: EventSeries | None, event: Event | None = None) -> list[Sp
 
 
 def event_sponsors(event: Event) -> tuple[Sponsorship | None, list[Sponsorship]]:
-    if event.series_id is None or event.series.kind == EventSeries.Kind.ELECTIONS:
+    if (
+        event.series_id is None
+        or event.series.kind == EventSeries.Kind.ELECTIONS
+        or event.type == Event.Type.ELECTIONS
+    ):
         return None, []  # sponsors never appear on election pages (EL-04)
     return presented_by(event.series), logos_for(event.series, event)
 

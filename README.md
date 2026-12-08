@@ -24,9 +24,7 @@ Sign in at http://localhost:8000/accounts/login/ with any seed user. The passwor
 | organiser@example.com, organiser2@example.com | Organiser |
 | treasurer@example.com | Treasurer |
 | approver@example.com | Approver |
-| officer@example.com | Election Officer |
 | student@example.com | Student |
-| candidate@example.com | Student with the Candidate flag |
 
 ## Everyday commands
 
@@ -87,7 +85,6 @@ Roles are Django groups, which the Super-admin assigns in the admin. Every role 
 | Organiser | Manage own events, announcements, attendees and check-in |
 | Treasurer | Organiser rights, plus all payments, donations and contributions |
 | Approver | Publish or reject submitted events |
-| Election Officer | Positions, candidates and results for their own election |
 | Super-admin (`is_superuser`) | Users, roles, tiers, site settings |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.

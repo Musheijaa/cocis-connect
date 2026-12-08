@@ -18,6 +18,7 @@ SEED_STEPS: list[str] = [
     "sponsors.seed.seed_sponsors",
     "tickets.seed.seed_tickets",
     "football.seed.seed_football",
+    "elections.seed.seed_elections",
 ]
 
 

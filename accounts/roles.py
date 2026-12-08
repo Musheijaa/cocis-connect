@@ -13,7 +13,6 @@ class Role(StrEnum):
     ORGANISER = "Organiser"
     TREASURER = "Treasurer"
     APPROVER = "Approver"
-    ELECTION_OFFICER = "Election Officer"
 
 
 # A Treasurer has Organiser rights (spec §4).
@@ -21,10 +20,9 @@ IMPLIED_BY: dict[Role, set[Role]] = {
     Role.ORGANISER: {Role.ORGANISER, Role.TREASURER},
     Role.TREASURER: {Role.TREASURER},
     Role.APPROVER: {Role.APPROVER},
-    Role.ELECTION_OFFICER: {Role.ELECTION_OFFICER},
 }
 
-COMMITTEE_ROLES = {Role.ORGANISER, Role.TREASURER, Role.APPROVER, Role.ELECTION_OFFICER}
+COMMITTEE_ROLES = {Role.ORGANISER, Role.TREASURER, Role.APPROVER}
 
 
 def role_names(user: Any) -> set[str]:

@@ -44,7 +44,6 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "branding_enabled",
                     "show_sponsorship_bar",
                     "show_contribution_bar",
-                    "election_results_enabled",
                     "signup_email_domain",
                     "programmes",
                 )
