@@ -1,6 +1,8 @@
-{% with link_class=mobile|yesno:"block rounded px-3 py-2 text-ink no-underline hover:bg-slate-100,text-ink no-underline hover:text-brand-700" %}
+{% with link_class=mobile|yesno:"block rounded px-3 py-2 text-ink no-underline hover:bg-slate-100,text-ink no-underline hover:text-brand-700 py-2" %}
 <li><a class="{{ link_class }}" href="{% url 'core:home' %}">Home</a></li>
 <li><a class="{{ link_class }}" href="{% url 'events:calendar' %}">Events</a></li>
+{% if site_settings.featured_series %}<li><a class="{{ link_class }}" href="{{ site_settings.featured_series.get_absolute_url }}">{{ site_settings.featured_series.name|cut:"CoCIS " }}</a></li>{% endif %}
+<li><a class="{{ link_class }}" href="{% url 'sponsors:partners' %}">Partners</a></li>
 {% if user.is_authenticated %}
   {% if user_is_committee %}<li><a class="{{ link_class }}" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}
   <li>

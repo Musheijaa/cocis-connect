@@ -8,9 +8,13 @@
   /* Neutral placeholder palette (NFR-07). Swap when College branding is approved. */
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
   --color-brand-600: #1d4ed8;
   --color-brand-700: #1e40af;
   --color-brand-800: #1e3a8a;
+  --color-brand-900: #172554;
+  /* Decorative only (stripes, badges): never the only carrier of meaning. */
+  --color-accent: #f59e0b;
   --color-ink: #0f172a;
 }
 
@@ -40,6 +44,21 @@
   .field-error { @apply mt-1 text-sm text-red-700; }
   .help-text { @apply mt-1 text-sm text-slate-600; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-slate-600; }
+
+  /* Section heading with a short accent bar underneath. */
+  .section-title { @apply text-2xl; }
+  .section-title::after { content: ""; @apply mt-2 block h-1 w-12 rounded-full bg-accent; }
+  .accent-stripe { @apply h-1 bg-accent; }
+
+  /* Quick links: icon tiles that overlap the bottom of the hero on larger screens. */
+  .quick-tile { @apply flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 text-left sm:flex-col sm:justify-center sm:gap-2 sm:p-4 sm:text-center text-sm font-semibold text-ink no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-md; }
+  .quick-tile:hover { @apply no-underline; }
+  .quick-tile svg { @apply size-6 shrink-0 text-brand-700 sm:size-7; }
+
+  /* Date badge on event cards. */
+  .date-badge { @apply flex w-14 shrink-0 flex-col items-center rounded-md bg-brand-700 py-1.5 leading-none text-white; }
+
+  .footer-link { @apply text-brand-100 no-underline hover:text-white hover:underline; }
 }
 
 /* Sponsor logo sizes follow tier rank (FR-11). */

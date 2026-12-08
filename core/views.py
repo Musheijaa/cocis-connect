@@ -1,13 +1,23 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.roles import Role, has_role, is_super_admin
 
 from .models import SiteSettings
 from .permissions import committee_member, require
+
+
+@dataclass(frozen=True)
+class QuickLink:
+    label: str
+    url: str
+    icon: str
 
 
 def home(request: HttpRequest) -> HttpResponse:
@@ -23,7 +33,26 @@ def home(request: HttpRequest) -> HttpResponse:
     from sponsors.visibility import logos_for, presented_by
 
     featured = site_settings.featured_series
+    hero_ticket_url, quick_links = "", []
+    quick_links.append(QuickLink("Events calendar", reverse("events:calendar"), "calendar"))
+    if featured is not None:
+        from programme.context import next_ticketed_event
+
+        quick_links.append(
+            QuickLink(featured.name.replace("CoCIS ", ""), featured.get_absolute_url(), "briefcase")
+        )
+        ticketed = next_ticketed_event(featured, now)
+        if ticketed is not None:
+            hero_ticket_url = reverse("tickets:buy", args=[ticketed.slug])
+            quick_links.append(QuickLink("Buy tickets", hero_ticket_url, "ticket"))
+    quick_links.append(QuickLink("Partners", reverse("sponsors:partners"), "handshake"))
+    if featured is not None and featured.kind != featured.Kind.ELECTIONS:
+        quick_links.append(
+            QuickLink("Donate", reverse("programme:donate", args=[featured.slug]), "heart")
+        )
     context = {
+        "hero_ticket_url": hero_ticket_url,
+        "quick_links": quick_links,
         "presented_by": presented_by(featured),
         "sponsor_logos": logos_for(featured),
         "up_next": up_next,

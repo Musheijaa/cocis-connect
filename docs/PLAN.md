@@ -192,3 +192,4 @@ There's no git repo yet. Default: `git init` on branch `main` and a GitHub Actio
 | 2026-12-08 | Organisers may edit **published** events directly; changes go live at once and the audit log records old and new values (option a). Pending events are withdrawn to draft before editing; cancelled events are final. |
 | 2026-12-08 | Only the Treasurer sets an event's budget, sponsorship target and contribution target. |
 | 2026-12-08 | Fair 09:00–17:00 and Dinner 18:30–23:00 EAT are placeholder times in the seed; the spec gives dates only. |
+| 2026-12-08 | Design pass: layout inspired by the CoCIS/Makerere sites (utility bar, accent stripe, hero with calls to action, quick-link tiles, card grid with date badges, dark multi-column footer). Neutral by default; College colours, logo and organisation name are Site settings used only when branding is on. Official colours and logo to be supplied and approved by the College; nothing copied from the University's site. |

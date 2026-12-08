@@ -7,7 +7,9 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
+from .branding import validate_brand_colour, validate_hex_colour
 from .images import make_renditions
+from .validators import validate_image_upload
 
 
 class TimeStampedModel(models.Model):
@@ -88,6 +90,33 @@ class SiteSettings(TimeStampedModel):
         default=False,
         help_text="Show CoCIS / Makerere branding. Keep off until the College approves its use.",
     )
+    organisation_name = models.CharField(
+        max_length=150,
+        default="College of Computing and Information Sciences, Makerere University",
+        help_text="Shown under the site name and in the footer when branding is on.",
+    )
+    brand_primary = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[validate_brand_colour],
+        help_text="Main colour as #RRGGBB, used when branding is on (headers, buttons). "
+        "Must be dark enough for white text (WCAG AA). Empty: neutral blue.",
+    )
+    brand_accent = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[validate_hex_colour],
+        help_text="Accent colour as #RRGGBB for stripes and highlights. Empty: neutral amber.",
+    )
+    brand_logo = models.ImageField(
+        upload_to="branding/",
+        blank=True,
+        validators=[validate_image_upload],
+        help_text="Official logo, used only when branding is on and the College has approved it.",
+    )
+    brand_logo_alt = models.CharField(max_length=150, blank=True, help_text="Required with a logo.")
+    contact_phone = models.CharField(max_length=40, blank=True)
+    postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
     show_sponsorship_bar = models.BooleanField(default=True)
     show_contribution_bar = models.BooleanField(default=True)
     election_results_enabled = models.BooleanField(
@@ -150,6 +179,21 @@ class SiteSettings(TimeStampedModel):
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         return (0, {})  # the singleton is never deleted
+
+    def clean(self) -> None:
+        from django.core.exceptions import ValidationError
+
+        if self.brand_logo and not self.brand_logo_alt.strip():
+            raise ValidationError({"brand_logo_alt": "Describe the logo for screen readers."})
+
+    @property
+    def monogram(self) -> str:
+        """Two-letter mark used in place of a logo (neutral branding)."""
+        return "".join(word[0] for word in self.site_name.split()[:2]).upper() or "E"
+
+    @property
+    def show_brand_logo(self) -> bool:
+        return bool(self.branding_enabled and self.brand_logo)
 
     @classmethod
     def load(cls) -> SiteSettings:

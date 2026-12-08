@@ -1,46 +1,70 @@
 {% extends "core/base.html" %}
 {% load media %}
 {% block main_class %}{% endblock %}
-{% block content %}
-{% if featured_series %}
-<section class="border-b border-slate-200 bg-white" aria-labelledby="featured-heading">
-  <div class="container-page grid gap-6 py-8 md:grid-cols-2 md:items-center">
-    <div>
-      <p class="eyebrow">Featured</p>
-      <h1 id="featured-heading" class="mt-2 text-3xl sm:text-4xl">{{ featured_series.name }}</h1>
-      {% if featured_series.description %}<p class="mt-3 text-slate-700">{{ featured_series.description|truncatewords:40 }}</p>{% endif %}
-      {% if presented_by %}<p class="mt-3 text-sm text-slate-700"><span class="font-semibold uppercase tracking-wider">Presented by</span> {{ presented_by.sponsor.name }}</p>{% endif %}
-      <p class="mt-5"><a class="btn btn-primary" href="{{ featured_series.get_absolute_url }}">See the programme</a></p>
-    </div>
-    {% if featured_series.hero_image %}
-    <div class="overflow-hidden rounded-lg">
-      {% picture featured_series.hero_image featured_series.hero_renditions featured_series.hero_image_alt sizes="(min-width: 768px) 512px, 100vw" css="aspect-[3/2] w-full object-cover" eager=True %}
-    </div>
+{% block content %}{# Tailwind classes built from data: lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 #}
+<section class="relative isolate overflow-hidden bg-brand-900 text-white" aria-labelledby="hero-heading">
+  {% if featured_series.hero_image %}
+  <div class="absolute inset-0 -z-10">
+    {% picture featured_series.hero_image featured_series.hero_renditions featured_series.hero_image_alt sizes="100vw" css="h-full w-full object-cover" eager=True %}
+    <div class="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/85 to-brand-900/40"></div>
+  </div>
+  {% endif %}
+  <div class="container-page py-12 sm:py-16 {% if quick_links %}pb-20 sm:pb-24{% endif %}">
+    {% if featured_series %}
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-100">Featured</p>
+      <h1 id="hero-heading" class="mt-2 max-w-2xl text-3xl text-white sm:text-5xl">{{ featured_series.name }}</h1>
+      {% if featured_series.description %}<p class="mt-4 max-w-xl text-lg text-brand-100">{{ featured_series.description|truncatewords:32 }}</p>{% endif %}
+      {% if presented_by %}<p class="mt-3 text-sm text-brand-100"><span class="font-semibold uppercase tracking-wider">Presented by</span> {{ presented_by.sponsor.name }}</p>{% endif %}
+      <p class="mt-6 flex flex-wrap gap-3">
+        {% if hero_ticket_url %}<a class="btn bg-accent text-ink hover:brightness-95" href="{{ hero_ticket_url }}">Buy tickets</a>{% endif %}
+        <a class="btn border border-white/70 text-white hover:bg-white/10" href="{{ featured_series.get_absolute_url }}">See the programme</a>
+      </p>
+    {% else %}
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-100">CoCIS student events</p>
+      <h1 id="hero-heading" class="mt-2 max-w-2xl text-3xl text-white sm:text-5xl">{{ site_settings.tagline }}</h1>
+      <p class="mt-4 max-w-xl text-lg text-brand-100">Career Week, the Football Tournament, CoCIS Decides and every committee event, with tickets, sponsorship and results in one place.</p>
+      <p class="mt-6"><a class="btn bg-accent text-ink hover:brightness-95" href="{% url 'events:calendar' %}">Browse events</a></p>
     {% endif %}
   </div>
 </section>
-{% else %}
-<section class="border-b border-slate-200 bg-white">
-  <div class="container-page py-10">
-    <p class="eyebrow">CoCIS student events</p>
-    <h1 class="mt-2 text-3xl sm:text-4xl">{{ site_settings.tagline }}</h1>
-    <p class="mt-3 max-w-2xl text-slate-700">Career Week, the Football Tournament, CoCIS Decides and every committee event, with tickets, sponsorship and results in one place.</p>
-  </div>
-</section>
+
+{% if quick_links %}
+<nav aria-label="Quick links" class="container-page relative z-10 -mt-12 sm:-mt-14">
+  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-{{ quick_links|length }}">
+    {% for link in quick_links %}
+    <li class="{% if forloop.last and quick_links|length|divisibleby:2 is False %}col-span-2 sm:col-span-1{% endif %}"><a class="quick-tile h-full" href="{{ link.url }}">{% include "core/partials/icon.html" with name=link.icon %}<span>{{ link.label }}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
 {% endif %}
 
-<div class="container-page space-y-10 py-8">
+<div class="container-page space-y-12 py-10">
   {% include "core/partials/up_next.html" %}
+
+  <section aria-labelledby="events-heading">
+    <div class="flex items-start justify-between gap-3">
+      <h2 id="events-heading" class="section-title">Upcoming events</h2>
+      <a href="{% url 'events:calendar' %}" class="mt-1 inline-flex items-center gap-1 font-semibold">All events <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+    </div>
+    <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for event in next_events %}
+        <li class="relative">{% include "events/partials/event_tile.html" %}</li>
+      {% empty %}
+        <li class="card text-slate-700">No upcoming events yet. Check back soon.</li>
+      {% endfor %}
+    </ul>
+  </section>
 
   {% if pinned_announcements %}
   <section aria-labelledby="news-heading">
-    <h2 id="news-heading" class="text-xl">Announcements</h2>
-    <ul class="mt-3 space-y-3">
+    <h2 id="news-heading" class="section-title">Announcements</h2>
+    <ul class="mt-5 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
       {% for a in pinned_announcements %}
-      <li class="card border-brand-600">
-        <p class="text-sm text-slate-600"><a href="{{ a.event.get_absolute_url }}">{{ a.event.title }}</a> · <time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M, H:i" }}</time></p>
+      <li class="p-4">
+        <p class="text-sm text-slate-600"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M Y" }}</time> · {{ a.event.title }}</p>
         <h3 class="mt-1 font-semibold">{{ a.title }}</h3>
         <p class="mt-1 text-slate-700">{{ a.body|truncatewords:40 }}</p>
+        <p class="mt-2"><a href="{{ a.event.get_absolute_url }}">Read more<span class="sr-only"> about {{ a.title }}</span></a></p>
       </li>
       {% endfor %}
     </ul>
@@ -53,20 +77,6 @@
     {% include "sponsors/partials/logo.html" with sponsor=presented_by.sponsor size="xl" %}
   </section>
   {% endif %}
-
-  <section aria-labelledby="events-heading">
-    <div class="flex items-baseline justify-between gap-3">
-      <h2 id="events-heading" class="text-xl">Upcoming events</h2>
-      <a href="{% url 'events:calendar' %}">All events</a>
-    </div>
-    <ul class="mt-3 grid gap-3 md:grid-cols-2">
-      {% for event in next_events %}
-        <li>{% include "events/partials/event_card.html" %}</li>
-      {% empty %}
-        <li class="card text-slate-700">No upcoming events yet. Check back soon.</li>
-      {% endfor %}
-    </ul>
-  </section>
 
   {% include "sponsors/partials/logo_strip.html" with heading="Our partners" %}
 </div>

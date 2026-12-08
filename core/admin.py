@@ -7,7 +7,31 @@ from .models import AuditLog, EmailOutbox, SiteSettings
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
-        ("Site", {"fields": ("site_name", "tagline", "contact_email", "featured_series")}),
+        (
+            "Site",
+            {
+                "fields": (
+                    "site_name",
+                    "tagline",
+                    "contact_email",
+                    "contact_phone",
+                    "postal_address",
+                    "featured_series",
+                )
+            },
+        ),
+        (
+            "Branding (shown only when 'branding enabled' is ticked)",
+            {
+                "fields": (
+                    "organisation_name",
+                    "brand_primary",
+                    "brand_accent",
+                    "brand_logo",
+                    "brand_logo_alt",
+                )
+            },
+        ),
         (
             "Social links",
             {"fields": ("facebook_url", "x_url", "instagram_url", "linkedin_url", "whatsapp_url")},

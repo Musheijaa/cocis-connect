@@ -74,7 +74,7 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `FLW_WEBHOOK_HASH` | | Secret hash set in the Flutterwave dashboard; checked on every webhook |
 | `RATELIMIT_IP_META_KEY` | – | Set to `HTTP_X_FORWARDED_FOR` behind a reverse proxy |
 
-Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email, social links, branding switch, progress-bar switches, the election-results switch, donation presets and minimum, order hold times and manual-payment instructions.
+Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email and phone, postal address, social links, the branding switch with College colours (`#RRGGBB`, checked for readable contrast) and logo, progress-bar switches, the election-results switch, donation presets and minimum, order hold times and manual-payment instructions.
 
 ## Roles
 

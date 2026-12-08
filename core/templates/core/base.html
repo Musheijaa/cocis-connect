@@ -7,19 +7,42 @@
   <meta name="description" content="{% block meta_description %}{{ site_settings.tagline }}{% endblock %}">
   {% block meta %}{% include "core/partials/og.html" %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% if theme_css %}<style>{{ theme_css }}</style>{% endif %}
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
-  <header class="border-b border-slate-200 bg-white">
-    <div class="container-page flex min-h-14 items-center justify-between gap-4">
-      <a href="{% url 'core:home' %}" class="font-bold text-ink no-underline">
-        {{ site_settings.site_name }}{% if site_settings.branding_enabled %} <span class="hidden font-normal text-slate-600 sm:inline">· CoCIS, Makerere University</span>{% endif %}
+  <div class="bg-brand-900 text-xs text-brand-100">
+    <div class="container-page flex min-h-8 items-center justify-between gap-4">
+      <ul class="flex items-center gap-4">
+        <li><a class="footer-link inline-flex items-center gap-1.5" href="mailto:{{ site_settings.contact_email }}"><span class="size-3.5">{% include "core/partials/icon.html" with name="mail" %}</span>{{ site_settings.contact_email }}</a></li>
+        {% if site_settings.contact_phone %}<li class="hidden sm:block"><a class="footer-link inline-flex items-center gap-1.5" href="tel:{{ site_settings.contact_phone|cut:' ' }}"><span class="size-3.5">{% include "core/partials/icon.html" with name="phone" %}</span>{{ site_settings.contact_phone }}</a></li>{% endif %}
+      </ul>
+      <ul class="hidden items-center gap-4 md:flex">
+        {% include "core/partials/social_links.html" with link_class="footer-link" %}
+        <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <header class="bg-white shadow-sm">
+    <div class="container-page flex min-h-16 items-center justify-between gap-4 py-2">
+      <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 text-ink no-underline hover:no-underline">
+        {% if site_settings.show_brand_logo %}
+          <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-11 w-auto" width="44" height="44">
+        {% else %}
+          <span class="grid size-10 shrink-0 place-items-center rounded-md bg-brand-700 text-sm font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
+        {% endif %}
+        <span class="min-w-0 leading-tight">
+          <span class="block truncate font-bold">{{ site_settings.site_name }}</span>
+          <span class="block truncate text-xs text-slate-600">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}{% else %}Student events{% endif %}</span>
+        </span>
       </a>
       {% include "core/partials/nav.html" %}
     </div>
+    <div class="accent-stripe" aria-hidden="true"></div>
     {% block header_extra %}{% endblock %}
   </header>
 
@@ -35,18 +58,47 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="mt-8 border-t border-slate-200 bg-white {% block footer_class %}{% endblock %}">
-    <div class="container-page flex flex-col gap-3 py-6 text-sm text-slate-700 sm:flex-row sm:justify-between">
-      <p>{{ site_settings.site_name }} · Student events at the College of Computing and Information Sciences.</p>
-      <ul class="flex flex-wrap gap-x-4 gap-y-2">
-        <li><a href="{% url 'core:privacy' %}">Privacy</a></li>
-        <li><a href="mailto:{{ site_settings.contact_email }}">Contact</a></li>
-        {% if site_settings.whatsapp_url %}<li><a href="{{ site_settings.whatsapp_url }}" rel="noopener">WhatsApp</a></li>{% endif %}
-        {% if site_settings.x_url %}<li><a href="{{ site_settings.x_url }}" rel="noopener">X</a></li>{% endif %}
-        {% if site_settings.instagram_url %}<li><a href="{{ site_settings.instagram_url }}" rel="noopener">Instagram</a></li>{% endif %}
-        {% if site_settings.linkedin_url %}<li><a href="{{ site_settings.linkedin_url }}" rel="noopener">LinkedIn</a></li>{% endif %}
-        {% if site_settings.facebook_url %}<li><a href="{{ site_settings.facebook_url }}" rel="noopener">Facebook</a></li>{% endif %}
-      </ul>
+  <footer class="mt-12 bg-brand-900 text-sm text-brand-100 {% block footer_class %}{% endblock %}">
+    <div class="accent-stripe" aria-hidden="true"></div>
+    <div class="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <p class="text-base font-bold text-white">{{ site_settings.site_name }}</p>
+        <p class="mt-2">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}. {% endif %}{{ site_settings.tagline }}</p>
+        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2">{% include "core/partials/social_links.html" with link_class="footer-link" %}</ul>
+      </div>
+      <nav aria-label="Explore">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Explore</h2>
+        <ul class="mt-3 space-y-2">
+          <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
+          {% if site_settings.featured_series %}<li><a class="footer-link" href="{{ site_settings.featured_series.get_absolute_url }}">{{ site_settings.featured_series.name }}</a></li>{% endif %}
+          <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Partners</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Get involved">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Get involved</h2>
+        <ul class="mt-3 space-y-2">
+          {% if site_settings.featured_series %}
+          <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured_series.slug %}">Donate</a></li>
+          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured_series.slug %}#sponsor">Sponsor</a></li>
+          <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured_series.slug %}#exhibit">Exhibit</a></li>
+          {% endif %}
+          {% if not user.is_authenticated %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
+        </ul>
+      </nav>
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Contact</h2>
+        <ul class="mt-3 space-y-2">
+          <li><a class="footer-link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></li>
+          {% if site_settings.contact_phone %}<li><a class="footer-link" href="tel:{{ site_settings.contact_phone|cut:' ' }}">{{ site_settings.contact_phone }}</a></li>{% endif %}
+          {% if site_settings.postal_address %}<li>{{ site_settings.postal_address }}</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/15">
+      <div class="container-page flex flex-col gap-2 py-4 text-xs sm:flex-row sm:justify-between">
+        <p>© {% now "Y" %} {{ site_settings.site_name }}</p>
+        <ul class="flex gap-4"><li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li></ul>
+      </div>
     </div>
   </footer>
   {% block action_bar %}{% endblock %}
