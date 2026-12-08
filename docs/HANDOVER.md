@@ -172,7 +172,12 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 
 ## 7. Data protection duties (Uganda DPPA 2019)
 
-- **Retention:** the privacy notice promises to delete or anonymise ticket, RSVP and payment records after the financial year plus one year, and enquiries after two years. The site doesn't do this automatically (see GAPS.md). The Super-admin does it each handover, from the admin or a shell script, after taking a backup.
+- **Retention:** the privacy notice promises to delete or anonymise ticket, RSVP and payment records after the financial year plus one year, and enquiries after two years. At each handover, the Super-admin:
+  1. runs `docker compose exec web python manage.py purge_personal_data` to see what is due (this changes nothing)
+  2. takes a backup with `make backup`
+  3. runs the same command with `--apply`
+
+  Payment records keep their amounts and references for the accounts; names, emails, phones, reg numbers, messages and provider payloads are wiped. The run is written to the audit log. The financial year end is the `RETENTION_FY_END_MONTH` setting (default June); confirm it with the Treasurer.
 - **Requests:** delete or correct a person's data when they ask, using the admin. Remove photos on request (My events → Gallery → Remove).
 - **Exports:** CSV downloads contain personal data and every download is logged. Tell organisers to delete the files after the event.
 - **Breaches:** if personal data leaks, tell the College and the Personal Data Protection Office promptly.

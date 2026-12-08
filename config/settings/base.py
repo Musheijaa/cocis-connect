@@ -118,6 +118,10 @@ if USE_S3:
         },
     }
 
+# Data retention: the committee's financial year ends on the last day of this month (6 = June,
+# Uganda's financial year). Confirm with the Treasurer. See core/retention.py.
+RETENTION_FY_END_MONTH = env.int("RETENTION_FY_END_MONTH", default=6)
+
 # Uploads: images only and under 5 MB (NFR-05); enforced by core.validators.
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_BYTES + 1024 * 1024

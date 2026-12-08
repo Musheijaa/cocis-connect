@@ -14,8 +14,8 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 
 | # | Gap | Why | Suggested next step |
 |---|---|---|---|
-| G2 | **Data retention isn't automated** | The privacy notice promises deletion after the financial year + 1 (enquiries after 2 years), but the exact rules need the committee's sign-off | A `purge_personal_data` command run at each handover (HANDOVER §7 covers the manual process) |
-| G3 | **Lighthouse ≥ 85 isn't measured automatically** | Lighthouse needs a browser in CI; this build checks the page-weight budget (< 500 KB) in a test instead | Run Lighthouse (mobile) on the live site before launch; add Lighthouse CI if wanted |
+| G2 | **Data retention runs by hand**, and the financial year end isn't confirmed | `purge_personal_data` (reports only unless `--apply`) anonymises records past the event's financial year + 1 and deletes enquiries after 2 years. It assumes the year ends 30 June (`RETENTION_FY_END_MONTH`) | The Treasurer confirms the year end; the Super-admin runs it at each handover (HANDOVER §7) |
+| G3 | **Lighthouse ≥ 85 hasn't been measured** | Lighthouse needs a browser in CI, and running it during the build wasn't permitted in that environment; a test checks the page-weight budget (< 500 KB) instead | Run `npx lighthouse http://localhost:8000/ --form-factor=mobile --view` (needs Node and Chrome), and again on the live site before launch |
 | G4 | **WCAG 2.1 AA: automated checks only** | Tests check one h1, `lang`, alt attributes, labelled form fields and unique ids on 28 pages. Colour contrast is checked for brand colours. No screen-reader or keyboard-only audit has been done | A manual audit (NVDA / TalkBack, keyboard only) before launch |
 | G5 | **Flutterwave is tested with recorded responses, not a live sandbox** | No sandbox keys in this environment | Put TEST keys in `.env` and do one MoMo and one card purchase (HANDOVER §6) |
 | G6 | **Pesapal**: only the method names are ready (`initiate_payment` / `query_status`) | Out of scope for v1 (spec §8) | Add `payments/providers/pesapal.py` with the same interface |
@@ -115,7 +115,7 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | NFR-01 Mobile-first 360 px | ✅ | Checked by screenshots during the build |
 | NFR-02 < 500 KB, WebP / srcset / lazy, Lighthouse ≥ 85 | ◐ | Weight budget tested on Home and event pages; WebP renditions with srcset; Lighthouse not automated (G3) |
 | NFR-03 WCAG 2.1 AA, alt text | ◐ | Alt text required on every upload; automated checks (G4) |
-| NFR-04 DPPA 2019 | ◐ | Minimal fields, privacy page, consent on every public personal-data form (tested); retention manual (G2) |
+| NFR-04 DPPA 2019 | ◐ | Minimal fields, privacy page, consent on every public personal-data form (tested); retention command, run by hand (G2) |
 | NFR-05 Security | ✅ | HTTPS / HSTS, secure cookies, CSRF, rate limits on login and every public form and search, webhook signatures, image-only uploads < 5 MB, `check --deploy` passes in CI; HSTS preload deferred (G9) |
 | NFR-06 Backups, outbox | ◐ | Daily dumps kept 14 days, `make restore-check` tested; outbox with retry and backoff; off-site copy manual (G8) |
 | NFR-07 Neutral branding | ✅ | Branding is a setting; the seed turns on the Makerere theme for the demo (G10) |
