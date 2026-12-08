@@ -13,6 +13,7 @@ from django.utils.module_loading import import_string
 SEED_STEPS: list[str] = [
     "core.seed.seed_site_settings",
     "accounts.seed.seed_users",
+    "events.seed.seed_events",
 ]
 
 

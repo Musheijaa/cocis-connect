@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     # Project apps
     "core",
     "accounts",
+    "events",
 ]
 
 MIDDLEWARE = [

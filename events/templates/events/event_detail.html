@@ -1,0 +1,124 @@
+{% extends "core/base.html" %}
+{% load static media %}
+{% block title %}{{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ event.summary }}{% endblock %}
+{% block main_class %}pb-6{% endblock %}
+{% block content %}
+{% if is_preview %}
+<div class="border-b border-amber-300 bg-amber-50 text-amber-900" role="status">
+  <p class="container-page py-3 text-sm"><strong>Preview.</strong> This event is <strong>{{ event.get_status_display|lower }}</strong> and not visible to the public.{% if can_manage %} <a href="{% url 'events_manage:list' %}">Manage events</a>{% endif %}</p>
+</div>
+{% endif %}
+{% if event.status == "cancelled" %}
+<div class="border-b border-red-300 bg-red-50 text-red-900" role="alert">
+  <p class="container-page py-3"><strong>This event has been cancelled.</strong>{% if event.cancellation_reason %} {{ event.cancellation_reason }}{% endif %}</p>
+</div>
+{% endif %}
+
+<article>
+  <header class="border-b border-slate-200 bg-white">
+    {% if event.cover_image %}
+    <div class="mx-auto max-w-5xl">
+      {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 1024px, 100vw" css="aspect-[2/1] w-full object-cover sm:rounded-b-lg" eager=True %}
+    </div>
+    {% endif %}
+    <div class="container-page py-6">
+      <p class="eyebrow">{{ event.get_type_display }}{% if event.series %} · {{ event.series.name }}{% endif %} · For {{ event.audience_label|lower }}</p>
+      <h1 class="mt-2 text-3xl sm:text-4xl">{{ event.title }}</h1>
+      <p class="mt-3 text-lg text-slate-700">{{ event.summary }}</p>
+
+      <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt class="text-sm font-semibold text-slate-600">When</dt>
+          <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y, H:i" }}</time> – {% if event.ends_at|date:"Ymd" == event.starts_at|date:"Ymd" %}<time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|date:"H:i" }}</time>{% else %}<time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|date:"l j F Y, H:i" }}</time>{% endif %} <abbr title="East Africa Time, UTC+3">EAT</abbr></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-slate-600">Where</dt>
+          <dd>{{ event.venue }}{% if event.map_url %} · <a href="{{ event.map_url }}" rel="noopener" target="_blank">Map</a>{% endif %}</dd>
+        </div>
+      </dl>
+
+      {% if event.status != "cancelled" %}
+      <div class="mt-5">
+        {% if is_past %}
+          <a class="btn btn-secondary" href="#gallery">Gallery and recap</a>
+        {% elif is_live %}
+          <p class="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 font-semibold text-green-900"><span class="size-2 rounded-full bg-green-600" aria-hidden="true"></span>Happening now</p>
+        {% else %}
+          <p class="text-lg font-semibold text-brand-800" data-countdown="{{ event.starts_at|date:'c' }}">{{ countdown }}</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if not is_past and event.status != "cancelled" %}
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events:ics' event.slug %}">Add to calendar (.ics)</a>
+        <a class="btn btn-secondary min-h-10 text-sm" href="{{ google_calendar_url }}" rel="noopener" target="_blank">Google Calendar</a>
+      </div>
+      {% endif %}
+      <div class="mt-4">{% include "core/partials/share_buttons.html" %}</div>
+    </div>
+  </header>
+
+  <div class="container-page mt-6 grid gap-8 lg:grid-cols-[2fr_1fr]">
+    <div class="space-y-8">
+      {% if announcements %}
+      <section aria-labelledby="announcements-heading">
+        <h2 id="announcements-heading" class="text-xl">Announcements</h2>
+        <ul class="mt-3 space-y-3">
+          {% for a in announcements %}
+          <li class="card {% if a.pinned %}border-brand-600{% endif %}">
+            <p class="text-sm text-slate-600">{% if a.pinned %}<strong class="text-brand-800">Pinned</strong> · {% endif %}<time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M Y, H:i" }}</time></p>
+            <h3 class="mt-1 font-semibold">{{ a.title }}</h3>
+            <div class="mt-1 text-slate-700">{{ a.body|linebreaks }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if event.body %}
+      <section aria-labelledby="about-heading">
+        <h2 id="about-heading" class="text-xl">About this event</h2>
+        <div class="mt-3 space-y-3 leading-relaxed text-slate-800">{{ event.body|linebreaks }}</div>
+      </section>
+      {% endif %}
+
+      {% if programme %}
+      <section aria-labelledby="programme-heading">
+        <h2 id="programme-heading" class="text-xl">Programme</h2>
+        <ol class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+          {% for item in programme %}
+          <li class="grid grid-cols-[4.5rem_1fr] gap-3 p-3">
+            <span class="font-semibold tabular-nums"><time datetime="{{ item.starts_at|date:'c' }}">{{ item.starts_at|date:"H:i" }}</time></span>
+            <span>
+              <span class="font-medium">{{ item.title }}</span>
+              {% if item.speaker or item.location %}<span class="block text-sm text-slate-600">{{ item.speaker }}{% if item.speaker and item.location %} · {% endif %}{{ item.location }}</span>{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {% if is_past %}
+      <section id="gallery" aria-labelledby="gallery-heading">
+        <h2 id="gallery-heading" class="text-xl">Gallery and recap</h2>
+        <p class="mt-3 text-slate-700">Photos from this event will appear here.</p>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="space-y-6" aria-label="Event details">
+      <section class="card">
+        <h2 class="text-base">Organised by</h2>
+        <ul class="mt-2 space-y-1 text-slate-700">
+          {% for person in organisers %}<li>{{ person.full_name }}</li>{% endfor %}
+        </ul>
+      </section>
+      {# Sponsors for this event are added in milestone 4. #}
+    </aside>
+  </div>
+</article>
+{% endblock %}
+{% block scripts %}{% if not is_past and not is_live %}<script src="{% static 'events/countdown.js' %}" defer></script>{% endif %}{% endblock %}

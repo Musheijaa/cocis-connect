@@ -2,15 +2,31 @@ from __future__ import annotations
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils import timezone
 
 from accounts.roles import Role, has_role, is_super_admin
 
+from .models import SiteSettings
 from .permissions import committee_member, require
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    # Up next, featured series, events, announcements and sponsors arrive in milestones 2–4.
-    return render(request, "core/home.html")
+    """FR-01. The Up next banner arrives in milestone 3 and sponsor logos in milestone 4."""
+    from events.models import Announcement, Event
+
+    now = timezone.now()
+    site_settings = SiteSettings.load()
+    upcoming = Event.objects.published().not_ended(now).select_related("series")
+    context = {
+        "featured_series": site_settings.featured_series,
+        "next_events": list(upcoming.order_by("starts_at")[:6]),
+        "pinned_announcements": list(
+            Announcement.objects.live(now)
+            .filter(pinned=True, event__in=upcoming)
+            .select_related("event")[:3]
+        ),
+    }
+    return render(request, "core/home.html", context)
 
 
 def privacy(request: HttpRequest) -> HttpResponse:
@@ -20,7 +36,10 @@ def privacy(request: HttpRequest) -> HttpResponse:
 @require(committee_member)
 def manage_dashboard(request: HttpRequest) -> HttpResponse:
     user = request.user
+    from events.models import Event
+
     context = {
+        "pending_count": Event.objects.filter(status=Event.Status.PENDING).count(),
         "is_organiser": has_role(user, Role.ORGANISER),
         "is_treasurer": has_role(user, Role.TREASURER),
         "is_approver": has_role(user, Role.APPROVER),

@@ -9,6 +9,8 @@ admin.site.site_title = "CoCIS Events Hub admin"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
+    path("events/", include("events.urls")),
+    path("manage/", include("events.manage_urls")),
     path("", include("core.urls")),
 ]
 

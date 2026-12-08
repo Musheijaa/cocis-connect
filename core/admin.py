@@ -7,7 +7,7 @@ from .models import AuditLog, EmailOutbox, SiteSettings
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
-        ("Site", {"fields": ("site_name", "tagline", "contact_email")}),
+        ("Site", {"fields": ("site_name", "tagline", "contact_email", "featured_series")}),
         (
             "Social links",
             {"fields": ("facebook_url", "x_url", "instagram_url", "linkedin_url", "whatsapp_url")},

@@ -1,0 +1,159 @@
+"""Organiser area for events (FR-16) and the approval queue (FR-17)."""
+
+from __future__ import annotations
+
+from django.contrib import messages
+from django.db import transaction
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from core.audit import audit
+from core.permissions import require
+
+from . import permissions as perms
+from . import services
+from .forms import EventForm, ProgrammeItemFormSet, ReasonForm
+from .models import Event
+
+
+@require(perms.can_create_event)
+def event_list(request: HttpRequest) -> HttpResponse:
+    events = Event.objects.managed_by(request.user).select_related("series").order_by("-starts_at")
+    groups = {
+        status: [e for e in events if e.status == status] for status, _ in Event.Status.choices
+    }
+    return render(
+        request,
+        "events/manage/event_list.html",
+        {
+            "groups": [(Event.Status(s).label, s, evs) for s, evs in groups.items()],
+            "has_events": bool(events),
+            "can_approve": perms.can_approve_events(request.user),
+        },
+    )
+
+
+def _save_event_form(request: HttpRequest, event: Event | None) -> HttpResponse:
+    instance = event or Event(owner=request.user)
+    form = EventForm(
+        request.POST or None, request.FILES or None, instance=instance, user=request.user
+    )
+    formset = ProgrammeItemFormSet(request.POST or None, instance=instance, prefix="programme")
+    if request.method == "POST" and form.is_valid() and formset.is_valid():
+        with transaction.atomic():
+            is_new = instance.pk is None
+            saved = form.save()
+            formset.instance = saved
+            formset.save()
+            audit(
+                request.user,
+                "event.created" if is_new else "event.edited",
+                saved,
+                changes={"fields": sorted(form.changed_data)},
+            )
+        messages.success(
+            request, "Saved as a draft." if saved.status == Event.Status.DRAFT else "Saved."
+        )
+        return redirect("events_manage:list")
+    return render(
+        request,
+        "events/manage/event_form.html",
+        {"form": form, "formset": formset, "event": event},
+    )
+
+
+@require(perms.can_create_event)
+def event_create(request: HttpRequest) -> HttpResponse:
+    return _save_event_form(request, None)
+
+
+@require(perms.event_check(perms.can_edit_event))
+def event_edit(request: HttpRequest, slug: str) -> HttpResponse:
+    return _save_event_form(request, get_object_or_404(Event, slug=slug))
+
+
+def _transition(
+    request: HttpRequest, slug: str, action, success: str, redirect_to: str = "events_manage:list"
+) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug)
+    try:
+        action(event, request.user)
+    except services.TransitionError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, success.format(title=event.title))
+    return redirect(redirect_to)
+
+
+@require_POST
+@require(perms.event_check(perms.can_submit_event))
+def event_submit(request: HttpRequest, slug: str) -> HttpResponse:
+    return _transition(request, slug, services.submit, "“{title}” was sent for approval.")
+
+
+@require_POST
+@require(perms.event_check(perms.can_withdraw_event))
+def event_withdraw(request: HttpRequest, slug: str) -> HttpResponse:
+    return _transition(request, slug, services.withdraw, "“{title}” is back to draft.")
+
+
+@require(perms.event_check(perms.can_cancel_event))
+def event_cancel(request: HttpRequest, slug: str) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug)
+    form = ReasonForm(
+        request.POST or None, required=False, label="Reason (shown on the event page)"
+    )
+    if request.method == "POST" and form.is_valid():
+        services.cancel(event, request.user, form.cleaned_data["reason"])
+        messages.success(request, f"“{event.title}” was cancelled.")
+        return redirect("events_manage:list")
+    return render(
+        request,
+        "events/manage/reason_form.html",
+        {
+            "event": event,
+            "form": form,
+            "heading": "Cancel event",
+            "button": "Cancel this event",
+            "danger": True,
+        },
+    )
+
+
+@require(perms.can_approve_events)
+def approvals(request: HttpRequest) -> HttpResponse:
+    pending = (
+        Event.objects.filter(status=Event.Status.PENDING)
+        .select_related("owner", "series")
+        .order_by("starts_at")
+    )
+    return render(request, "events/manage/approvals.html", {"pending": pending})
+
+
+@require_POST
+@require(perms.can_approve_events)
+def event_approve(request: HttpRequest, slug: str) -> HttpResponse:
+    return _transition(
+        request, slug, services.approve, "“{title}” is published.", "events_manage:approvals"
+    )
+
+
+@require(perms.can_approve_events)
+def event_reject(request: HttpRequest, slug: str) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug, status=Event.Status.PENDING)
+    form = ReasonForm(request.POST or None, label="What needs to change?")
+    if request.method == "POST" and form.is_valid():
+        services.reject(event, request.user, form.cleaned_data["reason"])
+        messages.success(request, f"“{event.title}” was sent back to the organisers.")
+        return redirect("events_manage:approvals")
+    return render(
+        request,
+        "events/manage/reason_form.html",
+        {
+            "event": event,
+            "form": form,
+            "heading": "Reject event",
+            "button": "Reject and notify organisers",
+        },
+    )

@@ -4,7 +4,7 @@ A mobile-first website for student events at the College of Computing and Inform
 
 Built with Django 5, PostgreSQL 16, Django templates, HTMX and Tailwind CSS.
 
-> **Status:** Milestone 1 (Foundation) is done. See [docs/PLAN.md](docs/PLAN.md) for the plan and the decisions behind it, and [CLAUDE.md](CLAUDE.md) for the full spec.
+> **Status:** Milestones 1 (Foundation) and 2 (Events) are done. See [docs/PLAN.md](docs/PLAN.md) for the plan and the decisions behind it, and [CLAUDE.md](CLAUDE.md) for the full spec.
 
 ## Quick start (Docker, about 5 minutes)
 
@@ -110,7 +110,8 @@ Every view under `/manage/` must use `core.permissions.require(...)`, and a test
 ```
 config/     settings (base, dev, test, prod), urls, wsgi
 accounts/   User (email login), roles, sign-up, role-change auditing
-core/       site settings, audit log, email outbox, permissions, base templates, static
+core/       site settings, audit log, email outbox, permissions, images, sharing, base templates
+events/     series, events, programme, announcements, calendar, .ics, approval flow, /manage/events
 docs/       PLAN.md (and later HANDOVER.md, GAPS.md)
 scripts/    container entrypoints, cron and backup loops
 ```

@@ -1,0 +1,44 @@
+from django.contrib import admin
+
+from .models import Announcement, Event, EventSeries, ProgrammeItem
+
+
+@admin.register(EventSeries)
+class EventSeriesAdmin(admin.ModelAdmin):
+    list_display = ("name", "kind", "year", "slug")
+    list_filter = ("kind", "year")
+    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
+
+
+class ProgrammeItemInline(admin.TabularInline):
+    model = ProgrammeItem
+    extra = 0
+
+
+class AnnouncementInline(admin.StackedInline):
+    model = Announcement
+    extra = 0
+
+
+@admin.register(Event)
+class EventAdmin(admin.ModelAdmin):
+    """Super-admin view. Status changes should go through /manage/ so they are audited and
+    emailed; here status, approval and publication fields are read-only."""
+
+    list_display = ("title", "series", "type", "starts_at", "status", "owner")
+    list_filter = ("status", "type", "series")
+    search_fields = ("title", "venue", "summary")
+    date_hierarchy = "starts_at"
+    readonly_fields = (
+        "slug",
+        "status",
+        "approved_by",
+        "published_at",
+        "rejection_reason",
+        "cancellation_reason",
+        "created_at",
+        "updated_at",
+    )
+    filter_horizontal = ("co_organisers",)
+    inlines = [ProgrammeItemInline, AnnouncementInline]

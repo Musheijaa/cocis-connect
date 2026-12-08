@@ -1,0 +1,16 @@
+{% load media %}
+<article class="card flex gap-4 p-3">
+  {% if event.cover_image %}
+  <div class="w-24 shrink-0 overflow-hidden rounded-md bg-slate-100 sm:w-32">
+    {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="128px" css="h-full w-full object-cover" %}
+  </div>
+  {% endif %}
+  <div class="min-w-0">
+    <p class="eyebrow">{{ event.get_type_display }}{% if event.series %} · {{ event.series.name }}{% endif %}</p>
+    <h3 class="mt-1 text-lg leading-snug"><a href="{{ event.get_absolute_url }}" class="text-ink">{{ event.title }}</a></h3>
+    <p class="mt-1 text-sm text-slate-700">
+      <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D j M Y, H:i" }}</time> EAT · {{ event.venue }}
+    </p>
+    <p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ event.summary }}</p>
+  </div>
+</article>

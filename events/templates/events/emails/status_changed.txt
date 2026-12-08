@@ -1,0 +1,19 @@
+Hello,
+
+"{{ event.title }}" is now: {{ event.get_status_display }}.
+{% if event.status == "rejected" %}
+Reason from {{ actor.full_name }}:
+{{ event.rejection_reason }}
+
+Edit the event and submit it again when you're ready.
+{% elif event.status == "published" %}
+Approved by {{ actor.full_name }}. It's live at:
+{{ site_url }}{{ event.get_absolute_url }}
+{% elif event.status == "cancelled" %}{% if event.cancellation_reason %}
+Reason: {{ event.cancellation_reason }}
+{% endif %}{% elif event.status == "pending" %}
+An Approver will review it. You'll get another email when they decide.
+{% endif %}
+Manage your events: {{ site_url }}/manage/events/
+
+{{ site_settings.site_name }}

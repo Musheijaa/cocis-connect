@@ -1,0 +1,249 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import models
+from django.db.models import Q
+from django.urls import reverse
+from django.utils import timezone
+
+from core.models import ImageRenditionsMixin, TimeStampedModel, unique_slug
+from core.validators import validate_image_upload
+
+
+class EventSeries(ImageRenditionsMixin, TimeStampedModel):
+    """A group of events that share a page, e.g. Career Week 2027 or Football 2027."""
+
+    class Kind(models.TextChoices):
+        CAREER_WEEK = "career_week", "Career Week"
+        FOOTBALL = "football", "Football tournament"
+        ELECTIONS = "elections", "Elections"
+        OTHER = "other", "Other"
+
+    IMAGE_FIELDS = {"hero_image": "hero_renditions"}
+
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=80, unique=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.OTHER)
+    year = models.PositiveSmallIntegerField()
+    description = models.TextField(blank=True)
+    hero_image = models.ImageField(
+        upload_to="series/", blank=True, validators=[validate_image_upload]
+    )
+    hero_image_alt = models.CharField("hero image alt text", max_length=200, blank=True)
+    hero_renditions = models.JSONField(default=dict, blank=True, editable=False)
+    theme_color = models.CharField(
+        max_length=7,
+        default="#1e40af",
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Use a hex colour like #1e40af.")],
+    )
+
+    class Meta:
+        ordering = ["-year", "name"]
+        verbose_name_plural = "event series"
+
+    def __str__(self) -> str:
+        return self.name
+
+    def clean(self) -> None:
+        if self.hero_image and not self.hero_image_alt.strip():
+            raise ValidationError({"hero_image_alt": "Describe the image for screen readers."})
+
+    def get_absolute_url(self) -> str:
+        return reverse("events:calendar") + f"?series={self.slug}"
+
+
+class EventQuerySet(models.QuerySet["Event"]):
+    def published(self) -> EventQuerySet:
+        return self.filter(status=Event.Status.PUBLISHED)
+
+    def not_ended(self, now: datetime | None = None) -> EventQuerySet:
+        return self.filter(ends_at__gt=now or timezone.now())
+
+    def ended(self, now: datetime | None = None) -> EventQuerySet:
+        return self.filter(ends_at__lte=now or timezone.now())
+
+    def managed_by(self, user: Any) -> EventQuerySet:
+        return self.filter(Q(owner=user) | Q(co_organisers=user)).distinct()
+
+
+class Event(ImageRenditionsMixin, TimeStampedModel):
+    class Type(models.TextChoices):
+        CAREER = "career", "Career"
+        SOCIAL = "social", "Social"
+        TECH = "tech", "Tech"
+        GUILD = "guild", "Guild"
+        AWARDS = "awards", "Awards"
+        SPORTS = "sports", "Sports"
+        ELECTIONS = "elections", "Elections"
+        OTHER = "other", "Other"
+
+    class Audience(models.TextChoices):
+        ALL = "all", "Everyone"
+        FINALISTS = "finalists", "Finalists"
+        PROGRAMME = "programme", "One programme"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PENDING = "pending", "Waiting for approval"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+
+    IMAGE_FIELDS = {"cover_image": "cover_renditions"}
+
+    series = models.ForeignKey(
+        EventSeries, null=True, blank=True, on_delete=models.SET_NULL, related_name="events"
+    )
+    title = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=80, unique=True, editable=False)
+    type = models.CharField(max_length=20, choices=Type.choices, default=Type.OTHER)
+    audience = models.CharField(max_length=20, choices=Audience.choices, default=Audience.ALL)
+    audience_detail = models.CharField(
+        max_length=100, blank=True, help_text="Which programme, when the audience is one programme."
+    )
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    venue = models.CharField(max_length=200)
+    map_url = models.URLField("map link", blank=True)
+    summary = models.CharField(
+        max_length=300, help_text="One or two sentences for cards and shares."
+    )
+    body = models.TextField(blank=True)
+    cover_image = models.ImageField(
+        upload_to="events/", blank=True, validators=[validate_image_upload]
+    )
+    cover_image_alt = models.CharField("cover image alt text", max_length=200, blank=True)
+    cover_renditions = models.JSONField(default=dict, blank=True, editable=False)
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="owned_events"
+    )
+    co_organisers = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="co_organised_events"
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_events",
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True)
+    cancellation_reason = models.TextField(blank=True)
+
+    is_paid = models.BooleanField(default=False, help_text="Entry needs a ticket.")
+    contribution_target_ugx = models.PositiveBigIntegerField(
+        "contribution target (UGX)", null=True, blank=True
+    )
+    order_in_series = models.PositiveSmallIntegerField(default=0)
+
+    objects = EventQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["starts_at"]
+        indexes = [models.Index(fields=["status", "starts_at"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(ends_at__gt=models.F("starts_at")), name="event_ends_after_start"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+    def clean(self) -> None:
+        errors: dict[str, str] = {}
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            errors["ends_at"] = "The event must end after it starts."
+        if self.cover_image and not self.cover_image_alt.strip():
+            errors["cover_image_alt"] = "Describe the image for screen readers."
+        if self.audience == self.Audience.PROGRAMME and not self.audience_detail.strip():
+            errors["audience_detail"] = "Say which programme this event is for."
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if not self.slug:
+            self.slug = unique_slug(self, self.title)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self) -> str:
+        return reverse("events:detail", args=[self.slug])
+
+    # --- State helpers (no business logic in templates) --------------------------------------
+
+    def has_started(self, now: datetime | None = None) -> bool:
+        return (now or timezone.now()) >= self.starts_at
+
+    def has_ended(self, now: datetime | None = None) -> bool:
+        return (now or timezone.now()) >= self.ends_at
+
+    @property
+    def is_past(self) -> bool:
+        return self.has_ended()
+
+    @property
+    def is_public(self) -> bool:
+        """Visible to visitors: published, or cancelled after having been published."""
+        return self.status == self.Status.PUBLISHED or (
+            self.status == self.Status.CANCELLED and self.published_at is not None
+        )
+
+    @property
+    def organisers(self) -> list[Any]:
+        return [self.owner, *self.co_organisers.exclude(pk=self.owner_id)]
+
+    @property
+    def audience_label(self) -> str:
+        if self.audience == self.Audience.PROGRAMME and self.audience_detail:
+            return self.audience_detail
+        return self.get_audience_display()
+
+
+class ProgrammeItem(TimeStampedModel):
+    """One row of an event's agenda."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="programme_items")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField(null=True, blank=True)
+    title = models.CharField(max_length=150)
+    location = models.CharField(max_length=120, blank=True)
+    speaker = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        ordering = ["starts_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.starts_at:%H:%M} {self.title}"
+
+    def clean(self) -> None:
+        if self.ends_at and self.starts_at and self.ends_at <= self.starts_at:
+            raise ValidationError({"ends_at": "Must be after the start time."})
+
+
+class AnnouncementQuerySet(models.QuerySet["Announcement"]):
+    def live(self, now: datetime | None = None) -> AnnouncementQuerySet:
+        return self.filter(published_at__lte=now or timezone.now())
+
+
+class Announcement(TimeStampedModel):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="announcements")
+    title = models.CharField(max_length=150)
+    body = models.TextField()
+    pinned = models.BooleanField(default=False)
+    published_at = models.DateTimeField(default=timezone.now)
+
+    objects = AnnouncementQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-pinned", "-published_at"]
+
+    def __str__(self) -> str:
+        return self.title

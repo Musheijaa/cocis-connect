@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block title %}{% if series %}{{ series.name }} events{% else %}Events{% endif %} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page">
+  <h1 class="text-3xl">{% if series %}{{ series.name }}{% else %}Events{% endif %}</h1>
+
+  <form method="get" class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label="Filter events">
+    <input type="hidden" name="view" value="{{ filters.view }}">
+    {% if filters.month %}<input type="hidden" name="month" value="{{ filters.month }}">{% endif %}
+    {% if filters.series %}<input type="hidden" name="series" value="{{ filters.series }}">{% endif %}
+    {% if filters.when == "past" %}<input type="hidden" name="when" value="past">{% endif %}
+    <div><label for="id_type" class="mb-1 block text-sm font-medium">Type</label>{{ form.type }}</div>
+    <div><label for="id_audience" class="mb-1 block text-sm font-medium">Audience</label>{{ form.audience }}</div>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+  </form>
+
+  <nav class="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Calendar views">
+    <a href="?{{ query_base }}view=list" class="btn {% if filters.view == 'list' and filters.when != 'past' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.view == 'list' and filters.when != 'past' %}aria-current="page"{% endif %}>Upcoming</a>
+    <a href="?{{ query_base }}view=month" class="btn {% if filters.view == 'month' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.view == 'month' %}aria-current="page"{% endif %}>Month</a>
+    <a href="?{{ query_base }}view=list&when=past" class="btn {% if filters.when == 'past' and filters.view == 'list' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.when == 'past' and filters.view == 'list' %}aria-current="page"{% endif %}>Past</a>
+  </nav>
+
+  {% if filters.view == "month" %}
+    {% include "events/partials/month.html" %}
+  {% else %}
+    <ul class="mt-5 space-y-3">
+      {% for event in events %}
+        <li>{% include "events/partials/event_card.html" %}</li>
+      {% empty %}
+        <li class="card text-slate-700">No {% if filters.when == "past" %}past{% else %}upcoming{% endif %} events match these filters.</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

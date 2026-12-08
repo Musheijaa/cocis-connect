@@ -1,0 +1,52 @@
+"""Responsive images (NFR-02): WebP renditions at fixed widths, stored next to the original.
+
+A model keeps a JSON dict {width: storage_name} per image field, filled by make_renditions()
+when the image changes. Templates use {% picture %} from core.templatetags.media.
+"""
+
+from __future__ import annotations
+
+import io
+import logging
+from pathlib import PurePosixPath
+
+from django.core.files.base import ContentFile
+from django.db.models.fields.files import FieldFile
+from PIL import Image, ImageOps
+
+logger = logging.getLogger(__name__)
+
+RENDITION_WIDTHS: tuple[int, ...] = (480, 960, 1440)
+
+
+def make_renditions(
+    field_file: FieldFile, widths: tuple[int, ...] = RENDITION_WIDTHS
+) -> dict[str, str]:
+    """Create WebP copies no wider than each width. Returns {str(width): name}."""
+    if not field_file:
+        return {}
+    storage = field_file.storage
+    stem = PurePosixPath(field_file.name).with_suffix("")
+    out: dict[str, str] = {}
+    try:
+        field_file.open("rb")
+        with Image.open(field_file) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+            for width in widths:
+                copy = img.copy()
+                if copy.width > width:
+                    copy.thumbnail((width, width * 4), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                copy.save(buf, "WEBP", quality=78, method=4)
+                name = storage.save(f"{stem}__w{width}.webp", ContentFile(buf.getvalue()))
+                out[str(width)] = name
+                if copy.width < width:
+                    break  # larger renditions would be identical
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not make renditions for %s: %s", field_file.name, exc)
+        return {}
+    finally:
+        field_file.close()
+    return out

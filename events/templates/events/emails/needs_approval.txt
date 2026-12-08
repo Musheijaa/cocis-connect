@@ -1,0 +1,7 @@
+Hello,
+
+{{ actor.full_name }} submitted "{{ event.title }}" ({{ event.starts_at|date:"D j M Y, H:i" }} EAT, {{ event.venue }}) for approval.
+
+Review it: {{ site_url }}/manage/approvals/
+
+{{ site_settings.site_name }}

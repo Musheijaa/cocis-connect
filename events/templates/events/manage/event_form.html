@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}{% if event %}Edit {{ event.title }}{% else %}New event{% endif %} · {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<div class="container-page max-w-3xl">
+  <h1 class="text-2xl">{% if event %}Edit “{{ event.title }}”{% else %}New event{% endif %}</h1>
+  <p class="mt-2 text-slate-700">Events are saved as drafts. Submit a draft for approval when it's ready; an Approver publishes it.</p>
+  <form method="post" enctype="multipart/form-data" class="mt-6" novalidate>
+    {% csrf_token %}
+    <div class="card">{% include "core/partials/form.html" %}</div>
+
+    <fieldset class="card mt-6">
+      <legend class="px-1 text-lg font-semibold">Programme</legend>
+      <p class="help-text">Agenda rows, in EAT. Leave a row empty to skip it.</p>
+      {{ formset.management_form }}
+      {% for f in formset %}
+      <div class="mt-4 border-t border-slate-200 pt-4">
+        <p class="sr-only">Programme row {{ forloop.counter }}</p>
+        {% include "core/partials/form.html" with form=f %}
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <div class="mt-6 flex gap-3">
+      <button type="submit" class="btn btn-primary">Save draft</button>
+      <a href="{% url 'events_manage:list' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -5,6 +5,9 @@ from typing import Any
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils.text import slugify
+
+from .images import make_renditions
 
 
 class TimeStampedModel(models.Model):
@@ -15,6 +18,47 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+def unique_slug(instance: models.Model, value: str, max_length: int = 80) -> str:
+    base = slugify(value)[: max_length - 6] or "item"
+    slug, n = base, 2
+    model = type(instance)
+    while model.objects.filter(slug=slug).exclude(pk=instance.pk).exists():
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+class ImageRenditionsMixin(models.Model):
+    """Regenerates WebP renditions when one of IMAGE_FIELDS changes.
+
+    IMAGE_FIELDS maps image field name -> renditions JSON field name.
+    """
+
+    IMAGE_FIELDS: dict[str, str] = {}
+
+    class Meta:
+        abstract = True
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Read raw values so deferred fields don't trigger queries.
+        self._original_images = {
+            f: getattr(self.__dict__.get(f), "name", self.__dict__.get(f))
+            for f in self.IMAGE_FIELDS
+        }
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        super().save(*args, **kwargs)
+        changed = []
+        for field, renditions_field in self.IMAGE_FIELDS.items():
+            current = getattr(self, field)
+            if current.name != self._original_images.get(field):
+                setattr(self, renditions_field, make_renditions(current) if current else {})
+                changed.append(renditions_field)
+                self._original_images[field] = current.name
+        if changed:
+            super().save(update_fields=changed)
 
 
 class SiteSettings(TimeStampedModel):
@@ -30,6 +74,14 @@ class SiteSettings(TimeStampedModel):
     instagram_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
     whatsapp_url = models.URLField("WhatsApp channel URL", blank=True)
+    featured_series = models.ForeignKey(
+        "events.EventSeries",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Shown as the hero on the home page and preferred by Up next.",
+    )
 
     # Feature switches (§12 placeholders)
     branding_enabled = models.BooleanField(

@@ -21,4 +21,8 @@ ignore = ["E501"]  # black handles line length
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["tests.py", "test_*.py"]
 addopts = "-ra --strict-markers"
-filterwarnings = ["ignore::DeprecationWarning:environ.*"]
+filterwarnings = [
+    "ignore::DeprecationWarning:environ.*",
+    # Django 5.x admin URLFields; resolved by Django 6 itself.
+    "ignore:The default scheme will be changed",
+]
