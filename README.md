@@ -4,7 +4,7 @@ A mobile-first website for student events at the College of Computing and Inform
 
 Built with Django 5, PostgreSQL 16, Django templates, HTMX and Tailwind CSS.
 
-> **Status:** Milestones 1–4 (Foundation, Events, Career Week, Sponsors) are done. See [docs/PLAN.md](docs/PLAN.md) for the plan and the decisions behind it, and [CLAUDE.md](CLAUDE.md) for the full spec.
+> **Status:** all nine milestones are built. [docs/GAPS.md](docs/GAPS.md) lists each requirement and anything not done. [docs/HANDOVER.md](docs/HANDOVER.md) is the runbook for the committee and next year's class. [docs/PLAN.md](docs/PLAN.md) records the plan and every decision, and [CLAUDE.md](CLAUDE.md) is the original spec.
 
 ## Quick start (Docker, about 5 minutes)
 
@@ -37,6 +37,7 @@ Sign in at http://localhost:8000/accounts/login/ with any seed user. The passwor
 | `make makemigrations` / `make migrate` | Database migrations |
 | `make css` / `make css-watch` | Rebuild Tailwind CSS (needs `make venv`); commit `core/static/css/app.css` |
 | `make backup` / `make restore FILE=…` | One-off database backup / restore |
+| `make restore-check FILE=…` | Prove a backup restores, using a throwaway database |
 | `make help` | List every target |
 
 ### Without Docker for the app (faster tests)
@@ -72,7 +73,7 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `FLW_WEBHOOK_HASH` | | Secret hash set in the Flutterwave dashboard; checked on every webhook |
 | `RATELIMIT_IP_META_KEY` | – | Set to `HTTP_X_FORWARDED_FOR` behind a reverse proxy |
 
-Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email and phone, postal address, social links, the branding switch with College colours (`#RRGGBB`, checked for readable contrast) and logo, progress-bar switches, the election-results switch, donation presets and minimum, order hold times and manual-payment instructions.
+Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email and phone, postal address, social links, the branding switch with College colours (`#RRGGBB`, checked for readable contrast) and logo, progress-bar switches, donation presets and minimum, order hold times and manual-payment instructions.
 
 ## Roles
 
@@ -80,12 +81,12 @@ Roles are Django groups, which the Super-admin assigns in the admin. Every role 
 
 | Role | Can |
 |---|---|
-| Visitor (no login) | Browse, buy tickets, donate, send sponsor enquiries |
-| Student (any signed-in user) | Also RSVP, see own tickets, submit a Fair project |
-| Organiser | Manage own events, announcements, attendees and check-in |
-| Treasurer | Organiser rights, plus all payments, donations and contributions |
-| Approver | Publish or reject submitted events |
-| Super-admin (`is_superuser`) | Users, roles, tiers, site settings |
+| Visitor (no login) | Browse, buy tickets, donate, RSVP to free events, send sponsor enquiries |
+| Student (any signed-in user) | Also see own tickets, submit a Fair project, register a football team as captain |
+| Organiser | Own events (including elections pages), announcements, galleries, attendees, CSV exports, check-in; football tournaments they are named on |
+| Treasurer | Organiser rights, plus all payments, donations, contributions, sponsorships and exports |
+| Approver | Publish or reject submitted events; impact reports |
+| Super-admin (`is_superuser`) | Users, roles, tiers, site settings, impact reports |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.
 
@@ -95,9 +96,12 @@ Every view under `/manage/` must use `core.permissions.require(...)`, and a test
 
 ## Backups
 
-`docker compose --profile backup up -d` writes a daily compressed dump to `./backups` and keeps 14 days. To restore: `make restore FILE=backups/cocis-YYYYMMDD-HHMMSS.sql.gz`.
+`docker compose --profile backup up -d` writes a daily compressed dump to `./backups` and keeps 14 days. Copy the dumps off the server too (see HANDOVER.md).
 
-## Deployment (summary; the full runbook comes in docs/HANDOVER.md, milestone 9)
+- Check a backup without touching live data: `make restore-check FILE=backups/cocis-YYYYMMDD-HHMMSS.sql.gz`.
+- Restore over the live database: `make restore FILE=…`. Stop the web container first, and take a fresh backup before you do.
+
+## Deployment (summary; the full runbook is in [docs/HANDOVER.md](docs/HANDOVER.md))
 
 1. Set `DJANGO_SETTINGS_MODULE=config.settings.prod`, plus `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `EMAIL_URL` and `SITE_URL`.
 2. Build with `docker build --build-arg REQUIREMENTS=requirements.txt .`.
@@ -112,8 +116,14 @@ config/     settings (base, dev, test, prod), urls, wsgi
 accounts/   User (email login), roles, sign-up, role-change auditing
 core/       site settings, audit log, email outbox, permissions, images, sharing, base templates
 events/     series, events, programme, announcements, calendar, .ics, approval flow, /manage/events
+events/     … plus RSVP, reminders, attendees and CSV exports
 programme/  Career Week: series pages, Up next, Fair projects and pitching, Dinner awards, recap
 sponsors/   tiers (data), sponsors, sponsorships, logo placement, exhibitors, enquiries, /manage/sponsors
-docs/       PLAN.md (and later HANDOVER.md, GAPS.md)
+tickets/    ticket types, orders, stock holds, e-tickets (QR + PDF), check-in, contributions
+payments/   payment providers (manual, Flutterwave), webhooks, donations, offline payments, Treasurer area
+football/   tournaments, teams and squads, fixtures, live scores, league table, bracket, stats
+elections/  CoCIS Decides: voting details, positions and candidate names on an elections event
+archive/    galleries, /archive/, impact reports
+docs/       PLAN.md, HANDOVER.md, GAPS.md
 scripts/    container entrypoints, cron and backup loops
 ```

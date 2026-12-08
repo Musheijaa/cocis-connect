@@ -6,6 +6,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
+from django_ratelimit.decorators import ratelimit
 
 from accounts.roles import Role, has_role, is_super_admin
 
@@ -126,6 +127,7 @@ def _managed_tournaments(user) -> list:
     ]
 
 
+@ratelimit(key="ip", rate="60/m", method="GET", block=True)
 def search_page(request: HttpRequest) -> HttpResponse:
     from .search import search
 

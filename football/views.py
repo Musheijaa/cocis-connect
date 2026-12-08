@@ -274,6 +274,7 @@ def register(request: HttpRequest, year: int) -> HttpResponse:
 
 
 @login_required
+@ratelimit(key="user_or_ip", rate="30/h", method="POST", block=True)
 def edit_squad(request: HttpRequest, year: int, slug: str) -> HttpResponse:
     t = _tournament(request, year)
     team = get_object_or_404(t.teams, slug=slug)

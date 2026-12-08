@@ -11,6 +11,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django_ratelimit.decorators import ratelimit
 
 from core.audit import audit
 from core.permissions import require
@@ -52,7 +53,13 @@ def archive(request: HttpRequest) -> HttpResponse:
     )
 
 
+@ratelimit(key="user_or_ip", rate="120/h", method="POST", block=True)
+def _gallery_upload_guard(request: HttpRequest) -> None:
+    """Rate limit for photo uploads; raises Ratelimited (429) when exceeded."""
+
+
 def _gallery_manage(request: HttpRequest, *, title: str, back: str, owner: dict) -> HttpResponse:
+    _gallery_upload_guard(request)
     photos = GalleryImage.objects.filter(**owner)
     form = GalleryImageForm(
         request.POST or None, request.FILES or None, instance=GalleryImage(**owner)

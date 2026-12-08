@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django_ratelimit.decorators import ratelimit
 
 from archive.context import series_gallery
 from core.pageviews import record_view
@@ -195,6 +196,7 @@ def project_detail(request: HttpRequest, slug: str) -> HttpResponse:
 
 
 @require(signed_in)
+@ratelimit(key="user_or_ip", rate="10/h", method="POST", block=True)
 def submit_project(request: HttpRequest, series_slug: str) -> HttpResponse:
     series = _career_week(series_slug)
     ctx = career_week_context(series, "fair")
@@ -220,6 +222,7 @@ def submit_project(request: HttpRequest, series_slug: str) -> HttpResponse:
 
 
 @require(signed_in)
+@ratelimit(key="user_or_ip", rate="30/h", method="POST", block=True)
 def edit_project(request: HttpRequest, slug: str) -> HttpResponse:
     project = get_object_or_404(Project.objects.select_related("event__series"), slug=slug)
     if not can_edit_own_project(request.user, project):
