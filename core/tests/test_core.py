@@ -218,15 +218,17 @@ def test_image_validator_rejects_files_over_5mb():
 
 
 @override_settings(DEBUG=True)
-def test_seed_creates_one_user_per_role_and_is_idempotent():
+def test_seed_creates_two_users_and_is_idempotent():
+    """Only the Super-admin and the Treasurer (user decision); the Treasurer owns the events."""
+    from events.models import Event
+
     call_command("seed", stdout=io.StringIO())
     call_command("seed", stdout=io.StringIO())
-    assert User.objects.filter(email="organiser@example.com", groups__name="Organiser").exists()
-    assert User.objects.filter(email="treasurer@example.com", groups__name="Treasurer").exists()
-    assert User.objects.filter(email="approver@example.com", groups__name="Approver").exists()
     assert User.objects.get(email="superadmin@example.com").is_superuser
-    assert User.objects.get(email="student@example.com").check_password("changeme")
-    assert User.objects.filter(email__endswith="@example.com").count() == 6
+    treasurer = User.objects.get(email="treasurer@example.com", groups__name="Treasurer")
+    assert treasurer.check_password("changeme")
+    assert User.objects.filter(email__endswith="@example.com").count() == 2
+    assert Event.objects.exclude(owner=treasurer).count() == 0
 
 
 def test_seed_refuses_without_debug():

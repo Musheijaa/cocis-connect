@@ -70,7 +70,7 @@ CATEGORIES = [
 def seed_programme(stdout=None) -> None:
     series = EventSeries.objects.get(slug="career-week-2027")
     fair, dinner = series.fair_event, series.dinner_event
-    student = User.objects.get(email="student@example.com")
+    student = User.objects.filter(email="student@example.com").first()
 
     projects = []
     for title, team, programme, summary in PROJECTS:

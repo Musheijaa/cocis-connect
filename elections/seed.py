@@ -26,8 +26,8 @@ def _at(day, hh: int) -> datetime:
 def seed_elections(stdout=None) -> None:
     polling = timezone.localdate() + timedelta(days=13)
     year = polling.year
-    owner = User.objects.filter(email="organiser@example.com").first()
-    approver = User.objects.filter(email="approver@example.com").first()
+    owner = User.objects.filter(email="treasurer@example.com").first()
+    approver = User.objects.filter(email="superadmin@example.com").first()
     if owner is None:
         return
     series, _ = EventSeries.objects.update_or_create(

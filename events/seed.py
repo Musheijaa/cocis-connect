@@ -43,10 +43,11 @@ def _programme(event: Event, rows: list[tuple[datetime, datetime | None, str, st
 
 
 def seed_events(stdout=None) -> None:
-    organiser = User.objects.get(email="organiser@example.com")
-    organiser2 = User.objects.get(email="organiser2@example.com")
+    # Two sample accounts only: the Treasurer (an organiser too) owns every sample event and
+    # the Super-admin is recorded as approving them.
     treasurer = User.objects.get(email="treasurer@example.com")
-    approver = User.objects.get(email="approver@example.com")
+    organiser = organiser2 = treasurer
+    approver = User.objects.get(email="superadmin@example.com")
     published = {
         "status": Event.Status.PUBLISHED,
         "approved_by": approver,

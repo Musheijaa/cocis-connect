@@ -16,15 +16,14 @@ make dev                # builds and starts web + db → http://localhost:8000
 make seed               # in a second terminal: sample data + one user per role
 ```
 
-Sign in at http://localhost:8000/accounts/login/ with any seed user. The password is `changeme` (development only).
+Sign in to the admin at http://admin.localhost:8000 with a seed user. The password is `changeme` (development only).
 
 | Email | Role |
 |---|---|
-| superadmin@example.com | Super-admin (Django admin at `/admin/`) |
-| organiser@example.com, organiser2@example.com | Organiser |
-| treasurer@example.com | Treasurer |
-| approver@example.com | Approver |
-| student@example.com | Student |
+| superadmin@example.com | Super-admin (everything, including the Django admin at `/admin/`) |
+| treasurer@example.com | Treasurer (also an organiser: owns the sample events) |
+
+Other roles (Organiser, Approver, Election Officer, students) are given to real people: create the account, then add it to a group in the Django admin.
 
 ## Everyday commands
 
