@@ -6,8 +6,10 @@
 <form method="post" novalidate>
   {% csrf_token %}
   <input type="hidden" name="step" value="quantities">
-  <section class="dot-grid bg-brand-900 pb-14 pt-10 text-white" aria-labelledby="tickets-heading">
-    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+  <section class="{% if flyers %}bg-gradient-to-br from-[#2a0405] via-[#170203] to-brand-900{% else %}dot-grid bg-brand-900{% endif %} pb-14 pt-10 text-white" aria-labelledby="tickets-heading">
+    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 sm:px-6 {% if flyers %}lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]{% endif %}">
+    {% if flyers %}<div class="order-last lg:order-first lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True stack=True %}</div>{% endif %}
+    <div>
       <p class="kicker !text-highlight before:!bg-highlight"><a class="text-highlight no-underline hover:underline" href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
       <h1 id="tickets-heading" class="mt-3 text-4xl text-white sm:text-5xl">Tickets</h1>
       <p class="mt-3 max-w-2xl text-lg text-white/85"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y, H:i" }}</time> EAT · {{ event.venue }}</p>
@@ -16,12 +18,13 @@
       {% else %}
         <p class="mt-1 text-white/75">No account needed. Step 1 of 2: choose your tickets.</p>
         {% if qty_form.non_field_errors %}<div class="mt-6 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-red-900" role="alert">{% for e in qty_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
-        <ul class="mt-8 grid gap-6 text-ink md:grid-cols-2 lg:grid-cols-3">
+        <ul class="mt-8 grid gap-6 text-ink {% if flyers %}sm:grid-cols-1{% else %}md:grid-cols-2 lg:grid-cols-3{% endif %}">
           {% for tt, field in qty_form.rows %}
           <li class="drop-shadow-xl">{% include "tickets/partials/price_card.html" with tt=tt field=field %}</li>
           {% endfor %}
         </ul>
       {% endif %}
+    </div>
     </div>
   </section>
   {% if not closed %}

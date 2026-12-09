@@ -39,7 +39,7 @@ def buy(request: HttpRequest, slug: str) -> HttpResponse:
     """Step 1: quantities. Step 2: buyer and holders. Then create the order and start payment."""
     event = _buyable_event(slug)
     types = services.types_on_sale(event)
-    ctx = {"event": event, "ticket_types": types}
+    ctx = {"event": event, "ticket_types": types, "flyers": list(event.flyers.all())}
     if not types:
         return render(request, "tickets/buy.html", {**ctx, "closed": True})
 

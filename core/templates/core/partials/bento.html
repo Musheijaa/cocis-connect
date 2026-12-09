@@ -39,34 +39,24 @@ stretched link; everything shown is live data.{% endcomment %}
     </article>
     {% endif %}{% endwith %}
 
-    {% with m=bento.month %}
-    {# This month at a glance: days with events are filled in. #}
-    <article class="bento bg-white text-ink lg:row-span-2">
-      <p class="bento-kicker text-feature">This month</p>
-      <h3 class="mt-2 text-2xl">{{ m.label }}</h3>
-      <div class="mt-4 w-full max-w-xs" aria-hidden="true">
-        <div class="grid grid-cols-7 gap-1 text-center font-mono text-[0.65rem] uppercase text-slate-500">{% for d in "MTWTFSS" %}<span>{{ d }}</span>{% endfor %}</div>
-        <div class="mt-1 grid grid-cols-7 gap-1">
-          {% for week in m.weeks %}{% for day in week %}
-          <span class="mini-day {% if not day.in_month %}text-slate-300{% elif day.events %}bg-brand-700 font-bold text-white{% else %}text-slate-700{% endif %}{% if day.is_today %} ring-2 ring-feature ring-offset-1{% endif %}">{{ day.date.day }}</span>
-          {% endfor %}{% endfor %}
-        </div>
-      </div>
-      <p class="mt-4 flex items-center gap-3 text-sm text-slate-700"><span class="inline-flex items-center gap-1.5"><span class="size-3 rounded bg-brand-700"></span>Event day</span><span class="inline-flex items-center gap-1.5"><span class="size-3 rounded ring-2 ring-feature"></span>Today</span></p>
-      <p class="mt-2 text-sm text-slate-700"><strong>{{ m.count }}</strong> event{{ m.count|pluralize }} this month</p>
-      <a class="bento-go text-brand-700 no-underline after:absolute after:inset-0" href="{{ m.url }}">Open the calendar <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-    </article>
-    {% endwith %}
+    {# Up next: the next event, as an admission ticket. #}
+    {% include "core/partials/up_next.html" %}
 
     {% with d=bento.dinner %}{% if d %}
-    {# Dinner tickets: real prices, installments. #}
-    <article class="bento bg-gradient-to-br from-feature to-[#5c0707] text-white">
-      <p class="bento-kicker text-highlight">Dinner tickets · {{ d.event.starts_at|date:"j M" }}</p>
-      <p class="mt-3 text-sm text-white/80">Tickets from</p>
-      <p class="leading-none"><span class="font-mono text-sm">UGX</span> <span class="text-4xl font-extrabold tracking-tight">{{ d.types.0.price_ugx|ugx_plain }}</span></p>
-      <ul class="mt-3 flex flex-wrap gap-1.5">{% for t in d.types %}<li class="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[0.7rem]">{{ t.name }} {{ t.price_ugx|ugx_plain }}</li>{% endfor %}</ul>
-      {% if d.installments %}<p class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-highlight px-2.5 py-0.5 text-xs font-bold text-on-highlight">Pay in installments</p>{% endif %}
-      <a class="bento-go text-highlight no-underline after:absolute after:inset-0" href="{% url 'tickets:buy' d.event.slug %}">Get your seat <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+    {# Dinner tickets: the flyer is the face; real prices and installments below. #}
+    <article class="bento group bg-gradient-to-b from-[#3b0507] to-[#170203] !p-0 text-white lg:row-span-2">
+      {% with face=d.event.face %}{% if face %}
+      <div class="relative overflow-hidden {% if face.is_flyer %}aspect-[4/5]{% else %}h-44{% endif %}">
+        {% picture face.image face.renditions face.alt sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover "|add:face.position|add:" transition duration-500 group-hover:scale-105" %}
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3b0507] to-transparent" aria-hidden="true"></div>
+      </div>
+      {% endif %}{% endwith %}
+      <div class="flex flex-1 flex-col px-6 pb-6 pt-2">
+        <p class="bento-kicker text-highlight">Dinner tickets · {{ d.event.starts_at|date:"j M" }}</p>
+        <p class="mt-2 leading-none"><span class="text-sm text-white/80">from</span> <span class="font-mono text-sm">UGX</span> <span class="text-3xl font-extrabold tracking-tight">{{ d.types.0.price_ugx|ugx_plain }}</span></p>
+        {% if d.installments %}<p class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-highlight px-2.5 py-0.5 text-xs font-bold text-on-highlight">Pay in installments</p>{% endif %}
+        <a class="bento-go text-highlight no-underline after:absolute after:inset-0" href="{% url 'tickets:buy' d.event.slug %}">Get your seat <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      </div>
     </article>
     {% endif %}{% endwith %}
 
@@ -108,11 +98,11 @@ stretched link; everything shown is live data.{% endcomment %}
 
     {% if bento.photos %}
     {# Recent photos from past events. #}
-    <article class="bento bg-white text-ink sm:col-span-2">
+    <article class="bento bg-white text-ink">
       <p class="bento-kicker text-feature">From the archive</p>
       <h3 class="mt-2 text-2xl leading-tight">Relive past events</h3>
-      <ul class="mt-4 grid grid-cols-3 gap-2">
-        {% for p in bento.photos %}<li class="overflow-hidden rounded-xl">{% picture p.image p.renditions p.alt_text sizes="(min-width: 1024px) 180px, 33vw" css="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105" %}</li>{% endfor %}
+      <ul class="mt-4 grid grid-cols-2 gap-2">
+        {% for p in bento.photos|slice:":4" %}<li class="overflow-hidden rounded-xl">{% picture p.image p.renditions p.alt_text sizes="(min-width: 1024px) 130px, 50vw" css="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105" %}</li>{% endfor %}
       </ul>
       <a class="bento-go text-brand-700 no-underline after:absolute after:inset-0" href="{% url 'archive:archive' %}">Galleries and winners <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
     </article>

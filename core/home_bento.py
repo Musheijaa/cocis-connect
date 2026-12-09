@@ -1,46 +1,12 @@
-"""Data for the home page "explore" mosaic: every card shows something real (this month's
-event days, Career Week progress, Dinner prices, the next match, open sponsor slots, recent
+"""Data for the home page "explore" mosaic: every card shows something real (Career Week
+progress, Dinner prices, the next match, open sponsor slots, recent
 photos), never just an icon and a label."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
-
-from django.utils import timezone
 
 from .models import SiteSettings
-
-
-@dataclass(frozen=True)
-class MiniMonth:
-    label: str
-    weeks: list[list[Any]]
-    count: int
-    url: str
-
-
-def mini_month(now: datetime) -> MiniMonth:
-    from django.urls import reverse
-
-    from events.calendar import month_bounds, month_grid
-    from events.models import Event
-
-    today = timezone.localdate(now)
-    start, end = month_bounds(today.year, today.month)
-    events = list(
-        Event.objects.published()
-        .filter(starts_at__lt=end, ends_at__gt=start)
-        .exclude(type=Event.Type.ELECTIONS)  # EL-04: elections aren't featured on Home
-        .exclude(series__kind="elections")
-    )
-    return MiniMonth(
-        label=today.strftime("%B %Y"),
-        weeks=month_grid(today.year, today.month, events, today=today),
-        count=len(events),
-        url=reverse("events:calendar"),
-    )
 
 
 def career_week(series, now: datetime) -> dict | None:
@@ -111,10 +77,9 @@ def recent_photos(limit: int = 3) -> list:
 
 def bento(featured, now: datetime) -> dict:
     return {
-        "month": mini_month(now),
         "cw": career_week(featured, now),
         "dinner": dinner_tickets(featured, now),
         "football": next_match(now),
         "slots": open_slots(featured),
-        "photos": recent_photos(),
+        "photos": recent_photos(4),
     }

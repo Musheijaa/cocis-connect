@@ -10,26 +10,26 @@
     <p class="mt-4"><a class="btn btn-secondary" href="{{ event.get_absolute_url }}">Times, venue and programme</a></p>
   </header>
 
-  {% if ticket_types %}
-  <section aria-labelledby="dinner-tickets" class="dot-grid -mx-4 rounded-none bg-brand-900 px-4 py-10 text-white sm:mx-0 sm:rounded-3xl sm:px-8">
-    <p class="kicker !text-highlight before:!bg-highlight">Ticketing</p>
-    <h2 id="dinner-tickets" class="mt-2 text-3xl text-white">Get your seat</h2>
-    <p class="mt-2 max-w-2xl text-white/85">Red carpet from {{ event.starts_at|date:"g A" }}. Don't let your wallet keep you away: every ticket can be paid in installments.</p>
-    <ul class="mt-8 grid gap-6 text-ink md:grid-cols-3">
-      {% for tt in ticket_types %}<li class="drop-shadow-xl">{% url 'tickets:buy' event.slug as buy_url %}{% include "tickets/partials/price_card.html" with tt=tt cta_url=buy_url %}</li>{% endfor %}
-    </ul>
-    {% if flyers %}
-    <div class="mt-12 border-t border-white/15 pt-10">
-      <p class="kicker !text-highlight before:!bg-highlight">The flyer{{ flyers|length|pluralize }}</p>
-      <p class="mt-2 max-w-2xl text-white/85">Share {{ flyers|length|pluralize:"it,them" }} with your class group. Tap to open full size.</p>
-      <div class="mt-6">{% include "events/partials/flyers.html" with dark=True %}</div>
+  {% if ticket_types or flyers %}
+  {# The flyers are the face of the night; tickets sit right beside them. #}
+  <section aria-labelledby="dinner-tickets" class="-mx-4 rounded-none bg-gradient-to-br from-[#2a0405] via-[#170203] to-brand-900 px-4 py-10 text-white sm:mx-0 sm:rounded-3xl sm:px-8 lg:py-12">
+    <div class="grid items-start gap-10 {% if flyers and ticket_types %}lg:grid-cols-2{% endif %}">
+      {% if flyers %}
+      <div class="lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True stack=True %}</div>
+      {% endif %}
+      {% if ticket_types %}
+      <div>
+        <p class="kicker !text-highlight before:!bg-highlight">Ticketing</p>
+        <h2 id="dinner-tickets" class="mt-2 text-3xl text-white">Get your seat</h2>
+        <p class="mt-2 text-white/85">Red carpet from {{ event.starts_at|date:"g A" }}. Don't let your wallet keep you away: every ticket can be paid in installments.</p>
+        <ul class="mt-8 grid gap-6 text-ink {% if not flyers %}md:grid-cols-3{% endif %}">
+          {% for tt in ticket_types %}<li class="drop-shadow-xl">{% url 'tickets:buy' event.slug as buy_url %}{% include "tickets/partials/price_card.html" with tt=tt cta_url=buy_url %}</li>{% endfor %}
+        </ul>
+      </div>
+      {% else %}
+      <h2 id="dinner-tickets" class="sr-only">The flyer</h2>
+      {% endif %}
     </div>
-    {% endif %}
-  </section>
-  {% elif flyers %}
-  <section aria-labelledby="dinner-flyers">
-    <h2 id="dinner-flyers" class="text-xl">The flyer{{ flyers|length|pluralize }}</h2>
-    <div class="mt-4">{% include "events/partials/flyers.html" %}</div>
   </section>
   {% endif %}
 

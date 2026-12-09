@@ -2,6 +2,7 @@
 
 /* Scan every app's templates for class names. */
 @source "../../../*/templates";
+@source inline("object-top object-center");
 
 @theme {
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

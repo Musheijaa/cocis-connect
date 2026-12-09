@@ -1,7 +1,8 @@
 {% load media %}{% comment %}An event's flyers, shown whole (never cropped); each opens full size.
-Pass flyers (list of Flyer) and optional dark=True for use on a dark band.{% endcomment %}
+Pass flyers (list of Flyer), optional dark=True for a dark band and stack=True to keep them
+in one column (beside other content).{% endcomment %}
 {% if flyers %}
-<ul class="grid items-start gap-5 {% if flyers|length > 1 %}sm:grid-cols-2{% endif %}">
+<ul class="grid items-start {% if flyers|length > 1 %}{% if stack %}grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-1{% else %}gap-5 sm:grid-cols-2{% endif %}{% else %}gap-5{% endif %}">
   {% for f in flyers %}
   <li>
     <a href="{{ f.image.url }}" class="group block overflow-hidden rounded-2xl no-underline shadow-xl ring-1 {% if dark %}ring-white/15{% else %}ring-black/10{% endif %}" target="_blank" rel="noopener">

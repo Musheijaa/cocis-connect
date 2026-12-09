@@ -87,4 +87,4 @@ def test_flyers_are_added_once_and_shown(settings, tmp_path, client, organiser):
     seed_local_photos()
     assert event.flyers.count() == 1
     page = client.get(event.get_absolute_url()).content.decode()
-    assert 'id="flyers-heading"' in page and 'alt="Tickets 120K"' in page
+    assert 'alt="Tickets 120K"' in page  # the flyer is the page's header image

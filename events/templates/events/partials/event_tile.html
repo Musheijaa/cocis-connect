@@ -1,11 +1,11 @@
 {% load media %}
 <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0">
   <div class="relative aspect-[16/10] overflow-hidden bg-brand-900">
-    {% if event.cover_image %}
-      {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" %}
+    {% with face=event.face %}{% if face %}
+      {% picture face.image face.renditions face.alt sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover "|add:face.position|add:" transition duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" %}
     {% else %}
       <div class="hero-fallback dot-grid grid h-full place-items-center text-white/40" aria-hidden="true"><span class="size-12">{% include "core/partials/icon.html" with name="calendar" %}</span></div>
-    {% endif %}
+    {% endif %}{% endwith %}
     <div class="date-badge absolute left-3 top-3">
       <span class="text-xl font-extrabold">{{ event.starts_at|date:"j" }}</span>
       <span class="mt-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-widest">{{ event.starts_at|date:"M" }}</span>

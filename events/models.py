@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -11,6 +12,7 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 from core.models import ImageRenditionsMixin, TimeStampedModel, unique_slug
 from core.validators import validate_image_upload
@@ -39,6 +41,19 @@ RESERVED_SERIES_SLUGS = {
     "sponsors",
     "api",
 }
+
+
+@dataclass(frozen=True)
+class Face:
+    image: Any
+    renditions: dict
+    alt: str
+    is_flyer: bool = False
+
+    @property
+    def position(self) -> str:
+        """Flyers are cropped from the top, where their title is."""
+        return "object-top" if self.is_flyer else "object-center"
 
 
 class EventSeries(ImageRenditionsMixin, TimeStampedModel):
@@ -268,6 +283,17 @@ class Event(ImageRenditionsMixin, TimeStampedModel):
     @property
     def is_past(self) -> bool:
         return self.has_ended()
+
+    @cached_property
+    def face(self) -> Face | None:
+        """The image that represents the event on cards and its page: the official flyer when
+        there is one (it is the event's look), otherwise the cover photo."""
+        flyer = next(iter(self.flyers.all()), None)  # uses prefetch_related("flyers") if set
+        if flyer is not None:
+            return Face(flyer.image, flyer.renditions, flyer.alt_text, is_flyer=True)
+        if self.cover_image:
+            return Face(self.cover_image, self.cover_renditions, self.cover_image_alt)
+        return None
 
     @property
     def is_public(self) -> bool:

@@ -1,10 +1,10 @@
 {% load media %}
 <article class="card flex gap-4 p-3">
-  {% if event.cover_image %}
+  {% with face=event.face %}{% if face %}
   <div class="w-24 shrink-0 overflow-hidden rounded-md bg-slate-100 sm:w-32">
-    {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="128px" css="h-full w-full object-cover" %}
+    {% picture face.image face.renditions face.alt sizes="128px" css="h-full w-full object-cover "|add:face.position %}
   </div>
-  {% endif %}
+  {% endif %}{% endwith %}
   <div class="min-w-0">
     <p class="eyebrow">{{ event.get_type_display }}{% if event.series %} · {{ event.series.name }}{% endif %}</p>
     <h3 class="mt-1 text-lg leading-snug"><a href="{{ event.get_absolute_url }}" class="text-ink">{{ event.title }}</a></h3>
