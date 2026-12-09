@@ -1,10 +1,11 @@
 {% load media %}{% comment %}An event's flyers. The first is shown whole (never cropped) and opens
 full size; any others (e.g. the installments flyer) stay folded behind a "See the … flyer"
-button until asked for. Pass flyers (list of Flyer) and optional dark=True for a dark band.{% endcomment %}
+button until asked for. Pass flyers (list of Flyer), optional dark=True for a dark band and
+folded=True to keep even the first one behind its button.{% endcomment %}
 {% if flyers %}
 <div class="space-y-4">
   {% for f in flyers %}
-  {% if forloop.first %}
+  {% if forloop.first and not folded %}
     <a href="{{ f.image.url }}" class="group block overflow-hidden rounded-2xl no-underline shadow-xl ring-1 {% if dark %}ring-white/15{% else %}ring-black/10{% endif %}" target="_blank" rel="noopener">
       {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 480px, 100vw" css="h-auto w-full transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" %}
       <span class="sr-only"> (opens the full-size flyer)</span>

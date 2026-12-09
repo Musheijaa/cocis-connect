@@ -165,7 +165,7 @@ def test_buy_page_shows_prices_and_installment_choice(client, dinner):
     event, single, couple = dinner
     page = client.get(reverse("tickets:buy", args=[event.slug])).content.decode()
     assert "120,000" in page and "200,000" in page and "Admits 2" in page
-    assert "UGX 20,000 holds your place" in page
+    assert "Hold it with UGX 20,000" in page
     step2 = client.post(
         reverse("tickets:buy", args=[event.slug]),
         {"step": "quantities", f"qty_{single.pk}": "0", f"qty_{couple.pk}": "1"},
