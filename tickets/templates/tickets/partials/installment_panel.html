@@ -1,0 +1,57 @@
+{% load ugx %}
+{% comment %}Pending installment order: how much of the ticket is revealed, the ticket(s), how to
+pay, and the "I've paid" form. Context from tickets.views._installment_context.{% endcomment %}
+<section id="reveal" class="mt-6" aria-labelledby="reveal-h">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="eyebrow">Paying in installments</p>
+      <h2 id="reveal-h" class="mt-1 text-2xl">Your ticket is {{ reveal.percent }}% revealed</h2>
+    </div>
+    <p class="text-sm text-slate-700"><strong class="tabular-nums">{{ reveal.received_ugx|ugx }}</strong> of {{ order.total_ugx|ugx }} paid</p>
+  </div>
+  <progress class="mt-3 h-3 w-full overflow-hidden rounded-full accent-[#c9952f]" value="{{ reveal.received_ugx }}" max="{{ order.total_ugx }}">{{ reveal.percent }}%</progress>
+  <ol class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
+    {% for b in reveal.bands %}
+    <li class="flex items-start gap-2 rounded-lg border px-3 py-2 {% if b.unlocked %}border-green-300 bg-green-50 text-green-900{% else %}border-slate-200 bg-white text-slate-700{% endif %}">
+      <span class="mt-0.5 size-4 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name=b.unlocked|yesno:"check,lock" %}</span>
+      <span>{{ b.label|capfirst }}{% if not b.unlocked %}<span class="block font-semibold tabular-nums">+{{ b.needed_ugx|ugx }}</span>{% endif %}<span class="sr-only">{% if b.unlocked %} (revealed){% else %} (locked){% endif %}</span></span>
+    </li>
+    {% endfor %}
+    <li class="flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-700">
+      <span class="mt-0.5 size-4 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>
+      <span>Full ticket + QR<span class="block font-semibold tabular-nums">+{{ order.balance_ugx|ugx }}</span></span>
+    </li>
+  </ol>
+  <p class="mt-3 text-sm text-slate-700">{% if order.deposit_paid_at %}Your place is held. {% else %}Pay the deposit of <strong>{{ order.deposit_ugx|ugx }}</strong> by {{ order.expires_at|date:"D j M, H:i" }} EAT to hold your place. {% endif %}{% if order.balance_due_at %}Pay in full by <strong{% if order.balance_overdue %} class="text-red-800"{% endif %}>{{ order.balance_due_at|date:"D j M Y" }}</strong>{% if order.balance_overdue %} (overdue: please pay or contact the Treasurer){% endif %}. {% endif %}We'll email you reminders.</p>
+
+  <div class="mt-6 space-y-6">{% for card in reveal_cards %}{% include "tickets/partials/reveal_ticket.html" %}{% endfor %}</div>
+</section>
+
+<section class="card mt-8" aria-labelledby="pay-h">
+  <h2 id="pay-h" class="text-xl">Pay the next part</h2>
+  <p class="mt-2">{{ instructions|linebreaksbr }}</p>
+  <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dt class="font-semibold">Reference</dt><dd class="font-mono text-lg">{{ order.reference }}</dd>
+    <dt class="font-semibold">Still to pay</dt><dd class="tabular-nums">{{ order.balance_ugx|ugx }}{% if pending_reported %} <span class="text-sm text-slate-600">({{ pending_reported|ugx }} waiting for confirmation)</span>{% endif %}</dd>
+  </dl>
+
+  {% if notices %}
+  <h3 class="mt-5 font-semibold">Payments you've told us about</h3>
+  <ul class="mt-2 divide-y divide-slate-200 text-sm">
+    {% for n in notices %}
+    <li class="flex flex-wrap justify-between gap-2 py-2"><span><span class="tabular-nums">{{ n.amount_ugx|ugx }}</span> · {{ n.get_method_display }} · <span class="font-mono">{{ n.transaction_ref }}</span></span><span class="font-semibold {% if n.status == 'confirmed' %}text-green-800{% elif n.status == 'rejected' %}text-red-800{% else %}text-amber-800{% endif %}">{{ n.get_status_display }}{% if n.status == 'rejected' and n.reason %}: {{ n.reason }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if notice_form %}
+  <h3 class="mt-6 text-lg">Paid? Tell us</h3>
+  <p class="mt-1 text-sm text-slate-600">Your ticket grows as soon as the Treasurer confirms the money.</p>
+  <form method="post" action="{{ order.get_absolute_url }}#pay-h" class="mt-3" novalidate>{% csrf_token %}
+    {% include "core/partials/form.html" with form=notice_form %}
+    <button class="btn btn-primary" type="submit">I've paid</button>
+  </form>
+  {% else %}
+  <p class="mt-4 rounded-md bg-amber-50 px-4 py-3 text-amber-950">You've reported the full balance. We'll email your ticket once the Treasurer confirms it.</p>
+  {% endif %}
+</section>

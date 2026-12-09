@@ -18,6 +18,12 @@
     <div class="card"><dt class="text-sm text-slate-600">Manual orders waiting</dt><dd class="text-xl font-semibold">{{ pending_manual }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Donations received</dt><dd class="text-xl font-semibold tabular-nums">{{ donations_total|ugx }}</dd></div>
   </dl>
+  {% if notices %}
+  <section class="mt-6" aria-labelledby="notices-h"><h2 id="notices-h" class="text-lg">Payments to confirm ({{ notices|length }})</h2>
+    <p class="text-sm text-slate-600">Buyers paying in installments say they've paid. Check your MoMo or bank statement, then confirm the amount received or mark it not found.</p>
+    {% include "payments/manage/partials/notices.html" %}
+  </section>
+  {% endif %}
   {% if contribution_events %}
   <section class="mt-6"><h2 class="text-lg">Contributions</h2>
     <ul class="mt-2 flex flex-wrap gap-2">{% for e in contribution_events %}<li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'payments_manage:contributions' e.slug %}">{{ e.title }}</a></li>{% endfor %}</ul>

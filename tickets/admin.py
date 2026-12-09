@@ -3,7 +3,15 @@ through the Treasurer area so they are audited."""
 
 from django.contrib import admin
 
-from .models import ContributionRoster, Order, OrderLine, Ticket, TicketType
+from .models import (
+    ContributionRoster,
+    InstallmentReminder,
+    Order,
+    OrderLine,
+    PaymentNotice,
+    Ticket,
+    TicketType,
+)
 
 
 @admin.register(TicketType)
@@ -63,3 +71,18 @@ class ContributionRosterAdmin(admin.ModelAdmin):
     list_display = ("full_name", "reg_number", "event", "expected_ugx")
     list_filter = ("event",)
     search_fields = ("full_name", "reg_number")
+
+
+@admin.register(PaymentNotice)
+class PaymentNoticeAdmin(ReadOnlyAdmin):
+    """Confirm or reject in the Payments area, so the money is recorded and audited."""
+
+    list_display = ("order", "amount_ugx", "method", "transaction_ref", "status", "created_at")
+    list_filter = ("status", "method")
+    search_fields = ("order__reference", "transaction_ref")
+
+
+@admin.register(InstallmentReminder)
+class InstallmentReminderAdmin(ReadOnlyAdmin):
+    list_display = ("order", "kind", "created_at")
+    list_filter = ("kind",)

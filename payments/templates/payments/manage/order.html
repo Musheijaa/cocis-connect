@@ -20,6 +20,12 @@
   </section>
   {% endif %}
 
+  {% if notices %}
+  <section class="mt-6" aria-labelledby="notices-h"><h2 id="notices-h" class="text-lg">Payments the buyer reported</h2>
+    {% include "payments/manage/partials/notices.html" with back="order" %}
+  </section>
+  {% endif %}
+
   <section class="card mt-6"><h2 class="text-lg">Tickets</h2>
     <ul class="mt-2 divide-y divide-slate-200">
       {% for line in lines %}<li class="py-2">{{ line.holder_name }}{% if line.guest_name %} &amp; {{ line.guest_name }}{% endif %} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %} · {{ line.unit_price_ugx|ugx }}</li>{% endfor %}

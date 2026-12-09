@@ -1,0 +1,11 @@
+{% load ugx %}Hello {{ order.buyer_name }},
+
+We couldn't match the payment you reported for {{ order.event.title }} (order {{ order.reference }}):
+{{ notice.amount_ugx|ugx }} by {{ notice.get_method_display }}, transaction ID {{ notice.transaction_ref }}.
+{% if notice.reason %}
+The Treasurer says: {{ notice.reason }}
+{% endif %}
+Please check the transaction ID and report it again on your order page, or reply to this email:
+{{ site_url }}{{ order.get_absolute_url }}
+
+{{ site_settings.site_name }}

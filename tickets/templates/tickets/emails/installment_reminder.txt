@@ -1,0 +1,15 @@
+{% load ugx %}Hello {{ order.buyer_name }},
+{% if kind == "deposit" %}
+Your place at {{ order.event.title }} isn't held yet. Pay the deposit of {{ order.deposit_outstanding_ugx|ugx }} by {{ order.expires_at|date:"D j M, H:i" }} EAT to hold it.
+{% elif kind == "overdue" %}
+The date to finish paying for {{ order.event.title }} ({{ order.balance_due_at|date:"j F Y" }}) has passed and {{ balance|ugx }} is still to pay. Your place is still held for now: please pay as soon as you can, or reply to talk to the Treasurer.
+{% else %}
+A friendly reminder: {{ balance|ugx }} is still to pay for {{ order.event.title }}, by {{ order.balance_due_at|date:"D j F Y" }}{% if days_left is not None %} ({% if days_left %}{{ days_left }} day{{ days_left|pluralize }} left{% else %}less than a day left{% endif %}){% endif %}.
+{% endif %}
+Your ticket is {{ reveal.percent }}% revealed. {% if reveal.next_band %}Pay {{ reveal.next_band.needed_ugx|ugx }} more to reveal {{ reveal.next_band.label }}. {% endif %}Your QR code and downloadable ticket arrive when the full {{ order.total_ugx|ugx }} is paid.
+
+How to pay: {{ site_settings.manual_payment_instructions }}
+Quote your reference {{ order.reference }}, then tell us you've paid on your order page:
+{{ site_url }}{{ order.get_absolute_url }}
+
+{{ site_settings.site_name }}

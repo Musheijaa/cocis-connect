@@ -17,8 +17,8 @@ from events.models import Event
 from payments.providers import ProviderError, get_provider
 from payments.services import confirm_payment
 
-from . import services
-from .forms import CheckoutForm, QuantityForm
+from . import installments, services
+from .forms import CheckoutForm, PaymentNoticeForm, QuantityForm
 from .models import Order, Ticket, TicketType
 from .qr import qr_svg
 
@@ -102,12 +102,19 @@ def _get_order(reference: str, token: str) -> Order:
     return order
 
 
+@ratelimit(key="ip", rate="20/h", method="POST", block=True)
 def order_page(request: HttpRequest, reference: str, token: str) -> HttpResponse:
     order = _get_order(reference, token)
+    ctx: dict = {}
+    if order.pay_in_installments and order.status in (Order.Status.PENDING, Order.Status.PAID):
+        ctx = _installment_context(request, order)
+        if isinstance(ctx, HttpResponse):
+            return ctx
     return render(
         request,
         "tickets/order.html",
         {
+            **ctx,
             "order": order,
             "lines": list(order.lines.select_related("ticket_type")),
             "tickets": list(order.tickets.select_related("ticket_type")),
@@ -120,6 +127,54 @@ def order_page(request: HttpRequest, reference: str, token: str) -> HttpResponse
             ),
         },
     )
+
+
+def _installment_context(request: HttpRequest, order: Order) -> dict | HttpResponse:
+    """The ticket reveal, and (while money is still owed) the "I've paid" form."""
+    reveal = installments.reveal(order)
+    tickets = list(order.tickets.select_related("ticket_type").filter(is_void=False))
+    lines = list(order.lines.select_related("ticket_type"))
+    cards = (
+        [
+            {"people": t.people, "ticket_type": t.ticket_type, "ticket": t, "qr": qr_svg(t)}
+            for t in tickets
+        ]
+        if reveal.complete and tickets
+        else [
+            {
+                "people": (
+                    f"{ln.holder_name} & {ln.guest_name}" if ln.guest_name else ln.holder_name
+                ),
+                "ticket_type": ln.ticket_type,
+            }
+            for ln in lines
+        ]
+    )
+    ctx: dict = {"reveal": reveal, "reveal_cards": cards}
+    if order.status != Order.Status.PENDING:
+        return ctx
+    form = None
+    if installments.still_to_report_ugx(order):
+        form = PaymentNoticeForm(request.POST if request.method == "POST" else None, order=order)
+        if request.method == "POST" and form.is_valid():
+            installments.report_payment(
+                order,
+                amount_ugx=form.cleaned_data["amount_ugx"],
+                method=form.cleaned_data["method"],
+                transaction_ref=form.cleaned_data["transaction_ref"],
+            )
+            messages.success(
+                request,
+                "Thanks! The Treasurer will check your payment, and your ticket grows as soon as "
+                "it's confirmed. We'll email you.",
+            )
+            return redirect(order.get_absolute_url() + "#reveal")
+    ctx.update(
+        notice_form=form,
+        notices=list(order.payment_notices.order_by("-created_at")),
+        pending_reported=installments.pending_reported_ugx(order),
+    )
+    return ctx
 
 
 @require_POST

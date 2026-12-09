@@ -290,3 +290,61 @@ def paid_contribution_lines(event: Event):
 
 def online_contributions_total(event: Event) -> int:
     return paid_contribution_lines(event).aggregate(t=Sum("unit_price_ugx"))["t"] or 0
+
+
+class PaymentNotice(TimeStampedModel):
+    """A buyer paying in installments says "I've paid" (amount + MoMo/bank transaction ID).
+    Nothing counts until the Treasurer confirms it, which records an OfflinePayment."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for the Treasurer"
+        CONFIRMED = "confirmed", "Confirmed"
+        REJECTED = "rejected", "Not found"
+
+    class Method(models.TextChoices):
+        MOMO = "momo", "Mobile Money"
+        BANK = "bank", "Bank transfer"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payment_notices")
+    amount_ugx = models.PositiveBigIntegerField("amount (UGX)")
+    method = models.CharField(max_length=10, choices=Method.choices)
+    transaction_ref = models.CharField("transaction ID", max_length=60)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    handled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    handled_at = models.DateTimeField(null=True, blank=True)
+    reason = models.CharField(max_length=255, blank=True)
+    offline_payment = models.OneToOneField(
+        "payments.OfflinePayment",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="notice",
+    )
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "transaction_ref"], name="unique_notice_ref_per_order"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.order.reference}: {self.amount_ugx} ({self.transaction_ref})"
+
+
+class InstallmentReminder(TimeStampedModel):
+    """One row per reminder sent, claimed before sending, so a reminder is never sent twice."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="reminders")
+    kind = models.CharField(max_length=20)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["order", "kind"], name="unique_installment_reminder")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.order.reference} {self.kind}"

@@ -145,4 +145,4 @@ def test_ticket_buyers_reminded_once_per_email_and_not_for_refunded_or_pending(
 
 def test_command_runs(organiser, capsys):
     call_command("send_reminders")
-    assert "Queued 0 reminder(s)." in capsys.readouterr().out
+    assert "Queued 0 reminder(s) and 0 installment reminder(s)." in capsys.readouterr().out

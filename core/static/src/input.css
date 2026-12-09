@@ -91,6 +91,26 @@
       radial-gradient(circle var(--r) at 100% var(--tear, 50%), #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
   }
   .tear { @apply border-t-2 border-dashed border-slate-300; }
+  /* Installment ticket reveal (tickets/partials/reveal_ticket.html): bands unveil as money
+     is confirmed; the newest band plays the unveil once per page load. */
+  .reveal-ticket {
+    position: relative; overflow: hidden; border-radius: 1.25rem; color: #f6ead2;
+    background: radial-gradient(120% 70% at 50% 0%, #5b0f14 0%, #2a0709 62%, #1a0405 100%);
+    box-shadow: 0 0 0 1px rgb(212 166 74 / 0.45), 0 24px 60px -24px rgb(0 0 0 / 0.65);
+  }
+  .rv-band { position: relative; }
+  .rv-band + .rv-band { border-top: 1px solid rgb(212 166 74 / 0.18); }
+  .rv-band.rv-tear { border-top: 2px dashed rgb(212 166 74 / 0.5); }
+  .rv-veil {
+    background: repeating-linear-gradient(135deg, rgb(212 166 74 / 0.07) 0 9px, transparent 9px 18px), #1c0506;
+  }
+  .rv-new { animation: rv-unveil 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes rv-unveil {
+    from { clip-path: inset(0 0 100% 0); opacity: 0.2; filter: blur(6px); }
+    to { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .rv-new { animation: none; } }
+
   /* Ticket with a vertical perforation: notches cut at the top and bottom at --tear-x. */
   .ticket-x {
     @apply relative rounded-2xl;

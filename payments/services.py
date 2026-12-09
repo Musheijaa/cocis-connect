@@ -163,6 +163,8 @@ def _installment_received(order: Order, received: int, actor: Any) -> None:
     buyer what is left to pay."""
     from django.utils import timezone
 
+    from tickets.installments import reveal
+
     first_hold = order.deposit_paid_at is None and received >= order.deposit_ugx
     if first_hold:
         order.deposit_paid_at = timezone.now()
@@ -182,6 +184,7 @@ def _installment_received(order: Order, received: int, actor: Any) -> None:
             "received": received,
             "balance": order.total_ugx - received,
             "seat_held": order.deposit_paid_at is not None,
+            "reveal": reveal(order, received),
         },
     )
 

@@ -6,8 +6,9 @@ from zoneinfo import ZoneInfo
 from django import forms
 
 from core.forms import ConsentFormMixin
+from core.templatetags.ugx import ugx
 
-from .models import TicketType
+from .models import Order, PaymentNotice, TicketType
 
 EAT = ZoneInfo("Africa/Kampala")
 
@@ -173,4 +174,64 @@ class TicketTypeForm(forms.ModelForm):
             self.add_error("balance_due_at", "The balance must be due before the event starts.")
         if data.get("max_per_order") == 0:
             self.add_error("max_per_order", "Allow at least 1 per order.")
+        return data
+
+
+class PaymentNoticeForm(ConsentFormMixin, forms.Form):
+    """Installment buyers: "I've paid" with the amount and the MoMo/bank transaction ID.
+    Nothing counts until the Treasurer confirms it."""
+
+    amount = forms.ChoiceField(label="How much did you pay?", widget=forms.RadioSelect)
+    custom_amount = forms.IntegerField(
+        label="Another amount (UGX)",
+        required=False,
+        min_value=1,
+        widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
+    )
+    method = forms.ChoiceField(
+        label="Paid by", choices=PaymentNotice.Method.choices, widget=forms.RadioSelect
+    )
+    transaction_ref = forms.CharField(
+        label="Transaction ID",
+        max_length=60,
+        help_text="From your Mobile Money SMS or bank slip.",
+        widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
+    )
+
+    def __init__(self, *args: Any, order: Order, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        from .installments import still_to_report_ugx, suggested_amounts
+
+        self.order = order
+        self.limit = still_to_report_ugx(order)
+        choices = [(str(v), f"{ugx(v)}: {label}") for v, label in suggested_amounts(order)]
+        self.fields["amount"].choices = [*choices, ("other", "Another amount")]
+        if choices:
+            self.fields["amount"].initial = choices[0][0]
+        self.fields["method"].initial = PaymentNotice.Method.MOMO
+
+    def clean_transaction_ref(self) -> str:
+        ref = " ".join(self.cleaned_data["transaction_ref"].split())
+        if self.order.payment_notices.filter(transaction_ref__iexact=ref).exists():
+            raise forms.ValidationError("You've already reported this transaction.")
+        return ref
+
+    def clean(self) -> dict[str, Any]:
+        data = super().clean()
+        choice = data.get("amount")
+        if choice == "other":
+            amount = data.get("custom_amount")
+            if not amount:
+                self.add_error("custom_amount", "Enter the amount you paid.")
+                return data
+        elif choice:
+            amount = int(choice)
+        else:
+            return data
+        if amount > self.limit:
+            self.add_error(
+                "custom_amount" if choice == "other" else "amount",
+                f"That's more than is left to pay ({ugx(self.limit)}).",
+            )
+        data["amount_ugx"] = amount
         return data

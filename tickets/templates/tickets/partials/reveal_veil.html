@@ -1,0 +1,5 @@
+{% load ugx %}{% comment %}A locked band of the ticket reveal. Pass band; tall for a bigger block.{% endcomment %}
+<div class="rv-veil flex {% if tall %}min-h-40{% else %}min-h-24{% endif %} flex-col items-center justify-center gap-1.5 px-6 py-5 text-center">
+  <span class="size-5 text-[#e9c77a]" aria-hidden="true">{% include "core/partials/icon.html" with name="lock" %}</span>
+  <p class="text-sm text-[#f6ead2]/85">{% if band.key == "header" %}Pay the deposit ({{ band.needed_ugx|ugx }}) to start revealing your ticket{% else %}<strong class="text-[#f7e7b4]">{{ band.needed_ugx|ugx }}</strong> more reveals {{ band.label }}{% endif %}</p>
+</div>

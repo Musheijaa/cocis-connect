@@ -12,8 +12,8 @@ from django.views.decorators.http import require_POST
 from core.audit import audit
 from core.permissions import require
 from events.models import Event
-from tickets import contributions
-from tickets.models import ContributionRoster, Order
+from tickets import contributions, installments
+from tickets.models import ContributionRoster, Order, PaymentNotice
 from tickets.services import PurchaseError, refund_order
 
 from .forms import OfflinePaymentForm, RosterUploadForm
@@ -54,6 +54,11 @@ def dashboard(request: HttpRequest) -> HttpResponse:
                 t=Sum("amount_ugx")
             )["t"]
             or 0,
+            "notices": list(
+                PaymentNotice.objects.filter(status=PaymentNotice.Status.PENDING)
+                .select_related("order__event")
+                .order_by("created_at")
+            ),
             "contribution_events": Event.objects.filter(
                 contribution_target_ugx__isnull=False
             ).order_by("starts_at"),
@@ -90,8 +95,51 @@ def order_detail(request: HttpRequest, reference: str) -> HttpResponse:
             "tickets": list(order.tickets.select_related("ticket_type")),
             "payments": list(order.payments.all()),
             "offline": list(order.offline_payments.select_related("recorded_by")),
+            "notices": list(
+                order.payment_notices.select_related("handled_by").order_by("-created_at")
+            ),
         },
     )
+
+
+def _back(request: HttpRequest, notice: PaymentNotice) -> HttpResponse:
+    if request.POST.get("back") == "order":
+        return redirect("payments_manage:order", reference=notice.order.reference)
+    return redirect("payments_manage:dashboard")
+
+
+@require_POST
+@require(is_treasurer)
+def notice_confirm(request: HttpRequest, pk: int) -> HttpResponse:
+    notice = get_object_or_404(PaymentNotice.objects.select_related("order"), pk=pk)
+    try:
+        amount = int(request.POST.get("amount_ugx") or notice.amount_ugx)
+    except ValueError:
+        amount = 0
+    if amount <= 0:
+        messages.error(request, "Enter the amount you actually received.")
+    else:
+        try:
+            done = installments.confirm_notice(notice, request.user, amount)
+        except PurchaseError as exc:
+            messages.error(request, str(exc))
+        else:
+            if done:
+                messages.success(request, f"Confirmed {notice.order.reference}: payment recorded.")
+            else:
+                messages.info(request, "That payment was already handled.")
+    return _back(request, notice)
+
+
+@require_POST
+@require(is_treasurer)
+def notice_reject(request: HttpRequest, pk: int) -> HttpResponse:
+    notice = get_object_or_404(PaymentNotice.objects.select_related("order"), pk=pk)
+    if installments.reject_notice(notice, request.user, request.POST.get("reason", "")):
+        messages.success(request, f"Rejected; {notice.order.buyer_name} has been emailed.")
+    else:
+        messages.info(request, "That payment was already handled.")
+    return _back(request, notice)
 
 
 @require_POST

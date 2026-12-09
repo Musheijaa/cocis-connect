@@ -169,3 +169,8 @@ LOGGING = {
 # The college's own photos (real people, never committed; see core/local_photos.py).
 LOCAL_PHOTOS_DIR = env("LOCAL_PHOTOS_DIR", default=str(BASE_DIR / "local" / "photos"))
 BRAND_LOGO_FILE = env("BRAND_LOGO_FILE", default=str(BASE_DIR / "local" / "brand" / "badge.png"))
+
+# Installment reminders (Dinner): days before the balance date, plus a nudge every N days
+# while the date is further away than the first window. Sent by `send_reminders`.
+INSTALLMENT_REMINDER_DAYS = (14, 7, 3, 1)
+INSTALLMENT_NUDGE_EVERY_DAYS = 30
