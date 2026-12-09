@@ -4,7 +4,9 @@ photos), never just an icon and a label."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from .models import SiteSettings
 
@@ -24,6 +26,22 @@ def career_week(series, now: datetime) -> dict | None:
     return {"series": series, "steps": steps, "bars": bars}
 
 
+@dataclass(frozen=True)
+class CardImage:
+    """A picture shown whole at the top of a home card (posters carry their own text)."""
+
+    image: Any
+    renditions: dict
+    alt: str
+
+
+def _card_image(obj: Any) -> CardImage | None:
+    if obj is None or not getattr(obj, "image", None):
+        return None
+    alt = getattr(obj, "alt_text", None) or getattr(obj, "alt", "")
+    return CardImage(obj.image, obj.renditions, alt)
+
+
 def dinner_tickets(series, now: datetime) -> dict | None:
     if series is None:
         return None
@@ -36,10 +54,15 @@ def dinner_tickets(series, now: datetime) -> dict | None:
     types = [t for t in types_on_sale(event, now) if t.price_ugx]
     if not types:
         return None
+    installments = any(t.allows_installments for t in types)
+    # The card advertises installments, so it shows the installments flyer when there is one
+    # (user request, Dec 2026); otherwise the event's face (first flyer or cover).
+    flyer = event.flyers.filter(label__iexact="installments").first() if installments else None
     return {
         "event": event,
         "types": sorted(types, key=lambda t: t.price_ugx),
-        "installments": any(t.allows_installments for t in types),
+        "installments": installments,
+        "image": _card_image(flyer) or _card_image(event.face),
     }
 
 
@@ -51,13 +74,15 @@ def next_match(now: datetime) -> dict | None:
     if tournament is None:
         return None
     match = up_next_match(tournament, now)
-    # The tournament event's own picture (not a gallery poster, whose text would clash).
-    event = (
-        tournament.series.events.published().exclude(cover_image="").first()
-        if tournament.series_id
-        else None
-    )
-    photo = event.face if event else None
+    # The tournament's latest gallery photo (e.g. the champions poster; user request), shown
+    # whole above the card text; else the tournament event's cover.
+    photo = None
+    if tournament.series_id:
+        series = tournament.series
+        photo = _card_image(series.gallery_images.order_by("order", "pk").first())
+        if photo is None:
+            event = series.events.published().exclude(cover_image="").first()
+            photo = _card_image(event.face) if event else None
     return {"tournament": tournament, "match": match, "photo": photo}
 
 

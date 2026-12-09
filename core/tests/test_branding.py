@@ -126,3 +126,43 @@ def test_header_has_no_donate_button(client, career_week):
     """User decision (Dec 2026): Donate stays on Career Week pages, quick links and footer."""
     header = client.get(reverse("core:home")).content.decode().split("</header>")[0]
     assert "Donate" not in header
+
+
+def test_home_cards_show_the_installments_flyer_and_the_football_gallery_photo(
+    career_week, tmp_path, settings
+):
+    """User request: Dinner card = installments flyer; Football card = latest gallery photo."""
+    from datetime import timedelta
+
+    from django.core.files.base import ContentFile
+    from django.utils import timezone
+
+    from archive.models import GalleryImage
+    from core.home_bento import dinner_tickets
+    from core.tests.test_local_photos import jpeg
+    from events.models import Flyer
+    from tickets.models import TicketType
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    dinner = career_week.dinner_event
+    TicketType.objects.create(
+        event=dinner,
+        name="Single",
+        price_ugx=120_000,
+        installment_deposit_ugx=20_000,
+        balance_due_at=dinner.starts_at - timedelta(days=7),
+        sales_start=timezone.now() - timedelta(days=1),
+        sales_end=dinner.starts_at,
+    )
+    for order, label in enumerate(["Tickets", "Installments"], start=1):
+        f = Flyer(event=dinner, label=label, alt_text=f"{label} flyer", order=order)
+        f.image.save(f"{label}.jpg", ContentFile(jpeg()), save=False)
+        f.save()
+    assert dinner_tickets(career_week, timezone.now())["image"].alt == "Installments flyer"
+
+    photo = GalleryImage(series=career_week, alt_text="Champions poster")
+    photo.image.save("champ.jpg", ContentFile(jpeg()), save=False)
+    photo.save()
+    from core.home_bento import _card_image
+
+    assert _card_image(career_week.gallery_images.first()).alt == "Champions poster"

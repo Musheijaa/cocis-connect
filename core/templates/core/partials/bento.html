@@ -50,14 +50,12 @@ stretched link; everything shown is live data.{% endcomment %}
 
     {% with d=bento.dinner %}{% if d %}
     {# Dinner tickets: the flyer is the face; real prices and installments below. #}
-    <article class="bento group bg-gradient-to-b from-[#3b0507] to-[#170203] !p-0 text-white">
-      {% with face=d.event.face %}{% if face %}
-      <div class="relative h-48 shrink-0 overflow-hidden">
-        {% picture face.image face.renditions face.alt sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover "|add:face.position|add:" transition duration-500 group-hover:scale-105" %}
-        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3b0507] to-transparent" aria-hidden="true"></div>
-      </div>
-      {% endif %}{% endwith %}
-      <div class="flex flex-1 flex-col px-6 pb-6 pt-2">
+    <article class="bento group bg-[#170203] !p-0 text-white">
+      {% if d.image %}
+      {# Shown whole, nothing on top of it (user request). #}
+      {% picture d.image.image d.image.renditions d.image.alt sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" css="block h-auto w-full" %}
+      {% endif %}
+      <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
         <p class="bento-kicker text-highlight">Dinner tickets · {{ d.event.starts_at|date:"j M" }}</p>
         <p class="mt-2 leading-none"><span class="text-sm text-white/80">from</span> <span class="font-mono text-sm">UGX</span> <span class="text-3xl font-extrabold tracking-tight">{{ d.types.0.price_ugx|ugx_plain }}</span></p>
         {% if d.installments %}<p class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-highlight px-2.5 py-0.5 text-xs font-bold text-on-highlight">Pay in installments</p>{% endif %}
@@ -68,11 +66,12 @@ stretched link; everything shown is live data.{% endcomment %}
 
     {% with f=bento.football %}{% if f %}
     {# Football: the next (or live) match. #}
-    <article class="bento bg-brand-800 text-white">
-      <div class="absolute inset-0 -z-10" aria-hidden="true">
-        {% if f.photo %}{% picture f.photo.image f.photo.renditions "" sizes="(min-width: 1024px) 280px, 100vw" css="h-full w-full object-cover opacity-40" %}{% endif %}
-        <div class="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/70 to-transparent"></div>
-      </div>
+    <article class="bento bg-brand-800 !p-0 text-white">
+      {% if f.photo %}
+      {# Shown whole, nothing on top of it (user request). #}
+      {% picture f.photo.image f.photo.renditions f.photo.alt sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" css="block h-auto w-full" %}
+      {% endif %}
+      <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
       <p class="bento-kicker text-highlight">{{ f.tournament }}</p>
       {% if f.match %}
         <p class="mt-3 font-mono text-xs uppercase tracking-widest text-white/80">{% if f.match.status == "live" or f.match.status == "half_time" %}<span class="mr-1 inline-block size-2 animate-pulse rounded-full bg-feature motion-reduce:animate-none"></span>{{ f.match.get_status_display }}{% else %}Next match · {{ f.match.kickoff_at|date:"D j M, H:i" }}{% endif %}</p>
@@ -81,6 +80,7 @@ stretched link; everything shown is live data.{% endcomment %}
         <p class="mt-3 text-xl font-extrabold leading-tight">Results, table and top scorers</p>
       {% endif %}
       <a class="bento-go text-highlight no-underline after:absolute after:inset-0" href="{{ f.tournament.get_absolute_url }}">Fixtures and table <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      </div>
     </article>
     {% endif %}{% endwith %}
 
@@ -90,8 +90,9 @@ stretched link; everything shown is live data.{% endcomment %}
     <article class="bento bg-white text-ink">
       <p class="bento-kicker text-feature">From the archive</p>
       <h3 class="mt-2 text-2xl">Relive past events</h3>
-      <ul class="mt-4 grid grid-cols-2 gap-2">
-        {% for p in bento.photos|slice:":4" %}<li class="overflow-hidden rounded-xl">{% picture p.image p.renditions p.alt_text sizes="(min-width: 1024px) 130px, 50vw" css="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105" %}</li>{% endfor %}
+      {# The photos grow to fill the card when its row is tall (posters beside it). #}
+      <ul class="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-2">
+        {% for p in bento.photos|slice:":4" %}<li class="min-h-28 overflow-hidden rounded-xl">{% picture p.image p.renditions p.alt_text sizes="(min-width: 1024px) 220px, 50vw" css="h-full w-full object-cover transition duration-500 hover:scale-105" %}</li>{% endfor %}
       </ul>
       <a class="bento-go text-brand-700 no-underline after:absolute after:inset-0" href="{% url 'archive:archive' %}">Galleries and winners <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
     </article>
