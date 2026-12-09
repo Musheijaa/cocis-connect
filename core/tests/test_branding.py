@@ -52,12 +52,47 @@ def test_logo_needs_alt_text():
     assert s.monogram == "CE"
 
 
-def test_home_quick_links(client, career_week):
+def test_home_explore_cards_show_live_data(client, career_week):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tickets.models import TicketType
+
+    dinner = career_week.dinner_event
+    TicketType.objects.create(
+        event=dinner,
+        name="Couple",
+        price_ugx=200_000,
+        admits=2,
+        installment_deposit_ugx=50_000,
+        balance_due_at=dinner.starts_at - timedelta(days=7),
+        sales_start=timezone.now() - timedelta(days=1),
+        sales_end=dinner.starts_at,
+    )
     html = client.get(reverse("core:home")).content.decode()
-    assert 'aria-labelledby="quick-heading"' in html
-    for label in ("Events calendar", "Buy tickets", "Partners", "Donate"):
-        assert f'<span class="flex-1">{label}</span>' in html
-    assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
+    assert 'aria-labelledby="explore-heading"' in html
+    assert timezone.localdate().strftime("%B %Y") in html  # this month's mini calendar
+    from django.utils.html import escape
+
+    assert escape(career_week.fair_event.title) in html
+    assert escape(career_week.dinner_event.title) in html
+    assert "Tickets from" in html and "200,000" in html and "Pay in installments" in html
+    assert reverse("tickets:buy", args=[dinner.slug]) in html
+    assert reverse("events:calendar") in html and reverse("sponsors:partners") in html
+
+
+def test_mini_calendar_leaves_out_elections(client, organiser):
+    from django.utils import timezone
+
+    from core.home_bento import mini_month
+    from events.models import Event
+    from events.tests.factories import make_event
+
+    now = timezone.now()
+    make_event(organiser, title="Talk", starts_at=now)
+    make_event(organiser, title="Vote", type=Event.Type.ELECTIONS, starts_at=now)
+    assert mini_month(now).count == 1
 
 
 def test_accent_button_is_darkened_until_readable():

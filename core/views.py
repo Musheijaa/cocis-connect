@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -15,18 +13,13 @@ from .models import HeroSlide, SiteSettings
 from .permissions import committee_member, require
 
 
-@dataclass(frozen=True)
-class QuickLink:
-    label: str
-    url: str
-    icon: str
-
-
 def home(request: HttpRequest) -> HttpResponse:
     """FR-01: Up next, featured series, next 6 events, pinned announcements, sponsors by tier."""
     from events.calendar import countdown_parts, countdown_text
     from events.models import Announcement, Event
     from events.upnext import get_up_next
+
+    from .home_bento import bento
 
     now = timezone.now()
     site_settings = SiteSettings.load()
@@ -44,27 +37,17 @@ def home(request: HttpRequest) -> HttpResponse:
     featured = site_settings.featured_series
     if featured is not None and featured.kind == featured.Kind.ELECTIONS:
         featured = None  # EL-04, even if set directly in the database
-    hero_ticket_url, quick_links = "", []
-    quick_links.append(QuickLink("Events calendar", reverse("events:calendar"), "calendar"))
+    hero_ticket_url = ""
     if featured is not None:
         from programme.context import next_ticketed_event
 
-        quick_links.append(
-            QuickLink(featured.name.replace("CoCIS ", ""), featured.get_absolute_url(), "briefcase")
-        )
         ticketed = next_ticketed_event(featured, now)
         if ticketed is not None:
             hero_ticket_url = reverse("tickets:buy", args=[ticketed.slug])
-            quick_links.append(QuickLink("Buy tickets", hero_ticket_url, "ticket"))
-    quick_links.append(QuickLink("Partners", reverse("sponsors:partners"), "handshake"))
-    if featured is not None and featured.kind != featured.Kind.ELECTIONS:
-        quick_links.append(
-            QuickLink("Donate", reverse("programme:donate", args=[featured.slug]), "heart")
-        )
     context = {
         "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:8]),
         "hero_ticket_url": hero_ticket_url,
-        "quick_links": quick_links,
+        "bento": bento(featured, now),
         "presented_by": presented_by(featured),
         "sponsor_logos": logos_for(featured),
         "up_next": up_next,

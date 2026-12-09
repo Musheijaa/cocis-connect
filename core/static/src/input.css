@@ -90,6 +90,23 @@
       radial-gradient(circle var(--r) at 100% var(--tear, 50%), #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
   }
   .tear { @apply border-t-2 border-dashed border-slate-300; }
+  /* Ticket with a vertical perforation: notches cut at the top and bottom at --tear-x. */
+  .ticket-x {
+    @apply relative rounded-2xl;
+    --r: 13px;
+    mask:
+      radial-gradient(circle var(--r) at var(--tear-x, 72%) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--r) at var(--tear-x, 72%) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .perforation { @apply w-0 self-stretch border-l-2 border-dashed border-ink/25; }
+
+  /* Home mosaic ("bento") cards. */
+  .bento { @apply relative isolate flex flex-col overflow-hidden rounded-3xl p-6 no-underline shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:no-underline hover:shadow-xl motion-reduce:hover:translate-y-0 sm:p-7; }
+  .bento-kicker { @apply font-mono text-[0.7rem] font-semibold uppercase tracking-[0.22em]; }
+  .bento-go { @apply mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold; }
+  .bento:hover .bento-go svg { @apply translate-x-1; }
+  .bento-go svg { @apply transition; }
+  .mini-day { @apply grid aspect-square place-items-center rounded-lg text-xs tabular-nums; }
 
   /* Date stub, category tag, small labels, "more" link. */
   .date-box { @apply flex size-20 shrink-0 flex-col items-center justify-center rounded-xl bg-feature leading-none text-white shadow-md; }
