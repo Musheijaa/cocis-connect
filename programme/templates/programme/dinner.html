@@ -10,6 +10,17 @@
     <p class="mt-4"><a class="btn btn-secondary" href="{{ event.get_absolute_url }}">Times, venue and programme</a></p>
   </header>
 
+  {% if ticket_types %}
+  <section aria-labelledby="dinner-tickets" class="dot-grid -mx-4 rounded-none bg-brand-900 px-4 py-10 text-white sm:mx-0 sm:rounded-3xl sm:px-8">
+    <p class="kicker !text-highlight before:!bg-highlight">Ticketing</p>
+    <h2 id="dinner-tickets" class="mt-2 text-3xl text-white">Get your seat</h2>
+    <p class="mt-2 max-w-2xl text-white/85">Red carpet from {{ event.starts_at|date:"g A" }}. Don't let your wallet keep you away: every ticket can be paid in installments.</p>
+    <ul class="mt-8 grid gap-6 text-ink md:grid-cols-3">
+      {% for tt in ticket_types %}<li class="drop-shadow-xl">{% url 'tickets:buy' event.slug as buy_url %}{% include "tickets/partials/price_card.html" with tt=tt cta_url=buy_url %}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   <section aria-labelledby="awards-heading">
     <h2 id="awards-heading" class="text-xl">Awards</h2>
     <ul class="mt-4 space-y-4">

@@ -8,9 +8,21 @@
   <p class="text-slate-700">{{ order.event.title }} · {{ order.get_status_display }}{% if order.is_expired %} (hold expired){% endif %} · {{ order.total_ugx|ugx }} · via {{ order.provider }}</p>
   <p class="text-slate-700">{{ order.buyer_name }} · <a href="mailto:{{ order.email }}">{{ order.email }}</a> · {{ order.phone }}</p>
 
+  {% if order.pay_in_installments %}
+  <section class="card mt-6" aria-labelledby="inst-h"><h2 id="inst-h" class="text-lg">Installments</h2>
+    <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      <dt class="font-semibold">Received</dt><dd class="tabular-nums">{{ order.amount_received_ugx|ugx }} of {{ order.total_ugx|ugx }}</dd>
+      <dt class="font-semibold">Balance</dt><dd class="tabular-nums">{{ order.balance_ugx|ugx }}</dd>
+      <dt class="font-semibold">Deposit</dt><dd>{{ order.deposit_ugx|ugx }} · {% if order.deposit_paid_at %}paid {{ order.deposit_paid_at|date:"j M Y" }}: seat held{% else %}not yet paid{% endif %}</dd>
+      {% if order.balance_due_at %}<dt class="font-semibold">Due by</dt><dd{% if order.balance_overdue %} class="font-semibold text-red-800"{% endif %}>{{ order.balance_due_at|date:"D j M Y" }}{% if order.balance_overdue %} · overdue{% endif %}</dd>{% endif %}
+    </dl>
+    <p class="mt-2 text-sm text-slate-600">Each payment you record below is added up. Tickets are issued automatically when the total is covered. An overdue order keeps its seat until you cancel or refund it.</p>
+  </section>
+  {% endif %}
+
   <section class="card mt-6"><h2 class="text-lg">Tickets</h2>
     <ul class="mt-2 divide-y divide-slate-200">
-      {% for line in lines %}<li class="py-2">{{ line.holder_name }} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %} · {{ line.unit_price_ugx|ugx }}</li>{% endfor %}
+      {% for line in lines %}<li class="py-2">{{ line.holder_name }}{% if line.guest_name %} &amp; {{ line.guest_name }}{% endif %} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %} · {{ line.unit_price_ugx|ugx }}</li>{% endfor %}
     </ul>
     {% if tickets %}<p class="mt-2 text-sm text-slate-600">Issued: {% for t in tickets %}<span class="font-mono">{{ t.code }}</span>{% if t.is_void %} (void){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   </section>
@@ -21,8 +33,8 @@
   </section>
   {% endif %}
 
-  {% if order.status == "paid" %}
-  <section class="mt-6"><h2 class="text-lg">Refund</h2>
+  {% if order.status == "paid" or order.pay_in_installments and order.status == "pending" and order.amount_received_ugx %}
+  <section class="mt-6"><h2 class="text-lg">Refund{% if order.status == "pending" %} and release the seat{% endif %}</h2>
     <form method="post" action="{% url 'payments_manage:refund' order.reference %}" class="card mt-2">{% csrf_token %}
       <label for="note" class="mb-1 block font-medium">Note (how the money was returned)</label>
       <input id="note" name="note" type="text" maxlength="255">

@@ -60,10 +60,13 @@ def buy(request: HttpRequest, slug: str) -> HttpResponse:
 
     data = checkout.cleaned_data
     lines = [
-        services.LineRequest(tt.pk, data[f"holder_{i}"], data.get(f"reg_{i}", ""))
+        services.LineRequest(
+            tt.pk, data[f"holder_{i}"], data.get(f"reg_{i}", ""), data.get(f"guest_{i}", "")
+        )
         for i, tt in enumerate(slots)
     ]
-    provider = get_provider()
+    # Installments are recorded by the Treasurer, so they always use the manual provider.
+    provider = get_provider("manual" if checkout.installments else None)
     try:
         order = services.create_order(
             event,
@@ -71,6 +74,7 @@ def buy(request: HttpRequest, slug: str) -> HttpResponse:
             lines,
             provider_name=provider.name,
             provider_is_online=provider.is_online,
+            installments=checkout.installments,
         )
     except services.PurchaseError as exc:
         checkout.add_error(None, str(exc))

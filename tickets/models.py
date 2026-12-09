@@ -44,12 +44,33 @@ class TicketType(TimeStampedModel):
     counts_toward_contribution = models.BooleanField(
         default=False, help_text="Paid tickets add to the event's contribution total (FR-08)."
     )
+    admits = models.PositiveSmallIntegerField(
+        default=1,
+        choices=[(1, "1 person"), (2, "2 people (e.g. Couple)")],
+        help_text="People one ticket lets in. For 2, the buyer gives both names; one QR code.",
+    )
+    installment_deposit_ugx = models.PositiveBigIntegerField(
+        "installment deposit (UGX)",
+        null=True,
+        blank=True,
+        help_text="Allow paying in installments: the first payment needed to hold the seat. "
+        "Empty: full payment only.",
+    )
+    balance_due_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Installments: the full price must be paid by this time.",
+    )
 
     class Meta:
         ordering = ["event", "price_ugx", "name"]
 
     def __str__(self) -> str:
         return f"{self.name} – {self.event}"
+
+    @property
+    def allows_installments(self) -> bool:
+        return bool(self.installment_deposit_ugx and self.balance_due_at)
 
     def on_sale(self, now: datetime | None = None) -> bool:
         now = now or timezone.now()
@@ -90,6 +111,12 @@ class Order(TimeStampedModel):
     paid_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()
     status_note = models.CharField(max_length=255, blank=True)
+    # Installments (Dinner poster, Dec 2026): the Treasurer records each payment; the seat is
+    # held once the deposit is in, and tickets are issued when the full total is paid.
+    pay_in_installments = models.BooleanField(default=False)
+    deposit_ugx = models.PositiveBigIntegerField(default=0)
+    balance_due_at = models.DateTimeField(null=True, blank=True)
+    deposit_paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -114,8 +141,38 @@ class Order(TimeStampedModel):
 
     @staticmethod
     def holding_stock_q(now: datetime, prefix: str = "") -> Q:
-        return Q(**{f"{prefix}status": Order.Status.PAID}) | Q(
-            **{f"{prefix}status": Order.Status.PENDING, f"{prefix}expires_at__gt": now}
+        """Paid orders, pending orders inside their hold, and installment orders whose deposit
+        is in (held until the Treasurer cancels them; money received is never forfeited
+        automatically)."""
+        return (
+            Q(**{f"{prefix}status": Order.Status.PAID})
+            | Q(**{f"{prefix}status": Order.Status.PENDING, f"{prefix}expires_at__gt": now})
+            | Q(
+                **{
+                    f"{prefix}status": Order.Status.PENDING,
+                    f"{prefix}deposit_paid_at__isnull": False,
+                }
+            )
+        )
+
+    @property
+    def amount_received_ugx(self) -> int:
+        return sum(self.offline_payments.values_list("amount_ugx", flat=True))
+
+    @property
+    def balance_ugx(self) -> int:
+        return max(self.total_ugx - self.amount_received_ugx, 0)
+
+    @property
+    def deposit_outstanding_ugx(self) -> int:
+        return max(self.deposit_ugx - self.amount_received_ugx, 0)
+
+    def balance_overdue(self, now: datetime | None = None) -> bool:
+        return bool(
+            self.pay_in_installments
+            and self.status == Order.Status.PENDING
+            and self.balance_due_at
+            and (now or timezone.now()) > self.balance_due_at
         )
 
     def get_absolute_url(self) -> str:
@@ -123,7 +180,11 @@ class Order(TimeStampedModel):
 
     @property
     def is_expired(self) -> bool:
-        return self.status == self.Status.PENDING and self.expires_at <= timezone.now()
+        return (
+            self.status == self.Status.PENDING
+            and self.deposit_paid_at is None
+            and self.expires_at <= timezone.now()
+        )
 
     # Payable protocol (payments.providers.base.Payable)
     @property
@@ -143,6 +204,9 @@ class OrderLine(TimeStampedModel):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
     ticket_type = models.ForeignKey(TicketType, on_delete=models.PROTECT, related_name="lines")
     holder_name = models.CharField(max_length=150)
+    guest_name = models.CharField(
+        max_length=150, blank=True, help_text="Second person on a ticket that admits 2."
+    )
     reg_number = models.CharField(max_length=30, blank=True)
     unit_price_ugx = models.PositiveBigIntegerField()
 
@@ -155,6 +219,7 @@ class Ticket(TimeStampedModel):
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="tickets")
     ticket_type = models.ForeignKey(TicketType, on_delete=models.PROTECT, related_name="tickets")
     holder_name = models.CharField(max_length=150)
+    guest_name = models.CharField(max_length=150, blank=True)
     reg_number = models.CharField(max_length=30, blank=True)
     code = models.CharField(max_length=10, unique=True, editable=False)
     checked_in_at = models.DateTimeField(null=True, blank=True)
@@ -168,6 +233,11 @@ class Ticket(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.code
+
+    @property
+    def people(self) -> str:
+        """Holder, plus the second person on a ticket that admits 2."""
+        return f"{self.holder_name} & {self.guest_name}" if self.guest_name else self.holder_name
 
     def save(self, *args, **kwargs) -> None:
         if not self.code:

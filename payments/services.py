@@ -149,11 +149,41 @@ def record_offline_payment(
         received = sum(order.offline_payments.values_list("amount_ugx", flat=True))
         if received >= order.total_ugx:
             mark_order_paid(order, actor=actor, reason=f"offline payment ({method})")
+        elif order.pay_in_installments:
+            _installment_received(order, received, actor)
     if donation is not None:
         received = sum(donation.offline_payments.values_list("amount_ugx", flat=True))
         if received >= donation.amount_ugx:
             mark_donation_paid(donation, actor=actor, reason=f"offline payment ({method})")
     return payment
+
+
+def _installment_received(order: Order, received: int, actor: Any) -> None:
+    """Part payment on an installment order: hold the seat once the deposit is in, and tell the
+    buyer what is left to pay."""
+    from django.utils import timezone
+
+    first_hold = order.deposit_paid_at is None and received >= order.deposit_ugx
+    if first_hold:
+        order.deposit_paid_at = timezone.now()
+        order.save(update_fields=["deposit_paid_at", "updated_at"])
+        audit(
+            actor,
+            "order.deposit_received",
+            order,
+            changes={"received_ugx": received, "deposit_ugx": order.deposit_ugx},
+        )
+    queue_email(
+        order.email,
+        f"Payment received: {order.event.title} ({order.reference})",
+        "tickets/emails/installment_received",
+        {
+            "order": order,
+            "received": received,
+            "balance": order.total_ugx - received,
+            "seat_held": order.deposit_paid_at is not None,
+        },
+    )
 
 
 def _check_stock_for_late_order(order: Order) -> None:

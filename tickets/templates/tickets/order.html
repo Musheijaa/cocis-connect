@@ -12,13 +12,32 @@
     <ul class="mt-6 space-y-3">
       {% for t in tickets %}
       <li class="card flex flex-wrap items-center justify-between gap-3">
-        <div><p class="font-semibold">{{ t.holder_name }}</p><p class="text-sm text-slate-600">{{ t.ticket_type.name }} · <span class="font-mono">{{ t.code }}</span>{% if t.is_void %} · <strong class="text-red-800">void</strong>{% endif %}</p></div>
+        <div><p class="font-semibold">{{ t.holder_name }}{% if t.guest_name %} &amp; {{ t.guest_name }}{% endif %}</p><p class="text-sm text-slate-600">{{ t.ticket_type.name }} · <span class="font-mono">{{ t.code }}</span>{% if t.is_void %} · <strong class="text-red-800">void</strong>{% endif %}</p></div>
         <div class="flex gap-2"><a class="btn btn-primary min-h-10 text-sm" href="{{ t.get_absolute_url }}">Show ticket</a><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'tickets:ticket_pdf' t.code %}">PDF</a></div>
       </li>
       {% endfor %}
     </ul>
   {% elif order.status == "pending" %}
-    {% if is_manual %}
+    {% if order.pay_in_installments %}
+      {% with received=order.amount_received_ugx %}
+      <div class="card mt-4">
+        <h2 class="text-lg">Paying in installments</h2>
+        <p class="mt-1 text-slate-700">{% if order.deposit_paid_at %}Your place is held. Your e-ticket{{ lines|length|pluralize }} will be emailed as soon as the full amount is paid.{% else %}Pay the deposit of <strong>{{ order.deposit_ugx|ugx }}</strong> by {{ order.expires_at|date:"D j M, H:i" }} EAT to hold your place.{% endif %}</p>
+        <div class="mt-4">
+          <div class="flex justify-between text-sm"><span>Paid <strong>{{ received|ugx }}</strong></span><span>of {{ order.total_ugx|ugx }}</span></div>
+          <progress class="mt-1 h-3 w-full overflow-hidden rounded-full accent-brand-700" value="{{ received }}" max="{{ order.total_ugx }}">{{ received|ugx }} of {{ order.total_ugx|ugx }}</progress>
+        </div>
+        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dt class="font-semibold">Reference</dt><dd class="font-mono text-lg">{{ order.reference }}</dd>
+          <dt class="font-semibold">Still to pay</dt><dd>{{ order.balance_ugx|ugx }}</dd>
+          {% if order.balance_due_at %}<dt class="font-semibold">Pay in full by</dt><dd{% if order.balance_overdue %} class="font-semibold text-red-800"{% endif %}>{{ order.balance_due_at|date:"D j M Y" }}{% if order.balance_overdue %} (overdue: contact the Treasurer){% endif %}</dd>{% endif %}
+        </dl>
+        <h3 class="mt-4 font-semibold">How to pay</h3>
+        <p class="mt-1">{{ instructions|linebreaksbr }}</p>
+        <p class="mt-3 text-sm text-slate-600">Quote your reference with every payment. Keep this page's link to check your balance.</p>
+      </div>
+      {% endwith %}
+    {% elif is_manual %}
       <div class="card mt-4 border-amber-300 bg-amber-50 text-amber-950">
         <h2 class="text-lg">How to pay</h2>
         <p class="mt-2">{{ instructions|linebreaksbr }}</p>
@@ -41,7 +60,7 @@
   <section class="card mt-6" aria-labelledby="summary-h">
     <h2 id="summary-h" class="text-lg">Summary</h2>
     <ul class="mt-2 divide-y divide-slate-200">
-      {% for line in lines %}<li class="flex justify-between gap-3 py-2"><span>{{ line.holder_name }} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %}</span><span class="tabular-nums">{{ line.unit_price_ugx|ugx }}</span></li>{% endfor %}
+      {% for line in lines %}<li class="flex justify-between gap-3 py-2"><span>{{ line.holder_name }}{% if line.guest_name %} &amp; {{ line.guest_name }}{% endif %} · {{ line.ticket_type.name }}{% if line.reg_number %} · {{ line.reg_number }}{% endif %}</span><span class="tabular-nums">{{ line.unit_price_ugx|ugx }}</span></li>{% endfor %}
       <li class="flex justify-between gap-3 py-2 font-semibold"><span>Total</span><span class="tabular-nums">{{ order.total_ugx|ugx }}</span></li>
     </ul>
   </section>

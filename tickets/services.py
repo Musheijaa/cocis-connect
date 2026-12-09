@@ -27,6 +27,7 @@ class LineRequest:
     ticket_type_id: int
     holder_name: str
     reg_number: str = ""
+    guest_name: str = ""
 
 
 def types_on_sale(event: Event, now=None) -> list[TicketType]:
@@ -87,9 +88,11 @@ def create_order(
     *,
     provider_name: str,
     provider_is_online: bool,
+    installments: bool = False,
 ) -> Order:
     """Reserve stock and create a pending order. Locks the ticket-type rows (select_for_update)
-    so concurrent buyers can't oversell. Free orders are confirmed at once."""
+    so concurrent buyers can't oversell. Free orders are confirmed at once. With installments,
+    payments are recorded by the Treasurer (manual), whatever the online provider."""
     if not lines:
         raise PurchaseError("Choose at least one ticket.")
     now = timezone.now()
@@ -122,6 +125,15 @@ def create_order(
     for line in lines:
         if not line.holder_name.strip():
             raise PurchaseError("Enter a name for every ticket holder.")
+        if types[line.ticket_type_id].admits == 2 and not line.guest_name.strip():
+            raise PurchaseError(
+                f"{types[line.ticket_type_id].name} tickets admit two people: enter both names."
+            )
+    if installments:
+        not_allowed = [t.name for t in types.values() if not t.allows_installments]
+        if not_allowed:
+            raise PurchaseError(f"{', '.join(not_allowed)} tickets can't be paid in installments.")
+        provider_name, provider_is_online = "manual", False
     _check_reg_numbers(event, types, lines, now)
 
     total = sum(types[line.ticket_type_id].price_ugx for line in lines)
@@ -133,12 +145,24 @@ def create_order(
         total_ugx=total,
         provider="free" if total == 0 else provider_name,
         expires_at=now + hold_duration(provider_is_online),
+        pay_in_installments=installments,
+        deposit_ugx=(
+            sum(types[line.ticket_type_id].installment_deposit_ugx or 0 for line in lines)
+            if installments
+            else 0
+        ),
+        balance_due_at=(
+            min(t.balance_due_at for t in types.values() if t.balance_due_at)
+            if installments
+            else None
+        ),
     )
     OrderLine.objects.bulk_create(
         OrderLine(
             order=order,
             ticket_type=types[line.ticket_type_id],
             holder_name=line.holder_name.strip(),
+            guest_name=(line.guest_name.strip() if types[line.ticket_type_id].admits == 2 else ""),
             reg_number=_normalise_reg(line.reg_number),
             unit_price_ugx=types[line.ticket_type_id].price_ugx,
         )
@@ -194,6 +218,7 @@ def issue_tickets(order: Order) -> list[Ticket]:
                 order=order,
                 ticket_type=line.ticket_type,
                 holder_name=line.holder_name,
+                guest_name=line.guest_name,
                 reg_number=line.reg_number,
             )
         )
@@ -228,10 +253,18 @@ def _warn_treasurer_late_payment(order: Order) -> None:
 
 @transaction.atomic
 def refund_order(order: Order, actor: Any, note: str = "") -> None:
-    """PLAN.md Q7: mark refunded and void its tickets. Money is returned outside the site."""
+    """PLAN.md Q7: mark refunded and void its tickets. Money is returned outside the site.
+    Also releases the seat of an installment order that has part-payments (e.g. balance
+    overdue)."""
     order = Order.objects.select_for_update().get(pk=order.pk)
-    if order.status != Order.Status.PAID:
-        raise PurchaseError("Only paid orders can be refunded.")
+    part_paid = (
+        order.status == Order.Status.PENDING
+        and order.pay_in_installments
+        and order.offline_payments.exists()
+    )
+    if order.status != Order.Status.PAID and not part_paid:
+        raise PurchaseError("Only paid orders, or part-paid installment orders, can be refunded.")
+    old_status = order.status
     order.status = Order.Status.REFUNDED
     order.status_note = note[:255]
     order.save(update_fields=["status", "status_note", "updated_at"])
@@ -240,15 +273,18 @@ def refund_order(order: Order, actor: Any, note: str = "") -> None:
         actor,
         "order.refunded",
         order,
-        changes={"status": ["paid", "refunded"], "note": note, "tickets_voided": voided},
+        changes={"status": [old_status, "refunded"], "note": note, "tickets_voided": voided},
     )
 
 
 def expire_orders(now=None) -> int:
-    """Cancel pending orders whose hold has lapsed. Stock is already free; this tidies status."""
+    """Cancel pending orders whose hold has lapsed. Stock is already free; this tidies status.
+    Orders with any money recorded against them (installments) are left for the Treasurer."""
     now = now or timezone.now()
-    return Order.objects.filter(status=Order.Status.PENDING, expires_at__lte=now).update(
-        status=Order.Status.CANCELLED, status_note="Expired before payment", updated_at=now
+    return (
+        Order.objects.filter(status=Order.Status.PENDING, expires_at__lte=now)
+        .filter(deposit_paid_at__isnull=True, offline_payments__isnull=True)
+        .update(status=Order.Status.CANCELLED, status_note="Expired before payment", updated_at=now)
     )
 
 

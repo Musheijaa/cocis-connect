@@ -40,10 +40,11 @@ class ContributionSummary:
     online: int
     offline: int
     rows: list[RosterRow]
+    installments: int = 0
 
     @property
     def collected(self) -> int:
-        return self.online + self.offline
+        return self.online + self.offline + self.installments
 
     @property
     def percent(self) -> int:
@@ -78,8 +79,28 @@ def offline_roster_total(event: Event) -> int:
     )
 
 
+def installments_in_progress(event: Event) -> int:
+    """Money received on contribution-ticket orders being paid in installments. Once an order is
+    fully paid its tickets count instead (paid_contribution_lines), so nothing is counted twice."""
+    from payments.models import OfflinePayment
+
+    from .models import Order
+
+    orders = Order.objects.filter(
+        event=event,
+        status=Order.Status.PENDING,
+        pay_in_installments=True,
+        lines__ticket_type__counts_toward_contribution=True,
+    ).values("pk")
+    return OfflinePayment.objects.filter(order__in=orders).aggregate(t=Sum("amount_ugx"))["t"] or 0
+
+
 def collected(event: Event) -> int:
-    return online_contributions_total(event) + offline_roster_total(event)
+    return (
+        online_contributions_total(event)
+        + offline_roster_total(event)
+        + installments_in_progress(event)
+    )
 
 
 def summary(event: Event) -> ContributionSummary:
@@ -108,4 +129,5 @@ def summary(event: Event) -> ContributionSummary:
         online=online_contributions_total(event),
         offline=offline_roster_total(event),
         rows=rows,
+        installments=installments_in_progress(event),
     )

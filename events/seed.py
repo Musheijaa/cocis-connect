@@ -133,8 +133,10 @@ def seed_events(stdout=None) -> None:
         order_in_series=2,
         title="Finalists' Dinner and Industry Connect 2027",
         type=Event.Type.AWARDS,
-        audience=Event.Audience.FINALISTS,
-        starts_at=eat(2027, 3, 20, 18, 30),
+        # Open to anyone: Single, Couple and Alumni tickets (Dinner poster, Dec 2026).
+        audience=Event.Audience.ALL,
+        # Red carpet from 3 PM (Dinner poster).
+        starts_at=eat(2027, 3, 20, 15),
         ends_at=eat(2027, 3, 20, 23),
         venue="Arirang Hotel, Kampala",
         map_url="https://maps.google.com/?q=Arirang+Hotel+Kampala",
@@ -155,7 +157,8 @@ def seed_events(stdout=None) -> None:
     _programme(
         dinner,
         [
-            (eat(2027, 3, 20, 18, 30), None, "Arrival and cocktails", "Terrace", ""),
+            (eat(2027, 3, 20, 15), None, "Red carpet and photos", "Entrance", ""),
+            (eat(2027, 3, 20, 18, 30), None, "Cocktails", "Terrace", ""),
             (eat(2027, 3, 20, 19, 30), None, "Dinner", "Ballroom", ""),
             (eat(2027, 3, 20, 20, 30), None, "Awards", "Ballroom", ""),
             (eat(2027, 3, 20, 22), None, "Industry Connect and dancing", "Ballroom", ""),

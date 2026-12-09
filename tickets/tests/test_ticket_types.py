@@ -28,6 +28,7 @@ def form_data(event, **extra):
         "sales_start": local(timezone.now() - timedelta(days=1)),
         "sales_end": local(event.starts_at),
         "max_per_order": "4",
+        "admits": "1",
         **extra,
     }
 

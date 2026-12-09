@@ -6,7 +6,7 @@ When: {{ order.event.starts_at|date:"l j F Y, H:i" }} EAT
 Where: {{ order.event.venue }}
 Order: {{ order.reference }}
 
-{% for t in tickets %}- {{ t.holder_name }} ({{ t.ticket_type.name }}): {{ site_url }}{{ t.get_absolute_url }}
+{% for t in tickets %}- {{ t.people }} ({{ t.ticket_type.name }}): {{ site_url }}{{ t.get_absolute_url }}
 {% endfor %}
 Show the QR code on your phone or the attached PDF at the door.
 

@@ -107,7 +107,8 @@ def purge_personal_data(
                 phone="",
                 status_note="",
             )
-        qs["tickets"].update(holder_name=REMOVED, reg_number="")
+            order.lines.update(holder_name=REMOVED, guest_name="", reg_number="")
+        qs["tickets"].update(holder_name=REMOVED, guest_name="", reg_number="")
         for rsvp in qs["rsvps"].only("pk"):
             type(rsvp).objects.filter(pk=rsvp.pk).update(
                 name=REMOVED, email=f"rsvp-{rsvp.pk}@{ANON_DOMAIN}", reg_number="", user=None

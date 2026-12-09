@@ -52,7 +52,7 @@
   input[type="datetime-local"], select, textarea {
     @apply block w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-base text-ink;
   }
-  input[type="checkbox"] { @apply mt-1 size-5 shrink-0 accent-brand-700; }
+  input[type="checkbox"], input[type="radio"] { @apply mt-1 size-5 shrink-0 accent-brand-700; }
 }
 
 @layer components {

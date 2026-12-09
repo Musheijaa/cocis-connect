@@ -37,7 +37,7 @@ def tickets_pdf(tickets: list[Ticket]) -> bytes:
         pdf.drawString(8 * mm, height - 23 * mm, f"{start:%a %d %b %Y, %H:%M} EAT")
         pdf.drawString(8 * mm, height - 28 * mm, _fit(event.venue, 55))
         pdf.setFont("Helvetica-Bold", 10)
-        pdf.drawString(8 * mm, height - 36 * mm, _fit(ticket.holder_name, 45))
+        pdf.drawString(8 * mm, height - 36 * mm, _fit(ticket.people, 45))
         pdf.setFont("Helvetica", 9)
         pdf.drawString(
             8 * mm,

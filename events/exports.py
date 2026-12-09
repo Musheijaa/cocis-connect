@@ -23,7 +23,7 @@ def attendees_csv(event: Event) -> HttpResponse:
     rows += [
         (
             "Ticket",
-            t.holder_name,
+            t.people,
             t.order.email,
             t.reg_number,
             t.ticket_type.name,
@@ -54,6 +54,7 @@ def tickets_csv(event: Event) -> HttpResponse:
         "code",
         "ticket_type",
         "holder_name",
+        "guest_name",
         "reg_number",
         "order",
         "order_status",
@@ -66,6 +67,7 @@ def tickets_csv(event: Event) -> HttpResponse:
             t.code,
             t.ticket_type.name,
             t.holder_name,
+            t.guest_name,
             t.reg_number,
             t.order.reference,
             t.order.get_status_display(),

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from django import forms
 
 from core.forms import ConsentFormMixin
 
 from .models import TicketType
+
+EAT = ZoneInfo("Africa/Kampala")
 
 
 class QuantityForm(forms.Form):
@@ -58,13 +61,49 @@ class CheckoutForm(ConsentFormMixin, forms.Form):
             self.fields[f"holder_{i}"] = forms.CharField(
                 label=f"Ticket {i + 1} ({tt.name}): holder's name", max_length=150
             )
+            if tt.admits == 2:
+                self.fields[f"holder_{i}"].label = (
+                    f"Ticket {i + 1} ({tt.name}): first person's name"
+                )
+                self.fields[f"guest_{i}"] = forms.CharField(
+                    label=f"Ticket {i + 1} ({tt.name}): second person's name",
+                    max_length=150,
+                    help_text="Both names go on the ticket; one QR code lets you both in.",
+                )
             if tt.requires_reg_number:
                 self.fields[f"reg_{i}"] = forms.CharField(
                     label=f"Ticket {i + 1}: registration number",
                     max_length=30,
                     help_text="Must match the class list.",
                 )
+        self.deposit_ugx = sum(tt.installment_deposit_ugx or 0 for tt in slots)
+        self.balance_due_at = min(
+            (tt.balance_due_at for tt in slots if tt.balance_due_at), default=None
+        )
+        self.offers_installments = bool(slots) and all(tt.allows_installments for tt in slots)
+        if self.offers_installments:
+            from core.templatetags.ugx import format_ugx
+
+            total = sum(tt.price_ugx for tt in slots)
+            due = self.balance_due_at.astimezone(EAT).strftime("%-d %B %Y")
+            self.fields["payment_plan"] = forms.ChoiceField(
+                label="How do you want to pay?",
+                choices=[
+                    ("full", f"Pay in full: {format_ugx(total)}"),
+                    (
+                        "installments",
+                        f"Pay in installments: {format_ugx(self.deposit_ugx)} deposit holds your "
+                        f"place, the rest by {due}",
+                    ),
+                ],
+                initial="full",
+                widget=forms.RadioSelect,
+            )
         self.fields["consent"] = self.fields.pop("consent")
+
+    @property
+    def installments(self) -> bool:
+        return self.offers_installments and self.cleaned_data.get("payment_plan") == "installments"
 
 
 class TicketTypeForm(forms.ModelForm):
@@ -82,6 +121,9 @@ class TicketTypeForm(forms.ModelForm):
             "max_per_order",
             "requires_reg_number",
             "counts_toward_contribution",
+            "admits",
+            "installment_deposit_ugx",
+            "balance_due_at",
         ]
         help_texts = {
             "price_ugx": "Whole Uganda shillings, e.g. 50000. Use 0 for a free ticket.",
@@ -93,7 +135,7 @@ class TicketTypeForm(forms.ModelForm):
 
         self.event = event
         super().__init__(*args, **kwargs)
-        for name in ("sales_start", "sales_end"):
+        for name in ("sales_start", "sales_end", "balance_due_at"):
             self.fields[name].widget = DateTimeLocalInput()
         self.fields["max_per_order"].min_value = 1
 
@@ -112,6 +154,23 @@ class TicketTypeForm(forms.ModelForm):
                     "quantity_total",
                     f"{taken} are already sold or held; the total can't go below that.",
                 )
+        deposit, due, price = (
+            data.get("installment_deposit_ugx"),
+            data.get("balance_due_at"),
+            data.get("price_ugx") or 0,
+        )
+        if deposit is not None:
+            if not 0 < deposit < price:
+                self.add_error(
+                    "installment_deposit_ugx",
+                    "The deposit must be more than 0 and below the price.",
+                )
+            if due is None:
+                self.add_error("balance_due_at", "Set when the balance must be paid.")
+        if due and deposit is None:
+            self.add_error("installment_deposit_ugx", "Set the deposit, or clear the balance date.")
+        if due and due > self.event.starts_at:
+            self.add_error("balance_due_at", "The balance must be due before the event starts.")
         if data.get("max_per_order") == 0:
             self.add_error("max_per_order", "Allow at least 1 per order.")
         return data

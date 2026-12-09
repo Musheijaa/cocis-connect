@@ -133,6 +133,8 @@ def exhibitors(request: HttpRequest, series_slug: str) -> HttpResponse:
 
 
 def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
+    from tickets.services import types_on_sale
+
     series = _career_week(series_slug)
     ctx = career_week_context(series, "dinner", event=series.dinner_event)
     event = ctx["dinner"]
@@ -141,6 +143,7 @@ def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
     ctx.update(
         event=event,
         categories=list(event.award_categories.prefetch_related("nominees__project")),
+        ticket_types=types_on_sale(event),
         share=share_links(request.path, event.title),
         **og_context(
             event.title, event.summary, event.cover_image.url if event.cover_image else ""
