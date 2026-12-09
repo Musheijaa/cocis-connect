@@ -91,7 +91,7 @@ def test_refund_voids_tickets_and_is_audited(client, treasurer, manual_order):
     assert AuditLog.objects.filter(action="order.refunded", actor=treasurer).exists()
 
 
-def test_contribution_totals_online_plus_offline(client, career_week, treasurer):
+def test_contribution_totals_online_plus_offline(client, career_week, treasurer, bars_on):
     dinner = career_week.dinner_event
     finalist = dinner.ticket_types.get(name="Finalist")
     finalist.price_ugx = 150_000

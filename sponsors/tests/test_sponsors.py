@@ -98,7 +98,7 @@ def test_tier_slots_enforced_but_cancelled_frees_a_slot(career_week, tiers):
     assert tiers[4].slots_left(career_week) is None
 
 
-def test_progress_counts_paid_and_shows_pledged_separately(career_week, tiers):
+def test_progress_counts_paid_and_shows_pledged_separately(career_week, tiers, bars_on):
     sponsorship(career_week, tiers[1], "Gold", status=Sponsorship.Status.PLEDGED)
     sponsorship(career_week, tiers[2], "Plat", amount=6_000_000)
     sponsorship(career_week, tiers[3], "Silver", amount=500_000, in_kind_description="Printing")

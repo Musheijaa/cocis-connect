@@ -133,8 +133,9 @@ class SiteSettings(TimeStampedModel):
     brand_logo_alt = models.CharField(max_length=150, blank=True, help_text="Required with a logo.")
     contact_phone = models.CharField(max_length=40, blank=True)
     postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
-    show_sponsorship_bar = models.BooleanField(default=True)
-    show_contribution_bar = models.BooleanField(default=True)
+    # Off by default (user decision, Dec 2026): the totals stay in the Treasurer area.
+    show_sponsorship_bar = models.BooleanField(default=False)
+    show_contribution_bar = models.BooleanField(default=False)
     programmes = models.TextField(
         default="BSc Computer Science\nBSc Software Engineering\n"
         "Bachelor of Information Technology\n"

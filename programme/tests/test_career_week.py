@@ -43,7 +43,7 @@ def make_project(
     )
 
 
-def test_series_page_timeline_and_progress(client, career_week):
+def test_series_page_timeline_and_progress(client, career_week, bars_on):
     html = page(client, "series", career_week)
     assert html.index("Career Fair") < html.index("Finalists&#x27; Dinner")
     assert "Thu 18 Mar" in html and "Sat 20 Mar" in html
@@ -55,7 +55,14 @@ def test_series_page_timeline_and_progress(client, career_week):
     assert 'role="progressbar"' in html
 
 
-def test_progress_bars_can_be_hidden(client, career_week):
+def test_progress_bars_are_hidden_by_default(client, career_week):
+    html = page(client, "series", career_week)
+    assert 'role="progressbar"' not in html and "Sponsorship raised" not in html
+    home = client.get(reverse("core:home")).content.decode()
+    assert "Sponsorship raised" not in home and "Student contributions" not in home
+
+
+def test_progress_bars_can_be_hidden(client, career_week, bars_on):
     s = SiteSettings.load()
     s.show_sponsorship_bar = False
     s.save()

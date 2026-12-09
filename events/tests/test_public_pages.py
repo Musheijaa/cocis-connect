@@ -221,7 +221,7 @@ def test_home_featured_series_hero(client, organiser):
     s.featured_series = series
     s.save()
     html = client.get(reverse("core:home")).content.decode()
-    assert "CoCIS Career Week 2027" in html and "Featured" in html
+    assert "CoCIS Career Week 2027" in html and "Featured" not in html  # label removed (user)
 
 
 def test_slugs_are_unique(organiser):
