@@ -96,7 +96,7 @@
   {# ---------- The evening ---------- #}
   {% if evening %}
   <section aria-labelledby="evening-heading" class="border-t border-[#d4a64a]/15 py-16 lg:py-24">
-    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="container-page">
       <div class="text-center">
         <p class="gala-kicker">{{ event.starts_at|date:"l j F" }}</p>
         <h2 id="evening-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">The evening</h2>
@@ -119,7 +119,7 @@
 
   {# ---------- Awards (CW-04) ---------- #}
   <section id="awards" aria-labelledby="awards-heading" class="scroll-mt-28 border-t border-[#d4a64a]/15 py-16 lg:py-24">
-    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="container-page">
       <div class="text-center">
         <p class="gala-kicker">Class of {{ series.year }}</p>
         <h2 id="awards-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">Awards</h2>

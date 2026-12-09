@@ -1,9 +1,8 @@
 {% extends "programme/series_base.html" %}
 {% block title %}Exhibitors · {{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'programme:fair' series.slug %}">{{ event.title }}</a></p><h1>Exhibitors</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
-  <p class="eyebrow"><a href="{% url 'programme:fair' series.slug %}">{{ event.title }}</a></p>
-  <h1 class="mt-2 text-3xl">Exhibitors</h1>
   <form method="get" role="search" class="mt-4 flex gap-2">
     <label for="q" class="sr-only">Search exhibitors</label>
     <input type="search" id="q" name="q" value="{{ query }}" placeholder="Company, role or booth">

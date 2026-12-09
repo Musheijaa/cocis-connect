@@ -1,9 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}{{ title }} · {{ tournament.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p><h1>{{ title }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <p class="eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p>
-  <h1 class="mt-2 text-2xl">{{ title }}</h1>
   <form method="post" class="card mt-6" novalidate>{% csrf_token %}{% include "core/partials/form.html" %}<button class="btn btn-primary" type="submit">Save</button></form>
 </div>
 {% endblock %}

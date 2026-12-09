@@ -1,10 +1,10 @@
 {% extends "core/base.html" %}
 {% block title %}Attendees · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Attendees</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
   <p class="eyebrow"><a href="{% url 'events_manage:list' %}">My events</a> · <a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
   <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl">Attendees</h1>
     <div class="flex flex-wrap gap-2">
       <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:export' event.slug 'attendees' %}">Attendees CSV</a>
       <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:export' event.slug 'tickets' %}">Tickets CSV</a>

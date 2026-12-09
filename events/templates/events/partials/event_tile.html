@@ -14,7 +14,7 @@
   </div>
   <div class="flex flex-1 flex-col p-5">
     {% if event.series %}<p class="eyebrow">{{ event.series.name }}</p>{% endif %}
-    <h3 class="mt-1 text-lg leading-snug"><a href="{{ event.get_absolute_url }}" class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700">{{ event.title }}</a></h3>
+    <h3 class="mt-1 text-xl"><a href="{{ event.get_absolute_url }}" class="no-underline after:absolute after:inset-0 group-hover:underline">{{ event.title }}</a></h3>
     <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ event.summary }}</p>
     <p class="mt-auto flex items-center gap-2 pt-4 text-sm text-slate-700"><span class="size-4 shrink-0 text-feature">{% include "core/partials/icon.html" with name="pin" %}</span><span class="truncate"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D j M, H:i" }}</time> EAT · {{ event.venue }}</span></p>
   </div>

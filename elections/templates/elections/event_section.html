@@ -16,7 +16,7 @@
     <p class="text-sm text-slate-600">Names are listed in a random order.</p>
     <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
       {% for p in election.positions %}
-      <li class="card"><h3 class="font-semibold">{{ p.title }}</h3>
+      <li class="card"><h3>{{ p.title }}</h3>
         {% if p.candidates %}<ul class="mt-2 space-y-1 text-slate-800">{% for name in p.candidates %}<li>{{ name }}</li>{% endfor %}</ul>
         {% else %}<p class="mt-2 text-slate-600">Candidates to be announced.</p>{% endif %}
       </li>

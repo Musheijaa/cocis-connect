@@ -1,10 +1,9 @@
 {% extends "football/base.html" %}
 {% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% if team.group %}Group {{ team.group }}{% endif %}{% if team.programme %} · {{ team.programme }}{% endif %}</p><h1 id="team-h">{{ team.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr]">
   <section aria-labelledby="team-h">
-    <p class="eyebrow">{% if team.group %}Group {{ team.group }}{% endif %}{% if team.programme %} · {{ team.programme }}{% endif %}</p>
-    <h1 id="team-h" class="mt-1 text-3xl">{{ team.name }}</h1>
     {% if team.status != "approved" %}<p class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-amber-950">{{ team.get_status_display }}{% if team.review_note %}: {{ team.review_note }}{% endif %}</p>{% endif %}
     {% if team.colours %}<p class="mt-1 text-slate-700">Colours: {{ team.colours }}</p>{% endif %}
     <h2 class="mt-6 text-lg">Squad</h2>

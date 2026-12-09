@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% load ugx %}
 {% block title %}Your details · {{ event.title }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p><h1>Your details</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <p class="eyebrow"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
-  <h1 class="mt-2 text-3xl">Your details</h1>
   <p class="mt-2 text-slate-700">Step 2 of 2. {{ slots|length }} ticket{{ slots|length|pluralize }} · Total <strong>{% if total %}{{ total|ugx }}{% else %}Free{% endif %}</strong></p>
   <form method="post" class="card mt-6" novalidate>
     {% csrf_token %}

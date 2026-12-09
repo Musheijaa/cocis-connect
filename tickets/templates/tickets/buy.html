@@ -11,7 +11,7 @@
     {% if flyers %}<div class="order-last lg:order-first lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True %}</div>{% endif %}
     <div>
       <p class="kicker !text-highlight before:!bg-highlight"><a class="text-highlight no-underline hover:underline" href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
-      <h1 id="tickets-heading" class="mt-3 text-4xl text-white sm:text-5xl">Tickets</h1>
+      <h1 id="tickets-heading" class="mt-3 text-white">Tickets</h1>
       <p class="mt-3 max-w-2xl text-lg text-white/85"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y, H:i" }}</time> EAT · {{ event.venue }}</p>
       {% if closed %}
         <p class="mt-8 max-w-xl rounded-2xl bg-white/10 p-5">Tickets aren't on sale right now.</p>

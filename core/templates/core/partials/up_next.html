@@ -13,7 +13,7 @@ up_next_countdown (empty once it has started). No countdown timer (user decision
     {% endif %}{% endwith %}
     <div class="flex flex-1 flex-col px-6 pb-5 {% if up_next.face %}-mt-4 relative{% else %}pt-6{% endif %}">
       <p class="bento-kicker text-feature">Up next{% if up_next.series %} · {{ up_next.series.name|cut:"CoCIS " }}{% endif %}</p>
-      <h2 id="up-next-heading" class="mt-2 text-xl leading-tight"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700">{{ up_next.title }}</a></h2>
+      <h2 id="up-next-heading" class="mt-2 text-xl"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700">{{ up_next.title }}</a></h2>
       <p class="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600"><span class="size-4 shrink-0 text-feature" aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span><span class="truncate">{{ up_next.venue }}</span></p>
       {% if not up_next_countdown %}<p class="mt-auto pt-4 font-semibold text-feature">Happening now</p>{% endif %}
     </div>

@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}{% if series %}{{ series.name }} events{% else %}Events{% endif %} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>{% if series %}{{ series.name }}{% else %}Events{% endif %}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
-  <h1 class="text-3xl">{% if series %}{{ series.name }}{% else %}Events{% endif %}</h1>
 
   <form method="get" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label="Filter events">
     <input type="hidden" name="view" value="{{ filters.view }}">

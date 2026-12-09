@@ -1,8 +1,8 @@
 {% extends "football/base.html" %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1 id="scorers-h">Top scorers</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page grid grid-cols-1 gap-8 lg:grid-cols-2">
   <section aria-labelledby="scorers-h">
-    <h1 id="scorers-h" class="section-title">Top scorers</h1>
     <ol class="mt-5 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
       {% for p in top_scorers %}<li class="flex items-center justify-between gap-3 p-3"><span><span class="font-semibold">{{ p.name }}</span> <span class="text-sm text-slate-600">{{ p.team.name }}</span></span><span class="font-bold tabular-nums">{{ p.goals }}</span></li>
       {% empty %}<li class="p-3 text-slate-700">No goals yet.</li>{% endfor %}

@@ -1,7 +1,7 @@
 {% load media ugx %}
 {% comment %}Home "explore" mosaic. Pass bento (core.home_bento.bento). Each card has one
 stretched link; everything shown is live data.{% endcomment %}
-<section aria-labelledby="explore-heading" class="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6 lg:mt-24">
+<section aria-labelledby="explore-heading" class="container-page mt-16 lg:mt-24">
   <div class="section-head">
     <div>
       <p class="kicker">At a glance</p>
@@ -19,7 +19,7 @@ stretched link; everything shown is live data.{% endcomment %}
         <div class="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/80 to-brand-900/20"></div>
       </div>
       <p class="bento-kicker text-highlight">Flagship programme</p>
-      <h3 class="mt-2 text-3xl leading-tight text-white sm:text-4xl">{{ cw.series.name }}</h3>
+      <h3 class="mt-2 text-3xl text-white sm:text-4xl">{{ cw.series.name }}</h3>
       {% if cw.steps %}
       <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {% for step in cw.steps %}
@@ -89,7 +89,7 @@ stretched link; everything shown is live data.{% endcomment %}
     {# Recent photos from past events. #}
     <article class="bento bg-white text-ink">
       <p class="bento-kicker text-feature">From the archive</p>
-      <h3 class="mt-2 text-2xl leading-tight">Relive past events</h3>
+      <h3 class="mt-2 text-2xl">Relive past events</h3>
       <ul class="mt-4 grid grid-cols-2 gap-2">
         {% for p in bento.photos|slice:":4" %}<li class="overflow-hidden rounded-xl">{% picture p.image p.renditions p.alt_text sizes="(min-width: 1024px) 130px, 50vw" css="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105" %}</li>{% endfor %}
       </ul>

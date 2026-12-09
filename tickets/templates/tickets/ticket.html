@@ -5,7 +5,7 @@
 <div class="container-page max-w-md">
   <article class="card text-center">
     <p class="eyebrow">{{ site_settings.site_name }}</p>
-    <h1 class="mt-2 text-2xl">{{ event.title }}</h1>
+    <h1 class="mt-2">{{ event.title }}</h1>
     <p class="mt-1 text-slate-700"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D j M Y, H:i" }}</time> EAT</p>
     <p class="text-slate-700">{{ event.venue }}</p>
     {% if valid %}

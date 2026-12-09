@@ -1,8 +1,8 @@
 {% extends "football/base.html" %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Teams</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
   <div class="flex flex-wrap items-start justify-between gap-3">
-    <h1 class="section-title">Teams</h1>
     {% if tournament.registration_open %}<a class="btn btn-primary" href="{% url 'football:register' tournament.year %}">Register a team</a>{% endif %}
   </div>
   {% if my_teams %}

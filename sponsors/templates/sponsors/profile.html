@@ -1,9 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}{{ sponsor.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% for sp in sponsorships %}{{ sp.tier.name }} · {{ sp.series.name }}{% if not forloop.last %}; {% endif %}{% endfor %}</p><h1>{{ sponsor.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <article class="container-page max-w-3xl">
-  <p class="eyebrow">{% for sp in sponsorships %}{{ sp.tier.name }} · {{ sp.series.name }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>
-  <h1 class="mt-2 text-3xl">{{ sponsor.name }}</h1>
   <div class="mt-4">{% include "sponsors/partials/logo.html" with sponsor=sponsor size="xl" %}</div>
   {% if sponsor.about %}<div class="mt-5 space-y-3 leading-relaxed">{{ sponsor.about|linebreaks }}</div>{% endif %}
   <p class="mt-5 flex flex-wrap gap-2">

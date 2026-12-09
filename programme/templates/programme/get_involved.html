@@ -1,10 +1,10 @@
 {% extends "programme/series_base.html" %}
 {% load ugx %}
 {% block title %}Get involved · {{ series.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Get involved</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl space-y-8">
   <header>
-    <h1 class="text-3xl">Get involved</h1>
     <p class="mt-2 text-slate-700">Four ways to be part of {{ series.name }}. You don't need an account for any of them.</p>
   </header>
 
@@ -31,12 +31,12 @@
   </section>
 
   <section aria-labelledby="tiers-h">
-    <h2 id="tiers-h" class="text-2xl">Sponsorship tiers</h2>
+    <h2 id="tiers-h">Sponsorship tiers</h2>
     <div class="mt-4">{% include "sponsors/partials/tier_table.html" %}</div>
   </section>
 
   <section aria-labelledby="enquire-h">
-    <h2 id="enquire-h" class="text-2xl">Send an enquiry</h2>
+    <h2 id="enquire-h">Send an enquiry</h2>
     <div class="mt-4">{% include "sponsors/partials/enquiry_form.html" with form=enquiry_form %}</div>
   </section>
 </div>

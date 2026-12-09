@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% load media %}
 {% block title %}{{ title }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{{ back }}">Back to the public page</a></p><h1>{{ title }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
-  <p class="eyebrow"><a href="{{ back }}">Back to the public page</a></p>
-  <h1 class="mt-2 text-2xl">{{ title }}</h1>
   <form method="post" enctype="multipart/form-data" class="card mt-6" novalidate>{% csrf_token %}
     <h2 class="text-lg">Add a photo</h2>
     <p class="help-text">JPEG, PNG or WebP under 5 MB. Only upload photos people agreed to have taken and shared.</p>

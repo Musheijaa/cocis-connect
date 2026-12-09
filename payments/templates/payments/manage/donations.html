@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% load ugx %}
 {% block title %}Donations · Payments{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p><h1>Donations</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
-  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
-  <h1 class="mt-2 text-2xl">Donations</h1>
   <ul class="mt-6 space-y-3">
     {% for d in donations %}
     <li class="card">

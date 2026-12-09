@@ -5,7 +5,7 @@
   {% endif %}
   <div class="flex flex-1 flex-col p-4">
     <p class="eyebrow">{{ project.programme }}</p>
-    <h3 class="mt-1 text-lg leading-snug"><a href="{{ project.get_absolute_url }}" class="text-ink">{{ project.title }}</a></h3>
+    <h3 class="mt-1 text-lg"><a href="{{ project.get_absolute_url }}" class="text-ink">{{ project.title }}</a></h3>
     <p class="text-sm text-slate-600">by {{ project.team_name }}</p>
     <p class="mt-2 line-clamp-3 text-sm text-slate-700">{{ project.summary }}</p>
   </div>

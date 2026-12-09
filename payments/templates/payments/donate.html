@@ -1,9 +1,9 @@
 {% extends base_template %}
 {% block title %}Donate · {{ series.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Support {{ series.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page grid max-w-5xl gap-8 lg:grid-cols-[3fr_2fr]">
   <div>
-    <h1 class="text-3xl">Support {{ series.name }}</h1>
     <p class="mt-2 text-slate-700">Alumni, parents and friends: every shilling helps the class put on the week. Pay by Mobile Money or card; you'll get an email receipt.</p>
     <form method="post" class="card mt-6" novalidate>
       {% csrf_token %}

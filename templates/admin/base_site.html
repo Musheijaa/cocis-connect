@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}{% load static %}
+{% comment %}Django admin in the site's design system (fonts, nav green, hero green, CTA gold,
+heading colours). Tokens mirror core/static/src/input.css.{% endcomment %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_header|default:_("Django site admin") }}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 100 900; font-display: swap; src: url("{% static 'fonts/fraunces-latin.woff2' %}") format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 100 900; font-display: swap; src: url("{% static 'fonts/outfit-latin.woff2' %}") format("woff2"); }
+  /* Light design palette in every theme (the admin's dark mode would clash with it). */
+  :root, html[data-theme="light"], html[data-theme="dark"], html[data-theme="auto"] {
+    color-scheme: light;
+    --body-quiet-color: #666666;
+    --body-loud-color: #000000;
+    --darkened-bg: #f6f8f7;
+    --selected-bg: #e3f3ea;
+    --selected-row: #fff8dc;
+    --border-color: #cccccc;
+    --hairline-color: #e8e8e8;
+    --message-success-bg: #dff3e6;
+    --message-warning-bg: #fff6d6;
+    --message-error-bg: #fde3e6;
+    --close-button-bg: #888888;
+    --close-button-hover-bg: #333333;
+    --font-family-primary: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --primary: #154229;
+    --secondary: #00a651;
+    --accent: #f9c74f;
+    --primary-fg: #ffffff;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #00a651;
+    --header-link-color: #ffffff;
+    --breadcrumbs-bg: #154229;
+    --breadcrumbs-fg: #ffffff;
+    --breadcrumbs-link-fg: #ffffff;
+    --link-fg: #0a8f45;
+    --link-hover-color: #154229;
+    --link-selected-fg: #0a8f45;
+    --body-fg: #333333;
+    --body-bg: #ffffff;
+    --button-bg: #0a8f45;
+    --button-hover-bg: #154229;
+    --default-button-bg: #f9c74f;
+    --default-button-hover-bg: #f2b52a;
+    --object-tools-bg: #154229;
+    --object-tools-hover-bg: #0a8f45;
+  }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: light; } }
+  .theme-toggle { display: none !important; }
+  body { font-size: 15px; line-height: 1.6; }
+  #site-name a, #site-name a:link, #site-name a:visited { color: #ffffff; }
+  #site-name, h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 400; line-height: 1.2; }
+  #site-name a { font-size: 1.4rem; }
+  #content h1 { font-size: 2.4rem; color: #154229; }
+  #content h2, .module h2 { font-family: "Fraunces", Georgia, serif; }
+  .module h2, .module caption, .inline-group h2 { background: #154229; color: #fff; font-size: 1.05rem; }
+  #content-main h2 { color: #c8102e; }
+  #changelist-filter h2, .module h2, #content-main .module h2 { color: #ffffff; }
+  .submit-row input.default, .button.default, input[type=submit].default { color: #222; border-radius: 4px; }
+  .button, input[type=submit], input[type=button], a.button { border-radius: 4px; }
+  @media (max-width: 767px) { #content h1 { font-size: 1.6rem; } }
+</style>
+{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_("Django administration") }}</a></div>{% endblock %}
+{% block nav-global %}{% endblock %}

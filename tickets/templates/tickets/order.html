@@ -2,10 +2,9 @@
 {% load ugx %}
 {% block title %}Order {{ order.reference }} · {{ site_settings.site_name }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{{ order.event.get_absolute_url }}">{{ order.event.title }}</a></p><h1>Order {{ order.reference }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <p class="eyebrow"><a href="{{ order.event.get_absolute_url }}">{{ order.event.title }}</a></p>
-  <h1 class="mt-2 text-3xl">Order {{ order.reference }}</h1>
 
   {% if order.status == "paid" and order.pay_in_installments and reveal %}
     <p class="mt-4 rounded-md border border-green-300 bg-green-50 px-4 py-3 text-green-900" role="status"><strong>Fully paid: your ticket is complete!</strong> Download it below; it's also on its way to {{ order.email }}.</p>

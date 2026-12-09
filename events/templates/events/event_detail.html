@@ -29,7 +29,7 @@
     {% endif %}
     <div class="{% if flyers %}py-2 lg:py-0{% else %}container-page py-6{% endif %}">
       <p class="eyebrow">{{ event.get_type_display }}{% if event.series %} · {{ event.series.name }}{% endif %} · For {{ event.audience_label|lower }}</p>
-      <h1 class="mt-2 text-3xl sm:text-4xl">{{ event.title }}</h1>
+      <h1 class="mt-2">{{ event.title }}</h1>
       <p class="mt-3 text-lg text-slate-700">{{ event.summary }}</p>
 
       <dl class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -100,7 +100,7 @@
           {% for a in announcements %}
           <li class="card {% if a.pinned %}border-brand-600{% endif %}">
             <p class="text-sm text-slate-600">{% if a.pinned %}<strong class="text-brand-800">Pinned</strong> · {% endif %}<time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M Y, H:i" }}</time></p>
-            <h3 class="mt-1 font-semibold">{{ a.title }}</h3>
+            <h3 class="mt-1">{{ a.title }}</h3>
             <div class="mt-1 text-slate-700">{{ a.body|linebreaks }}</div>
           </li>
           {% endfor %}

@@ -1,10 +1,10 @@
 {% extends "core/base.html" %}
 {% block title %}Manage · {{ tournament.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>{{ tournament.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
   <p class="eyebrow"><a href="{% url 'core:manage' %}">Manage</a></p>
   <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl">{{ tournament.name }}</h1>
     <div class="flex flex-wrap gap-2">
       <a class="btn btn-secondary" href="{{ tournament.get_absolute_url }}">View public page</a>
       <a class="btn btn-secondary" href="{% url 'football_manage:settings' tournament.year %}">Settings</a>

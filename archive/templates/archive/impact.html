@@ -1,13 +1,13 @@
 {% extends "core/base.html" %}
 {% load ugx %}
 {% block title %}Impact report: {{ report.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Impact report: {{ report.title }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-4xl">
   <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
     <p class="eyebrow"><a href="{% url 'archive_manage:impact_index' %}">Impact reports</a></p>
     <button class="btn btn-secondary" type="button" onclick="window.print()">Print or save as PDF</button>
   </div>
-  <h1 class="mt-2 text-2xl">Impact report: {{ report.title }}</h1>
   <p class="text-sm text-slate-600">Generated {% now "j F Y, H:i" %} EAT · totals only, no personal data</p>
 
   <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">

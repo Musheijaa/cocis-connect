@@ -1,10 +1,10 @@
 {% extends "core/base.html" %}
 {% block title %}{{ match }} · Manage{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>{{ match.home_name }} v {{ match.away_name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
   <p class="eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p>
   <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-2xl">{{ match.home_name }} v {{ match.away_name }}</h1>
     <div class="flex gap-2"><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'football_manage:match_edit' tournament.year match.pk %}">Edit details</a><a class="btn btn-secondary min-h-10 text-sm" href="{{ match.get_absolute_url }}">Public page</a></div>
   </div>
   <p class="text-slate-700">{{ match.stage_label }} · {{ match.kickoff_at|date:"D j M, H:i" }} EAT · <strong>{{ match.get_status_display }}</strong> · {{ match.score_text }}</p>

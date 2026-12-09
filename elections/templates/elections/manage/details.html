@@ -1,9 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Election details · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'events_manage:list' %}">My events</a></p><h1>Election details: {{ event.title }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <p class="eyebrow"><a href="{% url 'events_manage:list' %}">My events</a></p>
-  <h1 class="mt-2 text-2xl">Election details: {{ event.title }}</h1>
   <p class="mt-1 text-slate-700">Shown on the event page. {% if event.status == "published" %}Changes go live at once and are logged.{% else %}They go live when the event is published.{% endif %}</p>
   <form method="post" class="mt-6 space-y-6" novalidate>{% csrf_token %}
     <div class="card">{% include "core/partials/form.html" %}</div>

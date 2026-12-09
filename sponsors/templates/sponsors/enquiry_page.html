@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Enquire · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Sponsor or exhibit</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <h1 class="text-3xl">Sponsor or exhibit</h1>
   <p class="mt-2 text-slate-700">Tell us a little about your organisation and the committee will get back to you.</p>
   <div class="mt-6">{% url 'sponsors:partners' as partners_url %}{% include "sponsors/partials/enquiry_form.html" with next_url=partners_url %}</div>
 </div>

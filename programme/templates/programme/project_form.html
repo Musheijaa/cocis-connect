@@ -1,13 +1,13 @@
 {% extends "programme/series_base.html" %}
 {% block title %}{% if project %}Edit project{% else %}Submit a project{% endif %} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>{% if project %}Edit “{{ project.title }}”{% else %}Submit your project to the {{ event.title }}{% endif %}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <h1 class="text-2xl">{% if project %}Edit “{{ project.title }}”{% else %}Submit your project to the {{ event.title }}{% endif %}</h1>
   <p class="mt-2 text-slate-700">The organisers review every submission. Your project appears on the Fair page once it's accepted, and you'll get an email either way.</p>
 
   {% if my_projects %}
   <section class="card mt-6" aria-labelledby="mine-h">
-    <h2 id="mine-h" class="font-semibold">Your submissions</h2>
+    <h2 id="mine-h">Your submissions</h2>
     <ul class="mt-2 space-y-1">
       {% for p in my_projects %}<li><a href="{{ p.get_absolute_url }}">{{ p.title }}</a> · <span class="text-slate-600">{{ p.get_status_display }}</span></li>{% endfor %}
     </ul>

@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% load ugx %}
 {% block title %}Contributions · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p><h1>Contributions: {{ event.title }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
-  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
-  <h1 class="mt-2 text-2xl">Contributions: {{ event.title }}</h1>
   <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
     <div class="card"><dt class="text-sm text-slate-600">Collected</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.collected|ugx }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Target</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.target|ugx }}</dd></div>

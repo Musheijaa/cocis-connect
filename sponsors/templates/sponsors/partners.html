@@ -1,9 +1,9 @@
 {% extends "core/base.html" %}
 {% block title %}Partners · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Partners</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page space-y-10">
   <header>
-    <h1 class="text-3xl">Partners</h1>
     <p class="mt-2 text-slate-700">The companies and organisations behind {% if series %}{{ series.name }}{% else %}CoCIS student events{% endif %}.</p>
   </header>
 
@@ -22,12 +22,12 @@
   {% endif %}{% endfor %}
 
   <section aria-labelledby="tiers-heading">
-    <h2 id="tiers-heading" class="text-2xl">Become a partner</h2>
+    <h2 id="tiers-heading">Become a partner</h2>
     <div class="mt-4">{% include "sponsors/partials/tier_table.html" %}</div>
   </section>
 
   <section aria-labelledby="enquire-heading" class="max-w-2xl">
-    <h2 id="enquire-heading" class="text-2xl">Send an enquiry</h2>
+    <h2 id="enquire-heading">Send an enquiry</h2>
     <div class="mt-4">{% include "sponsors/partials/enquiry_form.html" %}</div>
   </section>
   {% include "core/partials/share_buttons.html" %}

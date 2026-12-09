@@ -1,24 +1,24 @@
 {% extends "core/base.html" %}
 {% block title %}Manage · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Manage</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page">
-  <h1 class="text-2xl">Manage</h1>
   <p class="mt-2 text-slate-700">Signed in as {{ user.full_name }} ({{ user.email }}).</p>
   <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-    {% if is_organiser %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:list' %}">My events</a></h2><p class="mt-1 text-sm text-slate-600">Create drafts, submit them for approval, cancel events.</p></li>{% endif %}
+    {% if is_organiser %}<li class="card"><h2><a href="{% url 'events_manage:list' %}">My events</a></h2><p class="mt-1 text-sm text-slate-600">Create drafts, submit them for approval, cancel events.</p></li>{% endif %}
     {% for series, fair, dinner in career_weeks %}
-    <li class="card"><h2 class="font-semibold">{{ series.name }}</h2>
+    <li class="card"><h2>{{ series.name }}</h2>
       <ul class="mt-1 space-y-1 text-sm">
         {% if fair %}<li><a href="{% url 'programme_manage:projects' series.slug %}">Fair projects</a> · <a href="{% url 'programme_manage:pitch_slots' series.slug %}">Pitching schedule</a> · <a href="{% url 'programme_manage:exhibitors' series.slug %}">Exhibitors</a></li>{% endif %}
         {% if dinner %}<li><a href="{% url 'programme_manage:awards' series.slug %}">Award categories and nominees</a></li>{% endif %}
       </ul>
     </li>
     {% endfor %}
-    {% for t in tournaments %}<li class="card"><h2 class="font-semibold"><a href="{% url 'football_manage:dashboard' t.year %}">{{ t.name }}</a></h2><p class="mt-1 text-sm text-slate-600">Approve teams, set fixtures, enter live scores.</p></li>{% endfor %}
-    {% if is_approver %}<li class="card"><h2 class="font-semibold"><a href="{% url 'events_manage:approvals' %}">Approvals queue</a></h2><p class="mt-1 text-sm text-slate-600">{{ pending_count }} event{{ pending_count|pluralize }} waiting. Publish or reject with a reason.</p></li>{% endif %}
-    {% if is_treasurer %}<li class="card"><h2 class="font-semibold"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></h2><ul class="mt-1 space-y-1 text-sm"><li><a href="{% url 'payments_manage:dashboard' %}">Orders and offline payments</a></li><li><a href="{% url 'tickets_manage:ticket_types' %}">Ticket types and prices</a></li><li><a href="{% url 'payments_manage:donations' %}">Donations</a></li>{% for e in contribution_events %}<li><a href="{% url 'payments_manage:contributions' e.slug %}">Contributions: {{ e.title }}</a></li>{% endfor %}<li><a href="{% url 'sponsors_manage:list' %}">Sponsorships and enquiries</a></li><li><a href="{% url 'payments_manage:export_payments' %}">Payments CSV</a> · <a href="{% url 'payments_manage:export_donations' %}">Donations CSV</a></li>{% for e in treasurer_events %}<li><a href="{% url 'events_manage:attendees' e.slug %}">Attendees and exports: {{ e.title }}</a></li>{% endfor %}</ul></li>{% endif %}
-    {% if can_view_impact %}<li class="card"><h2 class="font-semibold"><a href="{% url 'archive_manage:impact_index' %}">Impact reports</a></h2><p class="mt-1 text-sm text-slate-600">Page views, RSVPs, tickets, check-ins, donations and sponsors, per event or programme. Print-friendly.</p></li>{% endif %}
-    {% if is_super_admin %}<li class="card"><h2 class="font-semibold">Site administration</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'admin:index' %}">Open the Django admin</a> to manage users, roles, tiers and site settings.</p></li>{% endif %}
+    {% for t in tournaments %}<li class="card"><h2><a href="{% url 'football_manage:dashboard' t.year %}">{{ t.name }}</a></h2><p class="mt-1 text-sm text-slate-600">Approve teams, set fixtures, enter live scores.</p></li>{% endfor %}
+    {% if is_approver %}<li class="card"><h2><a href="{% url 'events_manage:approvals' %}">Approvals queue</a></h2><p class="mt-1 text-sm text-slate-600">{{ pending_count }} event{{ pending_count|pluralize }} waiting. Publish or reject with a reason.</p></li>{% endif %}
+    {% if is_treasurer %}<li class="card"><h2><a href="{% url 'payments_manage:dashboard' %}">Payments</a></h2><ul class="mt-1 space-y-1 text-sm"><li><a href="{% url 'payments_manage:dashboard' %}">Orders and offline payments</a></li><li><a href="{% url 'tickets_manage:ticket_types' %}">Ticket types and prices</a></li><li><a href="{% url 'payments_manage:donations' %}">Donations</a></li>{% for e in contribution_events %}<li><a href="{% url 'payments_manage:contributions' e.slug %}">Contributions: {{ e.title }}</a></li>{% endfor %}<li><a href="{% url 'sponsors_manage:list' %}">Sponsorships and enquiries</a></li><li><a href="{% url 'payments_manage:export_payments' %}">Payments CSV</a> · <a href="{% url 'payments_manage:export_donations' %}">Donations CSV</a></li>{% for e in treasurer_events %}<li><a href="{% url 'events_manage:attendees' e.slug %}">Attendees and exports: {{ e.title }}</a></li>{% endfor %}</ul></li>{% endif %}
+    {% if can_view_impact %}<li class="card"><h2><a href="{% url 'archive_manage:impact_index' %}">Impact reports</a></h2><p class="mt-1 text-sm text-slate-600">Page views, RSVPs, tickets, check-ins, donations and sponsors, per event or programme. Print-friendly.</p></li>{% endif %}
+    {% if is_super_admin %}<li class="card"><h2>Site administration</h2><p class="mt-1 text-sm text-slate-600"><a href="{% url 'admin:index' %}">Open the Django admin</a> to manage users, roles, tiers and site settings.</p></li>{% endif %}
   </ul>
 </div>
 {% endblock %}

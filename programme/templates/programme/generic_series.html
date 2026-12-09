@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% block title %}{{ series.name }} · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{{ series.year }}</p><h1>{{ series.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page space-y-8">
   <header>
-    <p class="eyebrow">{{ series.year }}</p>
-    <h1 class="mt-2 text-3xl">{{ series.name }}</h1>
     {% if series.description %}<p class="mt-2 text-slate-700">{{ series.description }}</p>{% endif %}
   </header>
   <section aria-labelledby="up-h">

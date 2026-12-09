@@ -1,9 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p><h1>{{ team.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-2xl">
-  <p class="eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p>
-  <h1 class="mt-2 text-2xl">{{ team.name }}</h1>
   <p class="text-slate-700">{{ team.get_status_display }} · {{ team.programme|default:"No programme" }}{% if team.colours %} · {{ team.colours }}{% endif %}</p>
   {% if team.captain %}<p class="text-slate-700">Captain: {{ team.captain.full_name }} · <a href="mailto:{{ team.captain.email }}">{{ team.captain.email }}</a>{% if team.captain.phone %} · {{ team.captain.phone }}{% endif %}</p>{% endif %}
   <h2 class="mt-6 text-lg">Squad ({{ players|length }})</h2>

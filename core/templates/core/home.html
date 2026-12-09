@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% load media %}
-{% block header_class %}site-header--overlay{% endblock %}
+
 {% block messages %}{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}{# Tailwind classes built from data: lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 #}
@@ -20,11 +20,11 @@
   <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/95 via-brand-900/70 to-brand-900/10" aria-hidden="true"></div>
   <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/90 via-transparent to-transparent" aria-hidden="true"></div>
 
-  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-24 pt-32 sm:px-6 lg:pb-44 lg:pt-44">
+  <div class="container-page grid gap-10 pb-20 pt-16 lg:pb-32 lg:pt-28">
     <div class="max-w-2xl">
       {% if featured_series %}
         <p class="inline-flex flex-wrap items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-highlight ring-1 ring-white/20 backdrop-blur-sm"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>Featured{% if presented_by %} · presented by {{ presented_by.sponsor.name }}{% endif %}</p>
-        <h1 id="hero-heading" class="mt-5 text-4xl leading-[1.05] text-white sm:text-6xl">{{ featured_series.name }}</h1>
+        <h1 id="hero-heading" class="mt-5 text-white">{{ featured_series.name }}</h1>
         {% if featured_series.description %}<p class="mt-5 max-w-xl text-lg text-white/90">{{ featured_series.description|truncatewords:28 }}</p>{% endif %}
         <p class="mt-8 flex flex-wrap gap-3">
           {% if hero_ticket_url %}<a class="btn btn-highlight min-h-12 px-6" href="{{ hero_ticket_url }}">Buy tickets <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
@@ -32,7 +32,7 @@
         </p>
       {% else %}
         <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-highlight ring-1 ring-white/20"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>CoCIS student events</p>
-        <h1 id="hero-heading" class="mt-5 text-4xl leading-[1.05] text-white sm:text-6xl">{{ site_settings.tagline }}</h1>
+        <h1 id="hero-heading" class="mt-5 text-white">{{ site_settings.tagline }}</h1>
         <p class="mt-5 max-w-xl text-lg text-white/90">Career Week, the Football Tournament, student elections and every committee event, in one place.</p>
         <p class="mt-8"><a class="btn btn-highlight min-h-12 px-6" href="{% url 'events:calendar' %}">Browse events</a></p>
       {% endif %}
@@ -45,7 +45,7 @@
 {% include "core/partials/bento.html" %}
 
 {# Upcoming events: next six as cards. #}
-<section class="mx-auto mt-20 w-full max-w-6xl px-4 sm:px-6" aria-labelledby="events-heading">
+<section class="container-page mt-20" aria-labelledby="events-heading">
   <div class="section-head">
     <div>
       <p class="kicker">What's on</p>
@@ -63,8 +63,8 @@
 </section>
 
 {% if pinned_announcements %}
-{# FR-01/FR-13: pinned notices. The newest is the lead story; the rest are a list. #}
-<section class="mx-auto mt-20 w-full max-w-6xl px-4 sm:px-6" aria-labelledby="news-heading">
+{# FR-01/FR-13: pinned notices as the design-system article list. #}
+<section class="container-page mt-20" aria-labelledby="news-heading">
   <div class="section-head">
     <div>
       <p class="kicker">Notice board</p>
@@ -72,45 +72,24 @@
     </div>
     <p class="font-mono text-xs uppercase tracking-widest text-slate-600">{{ pinned_announcements|length }} pinned notice{{ pinned_announcements|length|pluralize }}</p>
   </div>
-  <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-5">
-    {% with lead=pinned_announcements.0 %}
-    <article class="dot-grid relative isolate flex flex-col overflow-hidden rounded-3xl bg-brand-900 p-7 text-white shadow-xl sm:p-9 lg:col-span-2">
-      {% with face=lead.event.face %}{% if face %}
-      <div class="-mx-7 -mt-7 mb-7 h-48 overflow-hidden sm:-mx-9 sm:-mt-9 sm:mb-8 sm:h-56">
-        {% picture face.image face.renditions "" sizes="(min-width: 1024px) 460px, 100vw" css="h-full w-full object-cover "|add:face.position %}
-      </div>
-      {% endif %}{% endwith %}
-      <span class="tri-stripe absolute inset-x-0 top-0 h-1.5" aria-hidden="true"></span>
-      <p class="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-widest"><span class="inline-flex items-center gap-1.5 rounded-full bg-highlight px-2.5 py-1 font-bold text-on-highlight"><span class="size-3.5" aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>Latest</span><time class="text-white/75" datetime="{{ lead.published_at|date:'c' }}">{{ lead.published_at|date:"j M Y" }}</time></p>
-      <h3 class="mt-6 text-3xl leading-tight text-white">{{ lead.title }}</h3>
-      <p class="mt-4 text-lg text-white/85">{{ lead.body|truncatewords:40 }}</p>
-      <p class="mt-6 text-sm text-white/70">From <span class="font-semibold text-white">{{ lead.event.title }}</span> · {{ lead.event.starts_at|date:"j M Y" }}</p>
-      <p class="mt-auto pt-8"><a class="btn btn-highlight" href="{{ lead.event.get_absolute_url }}">Read more<span class="sr-only"> about {{ lead.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a></p>
-    </article>
-    {% endwith %}
-    {% if pinned_announcements|length > 1 %}
-    <ol class="divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-white lg:col-span-3">
-      {% for a in pinned_announcements|slice:"1:" %}
-      <li class="group relative flex gap-4 p-5 transition hover:bg-brand-50/60 sm:gap-5 sm:p-6">
-        <div class="date-box shrink-0" aria-hidden="true"><span class="font-mono text-[0.65rem] uppercase">{{ a.published_at|date:"M" }}</span><b class="text-xl leading-none">{{ a.published_at|date:"j" }}</b></div>
-        <div class="min-w-0 flex-1">
-          <p class="flex flex-wrap items-center gap-2"><span class="tag-chip">{{ a.event.get_type_display }}</span><span class="truncate text-xs text-slate-600">{{ a.event.title }}</span></p>
-          <h3 class="mt-1.5 text-lg leading-snug"><a class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700" href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
-          <p class="mt-1 line-clamp-2 text-sm text-slate-700">{{ a.body }}</p>
-          <time class="sr-only" datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M Y" }}</time>
-        </div>
-        <span class="mt-1 size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span>
-      </li>
-      {% endfor %}
-    </ol>
-    {% endif %}
-  </div>
+  <ol class="article-list mt-10">
+    {% for a in pinned_announcements %}
+    <li>
+      <article>
+        <p class="text-sm text-slate-600"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j F Y" }}</time> · {{ a.event.title }}</p>
+        <h3 class="article-title mt-1"><a href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
+        <p class="article-excerpt">{{ a.body }}</p>
+        <a class="article-more" href="{{ a.event.get_absolute_url }}">View More<span class="sr-only">: {{ a.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      </article>
+    </li>
+    {% endfor %}
+  </ol>
 </section>
 {% endif %}
 
 {% if presented_by or sponsor_groups %}
 {# FR-01: sponsor logos by tier; FR-11: size follows tier rank. #}
-<section class="mx-auto mt-20 w-full max-w-6xl px-4 sm:px-6" aria-labelledby="partners-heading">
+<section class="container-page mt-20" aria-labelledby="partners-heading">
   <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white">
     <div class="section-head p-8 pb-0 sm:p-10 sm:pb-0">
       <div>

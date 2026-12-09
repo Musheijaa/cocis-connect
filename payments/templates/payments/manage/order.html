@@ -1,10 +1,9 @@
 {% extends "core/base.html" %}
 {% load ugx %}
 {% block title %}{{ order.reference }} · Payments{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p><h1>Order <span class="font-mono">{{ order.reference }}</span></h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
-  <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
-  <h1 class="mt-2 text-2xl">Order <span class="font-mono">{{ order.reference }}</span></h1>
   <p class="text-slate-700">{{ order.event.title }} · {{ order.get_status_display }}{% if order.is_expired %} (hold expired){% endif %} · {{ order.total_ugx|ugx }} · via {{ order.provider }}</p>
   <p class="text-slate-700">{{ order.buyer_name }} · <a href="mailto:{{ order.email }}">{{ order.email }}</a> · {{ order.phone }}</p>
 

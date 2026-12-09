@@ -1,9 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Impact reports · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'core:manage' %}">Manage</a></p><h1>Impact reports</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
-  <p class="eyebrow"><a href="{% url 'core:manage' %}">Manage</a></p>
-  <h1 class="mt-2 text-2xl">Impact reports</h1>
   <h2 class="mt-6 text-lg">Programmes</h2>
   <ul class="mt-2 space-y-1">{% for s in series_list %}<li><a href="{% url 'archive_manage:impact_series' s.slug %}">{{ s.name }}</a></li>{% empty %}<li class="text-slate-600">None yet.</li>{% endfor %}</ul>
   <h2 class="mt-6 text-lg">Events</h2>

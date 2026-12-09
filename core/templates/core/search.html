@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}{% if results.query %}“{{ results.query }}” · {% endif %}Search · {{ site_settings.site_name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Search</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
-  <h1 class="section-title">Search</h1>
   <form method="get" action="{% url 'core:search' %}" class="mt-5 flex gap-2" role="search">
     <label for="search-q" class="sr-only">Search events, projects and sponsors</label>
     <input id="search-q" type="search" name="q" value="{{ results.query }}" class="flex-1" placeholder="Events, projects, sponsors" autofocus>

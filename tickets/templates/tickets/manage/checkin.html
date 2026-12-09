@@ -1,9 +1,9 @@
 {% extends "core/base.html" %}
 {% load static %}
 {% block title %}Check-in · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Check-in</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-md">
-  <h1 class="text-2xl">Check-in</h1>
   <p class="text-slate-700">{{ event.title }} · <span id="counts">{{ checked_in }} of {{ issued }} in</span></p>
 
   <div id="reader" class="mt-4 hidden overflow-hidden rounded-lg bg-black" aria-label="Camera scanner"></div>

@@ -8,7 +8,7 @@
   <p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status"><strong>Not public yet.</strong> Status: {{ project.get_status_display }}.{% if can_edit %} <a href="{% url 'programme:edit_project' project.slug %}">Edit your submission</a>{% endif %}</p>
   {% endif %}
   <p class="eyebrow"><a href="{% if series %}{% url 'programme:fair' series.slug %}{% else %}{{ project.event.get_absolute_url }}{% endif %}">{{ project.event.title }}</a> · {{ project.programme }}</p>
-  <h1 class="mt-2 text-3xl">{{ project.title }}</h1>
+  <h1 class="mt-2">{{ project.title }}</h1>
   <p class="mt-1 text-lg text-slate-700">by {{ project.team_name }}</p>
   {% if project.image %}
   <div class="mt-5 overflow-hidden rounded-lg">
