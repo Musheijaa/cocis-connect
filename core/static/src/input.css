@@ -281,7 +281,11 @@
   /* Header: solid main colour; on the home page it starts transparent over the hero. */
   /* Header: deep ink with the brand stripe; on the home page it starts transparent. */
   .site-header { @apply sticky top-0 z-40 bg-brand-900 text-white shadow-md; }
-  .site-header--overlay { @apply absolute inset-x-0 top-0 bg-transparent bg-gradient-to-b from-black/70 to-transparent shadow-none; }
+  .site-header--overlay { @apply absolute inset-x-0 top-0 bg-transparent bg-gradient-to-b from-black/45 to-transparent shadow-none; }
+  .site-header--overlay a, .site-header--overlay summary { text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+  /* White text straight on the photos: a soft shadow instead of darkening the picture. */
+  .hero-text h1, .hero-text p { text-shadow: 0 2px 6px rgb(0 0 0 / 0.75), 0 0 2px rgb(0 0 0 / 0.6); }
+  .hero-text .btn, .hero-text .btn * { text-shadow: none; }
   .site-header--overlay .tri-stripe { @apply opacity-0; }
   .site-header--overlay.is-solid { @apply fixed bg-brand-900/95 bg-none shadow-md backdrop-blur; }
   .site-header--overlay.is-solid .tri-stripe { @apply opacity-100; }
