@@ -17,3 +17,10 @@ def manage_nav(context: dict[str, Any]) -> list:
     if request is None or not request.user.is_authenticated:
         return []
     return build_nav(request)
+
+
+@register.filter
+def audit_label(action: str) -> str:
+    """'payment_notice.reported' -> 'Payment notice reported' for the activity feed."""
+    words = action.replace(".", " ").replace("_", " ").split()
+    return " ".join(words).capitalize() if words else ""

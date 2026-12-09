@@ -1,56 +1,107 @@
 {% extends "core/manage/base.html" %}
-{% load ugx %}
+{% load ugx manage %}
 {% block title %}Overview · Manage · {{ site_settings.site_name }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% now "l j F Y" %}</p><h1>Good {% now "G" as hour %}{% if hour|add:0 < 12 %}morning{% elif hour|add:0 < 17 %}afternoon{% else %}evening{% endif %}, {{ greeting_name }}</h1></div></section>{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% now "l j F Y" %}</p><h1>Good {% now "G" as hour %}{% if hour|add:0 < 12 %}morning{% elif hour|add:0 < 17 %}afternoon{% else %}evening{% endif %}, {{ greeting_name }}</h1>{% if dinner %}<p class="overview-lede">Here's how the Dinner is going.</p>{% elif site %}<p class="overview-lede">The whole site at a glance.</p>{% endif %}</div></section>{% endblock %}
 {% block content %}
 <div class="container-page mt-6 space-y-12">
 
-  {% if money %}
-  <section aria-labelledby="money-h">
-    <h2 id="money-h">Money</h2>
+  {% if dinner %}{% with d=dinner %}
+  <section aria-labelledby="dinner-h">
+    <div class="dinner-hero flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow">The Dinner{% if d.days_to_go > 0 %} · in {{ d.days_to_go }} day{{ d.days_to_go|pluralize }}{% elif d.days_to_go == 0 %} · today{% endif %}</p>
+        <h2 id="dinner-h" class="mt-2">{{ d.event.title }}</h2>
+        <p class="mt-1 text-white/80">{{ d.event.starts_at|date:"l j F Y, H:i" }} EAT · {{ d.event.venue }}</p>
+      </div>
+      <div class="relative z-10 flex flex-wrap gap-2">
+        <a class="btn-cta min-h-10 text-sm" href="{% url 'tickets_manage:checkin' d.event.slug %}">Check-in</a>
+        <a class="btn-on-dark" href="{% url 'events_manage:attendees' d.event.slug %}">Guest list</a>
+        <a class="btn-on-dark" href="{% url 'payments_manage:dashboard' %}">Payments</a>
+      </div>
+    </div>
     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <a class="stat no-underline hover:border-brand-600 {% if money.notices %}stat-urgent{% endif %}" href="{% url 'payments_manage:dashboard' %}#notices-h">
+      <a class="stat no-underline hover:border-brand-600 {% if d.notices %}stat-urgent{% endif %}" href="{% url 'payments_manage:dashboard' %}#notices-h">
         <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="inbox" %}</span>Payments to confirm</span>
-        <span class="stat-value">{{ money.notices }}</span>
-        <span class="stat-note">{% if money.notices %}Buyers say they've paid: check and confirm{% else %}Nothing waiting{% endif %}</span>
+        <span class="stat-value">{{ d.notices }}</span>
+        <span class="stat-note">{% if d.notices %}Buyers say they've paid: check and confirm{% else %}Nothing waiting{% endif %}</span>
       </a>
       <div class="stat">
-        <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Tickets paid</span>
-        <span class="stat-value">{{ money.tickets_paid|ugx }}</span>
-        <span class="stat-note">{{ money.manual_waiting }} manual order{{ money.manual_waiting|pluralize }} waiting for payment</span>
+        <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Tickets paid in full</span>
+        <span class="stat-value">{{ d.tickets_paid|ugx }}</span>
+        <span class="stat-note">{{ d.seats }} seat{{ d.seats|pluralize }}{% if d.manual_waiting %} · {{ d.manual_waiting }} order{{ d.manual_waiting|pluralize }} waiting for payment{% endif %}</span>
       </div>
       <div class="stat">
         <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="wallet" %}</span>Installments</span>
-        <span class="stat-value">{{ money.installments_received|ugx }}</span>
-        <span class="stat-note">received on {{ money.installment_orders }} seat{{ money.installment_orders|pluralize }} · {{ money.installments_outstanding|ugx }} still to come</span>
+        <span class="stat-value">{{ d.installments_received|ugx }}</span>
+        <span class="stat-note">received on {{ d.installment_orders }} seat{{ d.installment_orders|pluralize }} · {{ d.installments_outstanding|ugx }} still to come</span>
       </div>
-      <a class="stat no-underline hover:border-brand-600" href="{% url 'payments_manage:donations' %}">
-        <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="heart" %}</span>Donations</span>
-        <span class="stat-value">{{ money.donations|ugx }}</span>
-        <span class="stat-note">received</span>
+      {% if d.contrib %}
+      <a class="stat no-underline hover:border-brand-600" href="{% url 'payments_manage:contributions' d.event.slug %}">
+        <span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Student contributions</span>
+        <span class="stat-value">{{ d.contrib.percent }}%</span>
+        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><span class="block h-full rounded-full bg-brand-600" style="width: max({{ d.contrib.bar_percent }}%, 4px)"></span></span>
+        <span class="stat-note">{{ d.contrib.collected|ugx }} of {{ d.contrib.target|ugx }} · {{ d.contrib.unpaid_count }} not paid yet</span>
       </a>
+      {% endif %}
     </div>
-    <figure class="card mt-4">
-      <figcaption class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-semibold text-ink">Money received, last 14 days</span><span class="text-sm text-slate-600 tabular-nums">{{ money.chart_total|ugx }} in total</span></figcaption>
-      <ol class="mt-4 flex h-36 items-end gap-1.5 sm:gap-2" aria-label="Money received per day">
-        {% for d in money.chart %}
-        <li class="group relative flex h-full flex-1 flex-col justify-end" title="{{ d.day|date:'D j M' }}: {{ d.amount|ugx }}">
-          <span class="block w-full rounded-t {% if d.amount %}bg-brand-600 group-hover:bg-brand-800{% else %}bg-slate-200{% endif %}" style="height: max({{ d.height }}%, 3px)"></span>
-          <span class="sr-only">{{ d.day|date:"D j M" }}: {{ d.amount|ugx }}</span>
-        </li>
-        {% endfor %}
-      </ol>
-      <div class="mt-2 flex justify-between font-mono text-[0.7rem] text-slate-500" aria-hidden="true"><span>{{ money.chart.0.day|date:"j M" }}</span><span>Today</span></div>
-    </figure>
+    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <figure class="card">
+        <figcaption class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-semibold text-ink">Dinner money received, last 14 days</span><span class="text-sm text-slate-600 tabular-nums">{{ d.chart_total|ugx }} in total</span></figcaption>
+        <ol class="mt-4 flex h-36 items-end gap-1.5 sm:gap-2" aria-label="Dinner money received per day">
+          {% for day in d.chart %}
+          <li class="group relative flex h-full flex-1 flex-col justify-end" title="{{ day.day|date:'D j M' }}: {{ day.amount|ugx }}">
+            <span class="block w-full rounded-t {% if day.amount %}bg-brand-600 group-hover:bg-brand-800{% else %}bg-slate-200{% endif %}" style="height: max({{ day.height }}%, 3px)"></span>
+            <span class="sr-only">{{ day.day|date:"D j M" }}: {{ day.amount|ugx }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        <div class="mt-2 flex justify-between font-mono text-[0.7rem] text-slate-500" aria-hidden="true"><span>{{ d.chart.0.day|date:"j M" }}</span><span>Today</span></div>
+      </figure>
+      <div class="card">
+        <div class="flex items-baseline justify-between gap-2"><h3 class="font-semibold text-ink">Seats by ticket</h3><a class="text-sm" href="{% url 'tickets_manage:ticket_types' %}">Edit</a></div>
+        <table class="mt-3 w-full text-sm">
+          <caption class="sr-only">Dinner seats sold by ticket type</caption>
+          <thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Ticket</th><th scope="col" class="py-1 text-right font-medium">Price</th><th scope="col" class="py-1 text-right font-medium">Sold</th><th scope="col" class="py-1 text-right font-medium">Left</th></tr></thead>
+          <tbody class="divide-y divide-slate-200">
+            {% for t in d.types %}<tr><td class="py-2">{{ t.type.name }}</td><td class="py-2 text-right tabular-nums">{{ t.type.price_ugx|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.sold }}</td><td class="py-2 text-right tabular-nums">{% if t.left is None %}—{% else %}{{ t.left }}{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="py-2 text-slate-600">No ticket types yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {% if d.checked_in %}<p class="mt-3 text-sm text-slate-600">{{ d.checked_in }} checked in</p>{% endif %}
+      </div>
+    </div>
   </section>
-  {% endif %}
+  {% endwith %}{% endif %}
+
+  {% if site %}{% with s=site %}
+  <section aria-labelledby="site-h">
+    <h2 id="site-h">The site</h2>
+    <div class="mt-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <a class="stat no-underline hover:border-brand-600" href="{% url 'events:calendar' %}"><span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span>Upcoming events</span><span class="stat-value">{{ s.published_upcoming }}</span><span class="stat-note">published · {{ s.past }} past</span></a>
+      <div class="stat {% if s.pending %}stat-urgent{% endif %}"><span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="shield" %}</span>Waiting for approval</span><span class="stat-value">{{ s.pending }}</span><span class="stat-note">{{ s.drafts }} draft{{ s.drafts|pluralize }} being written</span></div>
+      <a class="stat no-underline hover:border-brand-600" href="{% url 'archive_manage:impact_index' %}"><span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Event page views</span><span class="stat-value">{{ s.views_week }}</span><span class="stat-note">last 7 days</span></a>
+      <div class="stat"><span class="stat-label"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Taking part</span><span class="stat-value">{{ s.rsvps|add:s.tickets }}</span><span class="stat-note">{{ s.rsvps }} RSVP{{ s.rsvps|pluralize }} · {{ s.tickets }} ticket{{ s.tickets|pluralize }}</span></div>
+    </div>
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div class="card"><h3 class="font-semibold text-ink">Most viewed this week</h3>
+        <ol class="mt-3 space-y-2 text-sm">{% for t in s.top_pages %}<li class="flex justify-between gap-3"><a class="truncate" href="{% url 'events:detail' t.slug %}">{{ t.title }}</a><span class="tabular-nums text-slate-600">{{ t.views }}</span></li>{% empty %}<li class="text-slate-600">No views yet this week.</li>{% endfor %}</ol>
+      </div>
+      <div class="card"><h3 class="font-semibold text-ink">Partners</h3>
+        <p class="mt-3 text-sm"><strong class="text-2xl tabular-nums text-ink">{{ s.sponsors }}</strong> sponsor{{ s.sponsors|pluralize }} listed</p>
+        <p class="mt-1 text-sm text-slate-600">{{ s.enquiries }} enquir{{ s.enquiries|pluralize:"y,ies" }} not yet answered</p>
+      </div>
+      <div class="card"><h3 class="font-semibold text-ink">Football</h3>
+        {% if s.football %}<p class="mt-3 text-sm"><strong class="text-2xl tabular-nums text-ink">{{ s.football.played }}/{{ s.football.total }}</strong> matches played</p><p class="mt-1 text-sm"><a href="{% url 'football_manage:dashboard' s.football.tournament.year %}">{{ s.football.tournament.name }}</a></p>{% else %}<p class="mt-3 text-sm text-slate-600">No tournament yet.</p>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endwith %}{% endif %}
 
   {% if pending is not None %}
   <section aria-labelledby="approvals-h">
-    <div class="flex flex-wrap items-baseline justify-between gap-3"><h2 id="approvals-h">Waiting for your approval</h2>{% if pending_count %}<a href="{% url 'events_manage:approvals' %}">Open the queue ({{ pending_count }})</a>{% endif %}</div>
+    <div class="flex flex-wrap items-baseline justify-between gap-3"><h2 id="approvals-h">{% if can_approve %}Waiting for your approval{% else %}Waiting for approval{% endif %}</h2>{% if pending_count and can_approve %}<a href="{% url 'events_manage:approvals' %}">Open the queue ({{ pending_count }})</a>{% endif %}</div>
     {% if pending %}
     <ul class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      {% for e in pending %}<li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3"><span><strong class="text-ink">{{ e.title }}</strong><span class="block text-sm text-slate-600">{{ e.starts_at|date:"D j M Y, H:i" }} EAT · by {{ e.owner.full_name }}</span></span><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:approvals' %}">Review</a></li>{% endfor %}
+      {% for e in pending %}<li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3"><span><strong class="text-ink">{{ e.title }}</strong><span class="block text-sm text-slate-600">{{ e.starts_at|date:"D j M Y, H:i" }} EAT · by {{ e.owner.full_name }}</span></span>{% if can_approve %}<a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:approvals' %}">Review</a>{% else %}<a class="btn btn-secondary min-h-10 text-sm" href="{{ e.get_absolute_url }}">Preview</a>{% endif %}</li>{% endfor %}
     </ul>
     {% else %}<p class="mt-3 text-slate-700">Nothing waiting.</p>{% endif %}
   </section>
@@ -69,7 +120,7 @@
   {% if upcoming %}
   <section aria-labelledby="upcoming-h">
     <h2 id="upcoming-h">Coming up</h2>
-    {% include "core/manage/partials/event_table.html" with rows=upcoming caption="Upcoming published events" attendees=money %}
+    {% include "core/manage/partials/event_table.html" with rows=upcoming caption="Upcoming published events" %}
   </section>
   {% endif %}
 
@@ -85,7 +136,7 @@
     <div>
       <h2>Recent activity</h2>
       <ol class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm">
-        {% for a in activity %}<li class="flex flex-wrap justify-between gap-2 px-5 py-2.5"><span><strong class="text-ink">{{ a.actor.full_name|default:"System" }}</strong> · {{ a.action }} <span class="text-slate-600">({{ a.object_type }} {{ a.object_id }})</span></span><time class="text-slate-600" datetime="{{ a.at|date:'c' }}">{{ a.at|timesince }} ago</time></li>{% empty %}<li class="px-5 py-3 text-slate-600">No activity yet.</li>{% endfor %}
+        {% for a in activity %}<li class="feed-item"><span class="feed-dot{% if not a.actor %} is-system{% endif %}" aria-hidden="true"></span><span><strong class="text-ink">{{ a.actor.full_name|default:"System" }}</strong> <span class="text-slate-700">{{ a.action|audit_label|lower }}</span></span><time class="whitespace-nowrap text-xs text-slate-500" datetime="{{ a.at|date:'c' }}">{{ a.at|timesince|truncatewords:2|cut:"…"|cut:"," }} ago</time></li>{% empty %}<li class="px-5 py-3 text-slate-600">No activity yet.</li>{% endfor %}
       </ol>
     </div>
   </section>

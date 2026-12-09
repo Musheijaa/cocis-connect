@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from django.urls import reverse
+from django.utils.html import escape
 
 from core.manage_stats import greeting_name
 
@@ -33,13 +34,24 @@ def test_organiser_sees_events_but_not_money_or_approvals(client, organiser):
     assert "Recent activity" not in html
 
 
-def test_treasurer_sees_money(client, treasurer):
+def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
     html = page(client, treasurer)
-    assert "Payments to confirm" in html
-    assert "Money received, last 14 days" in html
-    assert reverse("payments_manage:donations") in html
+    dinner = career_week.dinner_event
+    assert "Here's how the Dinner is going." in html
+    assert escape(dinner.title) in html
+    assert "Payments to confirm" in html and "Dinner money received, last 14 days" in html
+    assert reverse("tickets_manage:checkin", args=[dinner.slug]) in html
+    assert "The site" not in html and "Coming up" not in html
     assert reverse("events_manage:approvals") not in html
     assert reverse("admin:index") not in html
+
+
+def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_week):
+    html = page(client, super_admin)
+    assert "The whole site at a glance." in html
+    assert "Dinner money received" not in html and "Payments to confirm" not in html
+    assert reverse("payments_manage:dashboard") not in html
+    assert reverse("programme_manage:awards", args=[career_week.slug]) not in html
 
 
 def test_approver_sees_queue_not_money(client, approver):

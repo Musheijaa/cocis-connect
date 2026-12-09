@@ -1,5 +1,6 @@
 """Numbers for the admin overview (/manage/). Each block is built only for the roles that may
-see it; organisers get counts for their own events only. Counts and totals, no personal data,
+see it: the Treasurer sees the Dinner only, the Super-admin the whole site (no money),
+organisers counts for their own events only. Counts and totals, no personal data,
 except the recent-activity list, which is for the Super-admin."""
 
 from __future__ import annotations
@@ -29,9 +30,12 @@ def _sum(qs, field: str) -> int:
     return qs.aggregate(t=Sum(field))["t"] or 0
 
 
-def money_in_by_day(now: datetime, days: int = CHART_DAYS) -> list[Day]:
-    """Money received per day (EAT): orders paid online, donations paid online, and every offline
-    payment the Treasurer recorded (installments included). Never counts one payment twice."""
+def money_in_by_day(now: datetime, event: Any = None, days: int = CHART_DAYS) -> list[Day]:
+    """Money received per day (EAT): orders paid online and every offline payment the Treasurer
+    recorded (installments and roster contributions included); with no event, donations too.
+    Never counts one payment twice."""
+    from django.db.models import Q
+
     from payments.models import Donation, OfflinePayment
     from tickets.models import Order
 
@@ -39,21 +43,22 @@ def money_in_by_day(now: datetime, days: int = CHART_DAYS) -> list[Day]:
     start = today - timedelta(days=days - 1)
     since = datetime.combine(start, datetime.min.time(), EAT)
     totals = {start + timedelta(days=i): 0 for i in range(days)}
-    online = ("manual", "free")
+    orders = Order.objects.filter(status=Order.Status.PAID, paid_at__gte=since).exclude(
+        provider__in=("manual", "free")
+    )
+    offline = OfflinePayment.objects.filter(created_at__gte=since)
     rows: list[tuple[datetime, int]] = []
-    rows += (
-        Order.objects.filter(status=Order.Status.PAID, paid_at__gte=since)
-        .exclude(provider__in=online)
-        .values_list("paid_at", "total_ugx")
-    )
-    rows += (
-        Donation.objects.filter(status=Donation.Status.PAID, paid_at__gte=since)
-        .exclude(provider="manual")
-        .values_list("paid_at", "amount_ugx")
-    )
-    rows += OfflinePayment.objects.filter(created_at__gte=since).values_list(
-        "created_at", "amount_ugx"
-    )
+    if event is not None:
+        orders = orders.filter(event=event)
+        offline = offline.filter(Q(order__event=event) | Q(roster_entry__event=event))
+    else:
+        rows += (
+            Donation.objects.filter(status=Donation.Status.PAID, paid_at__gte=since)
+            .exclude(provider="manual")
+            .values_list("paid_at", "amount_ugx")
+        )
+    rows += orders.values_list("paid_at", "total_ugx")
+    rows += offline.values_list("created_at", "amount_ugx")
     for at, amount in rows:
         d = timezone.localtime(at, EAT).date()
         if d in totals:
@@ -62,29 +67,127 @@ def money_in_by_day(now: datetime, days: int = CHART_DAYS) -> list[Day]:
     return [Day(d, a, round(a * 100 / peak)) for d, a in totals.items()]
 
 
-def treasurer_block(now: datetime) -> dict[str, Any]:
-    from payments.models import Donation, OfflinePayment
-    from tickets.models import Order, PaymentNotice
+def the_dinner() -> Any:
+    """The Dinner the Treasurer looks after: the featured series' Dinner, else the latest Career
+    Week with one, else the next event with a contribution target."""
+    from core.models import SiteSettings
+    from events.models import Event, EventSeries
 
-    pending_installments = Order.objects.filter(
+    featured = SiteSettings.load().featured_series
+    if featured and featured.dinner_event_id:
+        return featured.dinner_event
+    series = EventSeries.objects.filter(dinner_event__isnull=False).order_by("-year").first()
+    if series:
+        return series.dinner_event
+    return (
+        Event.objects.filter(contribution_target_ugx__isnull=False).order_by("-starts_at").first()
+    )
+
+
+def dinner_block(now: datetime) -> dict[str, Any] | None:
+    """The Treasurer's overview: money and seats for the Dinner only (user decision)."""
+    from payments.models import OfflinePayment
+    from tickets.contributions import summary
+    from tickets.models import Order, PaymentNotice, Ticket, TicketType
+
+    event = the_dinner()
+    if event is None:
+        return None
+    orders = Order.objects.filter(event=event)
+    paid = orders.filter(status=Order.Status.PAID)
+    installments = orders.filter(
         pay_in_installments=True, status=Order.Status.PENDING, deposit_paid_at__isnull=False
     )
-    received_on_pending = _sum(
-        OfflinePayment.objects.filter(order__in=pending_installments), "amount_ugx"
-    )
-    chart = money_in_by_day(now)
+    received = _sum(OfflinePayment.objects.filter(order__in=installments), "amount_ugx")
+    tickets = Ticket.objects.filter(ticket_type__event=event, is_void=False, order__status="paid")
+    types = []
+    for tt in TicketType.objects.filter(event=event).order_by("price_ugx"):
+        sold = tickets.filter(ticket_type=tt).count()
+        types.append(
+            {
+                "type": tt,
+                "sold": sold,
+                "left": None if tt.quantity_total is None else max(tt.quantity_total - sold, 0),
+            }
+        )
+    contrib = summary(event) if event.contribution_target_ugx else None
+    chart = money_in_by_day(now, event)
+    days_to_go = (
+        timezone.localtime(event.starts_at, EAT).date() - timezone.localtime(now, EAT).date()
+    ).days
     return {
-        "tickets_paid": _sum(Order.objects.filter(status=Order.Status.PAID), "total_ugx"),
-        "donations": _sum(Donation.objects.filter(status=Donation.Status.PAID), "amount_ugx"),
-        "installments_received": received_on_pending,
-        "installments_outstanding": _sum(pending_installments, "total_ugx") - received_on_pending,
-        "installment_orders": pending_installments.count(),
-        "notices": PaymentNotice.objects.filter(status=PaymentNotice.Status.PENDING).count(),
-        "manual_waiting": Order.objects.filter(
+        "event": event,
+        "days_to_go": days_to_go,
+        "notices": PaymentNotice.objects.filter(
+            order__event=event, status=PaymentNotice.Status.PENDING
+        ).count(),
+        "tickets_paid": _sum(paid, "total_ugx"),
+        "seats": tickets.count(),
+        "checked_in": tickets.filter(checked_in_at__isnull=False).count(),
+        "installments_received": received,
+        "installments_outstanding": _sum(installments, "total_ugx") - received,
+        "installment_orders": installments.count(),
+        "manual_waiting": orders.filter(
             status=Order.Status.PENDING, provider="manual", deposit_paid_at__isnull=True
         ).count(),
+        "types": types,
+        "contrib": contrib,
         "chart": chart,
         "chart_total": sum(d.amount for d in chart),
+    }
+
+
+def site_block(now: datetime) -> dict[str, Any]:
+    """The Super-admin's overview: the whole site, no money (user decision)."""
+    from core.models import PageView
+    from events.models import RSVP, Event
+    from football.models import Match, Tournament
+    from sponsors.models import Sponsor, SponsorEnquiry
+    from tickets.models import Ticket
+
+    week_ago = timezone.localtime(now, EAT).date() - timedelta(days=6)
+    counts = dict(Event.objects.values_list("status").annotate(n=Count("pk")))
+    views = PageView.objects.filter(date__gte=week_ago)
+    top = list(
+        views.filter(object_type="events.event")
+        .values("object_id")
+        .annotate(n=Sum("count"))
+        .order_by("-n")[:5]
+    )
+    titles = dict(
+        Event.objects.filter(pk__in=[t["object_id"] for t in top]).values_list("pk", "title")
+    )
+    slugs = dict(
+        Event.objects.filter(pk__in=[t["object_id"] for t in top]).values_list("pk", "slug")
+    )
+    tournament = Tournament.objects.order_by("-year").first()
+    football = None
+    if tournament:
+        matches = tournament.matches.all()
+        football = {
+            "tournament": tournament,
+            "played": matches.filter(status=Match.Status.FULL_TIME).count(),
+            "total": matches.count(),
+        }
+    return {
+        "published_upcoming": Event.objects.published().filter(ends_at__gte=now).count(),
+        "past": Event.objects.published().filter(ends_at__lt=now).count(),
+        "drafts": counts.get(Event.Status.DRAFT, 0),
+        "pending": counts.get(Event.Status.PENDING, 0),
+        "views_week": _sum(views, "count"),
+        "top_pages": [
+            {
+                "title": titles.get(t["object_id"], "Event"),
+                "slug": slugs.get(t["object_id"]),
+                "views": t["n"],
+            }
+            for t in top
+        ],
+        "rsvps": RSVP.objects.count(),
+        "tickets": Ticket.objects.filter(is_void=False, order__status="paid").count(),
+        "sponsors": Sponsor.objects.count(),
+        "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
+        "football": football,
     }
 
 
@@ -126,7 +229,10 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
     now = now or timezone.now()
     ctx: dict[str, Any] = {"now": now}
     ctx["greeting_name"] = greeting_name(getattr(user, "full_name", "") or "")
-    organiser = has_role(user, Role.ORGANISER)
+    admin = is_super_admin(user)
+    # Super-admin: the whole site, not the Dinner. Treasurer: the Dinner only.
+    treasurer = has_role(user, Role.TREASURER) and not admin
+    organiser = has_role(user, Role.ORGANISER) and not treasurer and not admin
     if organiser:
         mine = Event.objects.managed_by(user)
         counts = dict(mine.values_list("status").annotate(n=Count("pk", distinct=True)))
@@ -138,19 +244,20 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
         ctx["my_upcoming"] = _event_rows(
             mine.filter(status=Event.Status.PUBLISHED, ends_at__gte=now).order_by("starts_at")[:5]
         )
-    if has_role(user, Role.APPROVER):
+    if has_role(user, Role.APPROVER) or admin:
         pending = Event.objects.filter(status=Event.Status.PENDING).select_related("owner")
         ctx["pending"] = list(pending.order_by("starts_at")[:5])
         ctx["pending_count"] = pending.count()
-    if has_role(user, Role.TREASURER):
-        ctx["money"] = treasurer_block(now)
-    if not organiser or has_role(user, Role.TREASURER):
-        # The Treasurer sees every event (and its attendees, spec §4); others without events
-        # of their own see what's coming up.
+        ctx["can_approve"] = has_role(user, Role.APPROVER)
+    if treasurer:
+        ctx["dinner"] = dinner_block(now)
+    if admin:
+        ctx["site"] = site_block(now)
+    if not organiser and not treasurer:
         ctx["upcoming"] = _event_rows(
             Event.objects.published().filter(ends_at__gte=now).order_by("starts_at")[:5]
         )
-    if is_super_admin(user):
+    if admin:
         roles = dict(
             User.objects.filter(is_active=True)
             .values_list("groups__name")
@@ -159,14 +266,15 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
         )
         ctx["users"] = {
             "total": User.objects.filter(is_active=True).count(),
-            "roles": sorted(roles.items()),
+            "roles": [
+                ("Super-admin", User.objects.filter(is_active=True, is_superuser=True).count())
+            ]
+            + sorted(roles.items()),
             "new_week": User.objects.filter(created_at__gte=now - timedelta(days=7)).count(),
         }
         ctx["activity"] = list(AuditLog.objects.select_related("actor").order_by("-at")[:8])
     ctx["next_event"] = (
         Event.objects.published().filter(starts_at__gte=now).order_by("starts_at").first()
     )
-    ctx["has_any"] = bool(
-        organiser or ctx.get("pending") is not None or ctx.get("money") or ctx.get("users")
-    )
+    ctx["has_any"] = bool(organiser or treasurer or admin or ctx.get("pending") is not None)
     return ctx

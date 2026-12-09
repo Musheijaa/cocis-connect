@@ -55,9 +55,72 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     treasurer = has_role(user, Role.TREASURER)
     approver = has_role(user, Role.APPROVER)
     admin = is_super_admin(user)
+    # The Treasurer looks after the Dinner (their menu leads with it); the Super-admin looks
+    # after the site and gets no Dinner items (user decision).
+    dinner_only = treasurer and not admin
     sections: list[NavSection] = [
         NavSection("", [NavItem("Overview", reverse("core:manage"), "grid", ("core:manage",))])
     ]
+    if dinner_only:
+        from core.manage_stats import the_dinner
+
+        d = the_dinner()
+        if d is not None:
+            items = [
+                NavItem(
+                    "Payments",
+                    reverse("payments_manage:dashboard"),
+                    "ticket",
+                    ("payments_manage:dashboard", "payments_manage:order"),
+                    badge=PaymentNotice.objects.filter(
+                        order__event=d, status=PaymentNotice.Status.PENDING
+                    ).count(),
+                ),
+            ]
+            if d.contribution_target_ugx:
+                items.append(
+                    NavItem(
+                        "Contributions",
+                        reverse("payments_manage:contributions", args=[d.slug]),
+                        "chart",
+                        ("payments_manage:contributions",),
+                    )
+                )
+            items += [
+                NavItem(
+                    "Ticket types",
+                    reverse("tickets_manage:ticket_types"),
+                    "cog",
+                    (
+                        "tickets_manage:ticket_types",
+                        "tickets_manage:ticket_type_new",
+                        "tickets_manage:ticket_type_edit",
+                        "tickets_manage:ticket_type_delete",
+                    ),
+                ),
+                NavItem(
+                    "Check-in",
+                    reverse("tickets_manage:checkin", args=[d.slug]),
+                    "shield",
+                    ("tickets_manage:checkin",),
+                ),
+                NavItem(
+                    "Guest list",
+                    reverse("events_manage:attendees", args=[d.slug]),
+                    "users",
+                    ("events_manage:attendees",),
+                ),
+            ]
+            if d.series_id and can_manage_dinner(user, d.series):
+                items.append(
+                    NavItem(
+                        "Awards",
+                        reverse("programme_manage:awards", args=[d.series.slug]),
+                        "trophy",
+                        (f"/manage/career-week/{d.series.slug}/awards/",),
+                    )
+                )
+            sections.append(NavSection("The Dinner", items))
 
     events = NavSection("Events")
     if organiser:
@@ -96,7 +159,10 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     for series in EventSeries.objects.filter(kind=EventSeries.Kind.CAREER_WEEK).select_related(
         "fair_event", "dinner_event"
     ):
+        if dinner_only:
+            break
         fair, dinner = can_manage_fair(user, series), can_manage_dinner(user, series)
+        dinner = dinner and not admin
         if not (fair or dinner):
             continue
         cw = NavSection(series.name.replace("CoCIS ", ""))
@@ -135,7 +201,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
 
     from core.views import _managed_tournaments
 
-    tournaments = _managed_tournaments(user)
+    tournaments = [] if dinner_only else _managed_tournaments(user)
     if tournaments:
         sections.append(
             NavSection(
@@ -153,65 +219,59 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
         )
 
     if treasurer:
-        money = NavSection(
-            "Money",
-            [
-                NavItem(
-                    "Payments",
-                    reverse("payments_manage:dashboard"),
-                    "ticket",
-                    ("payments_manage:dashboard", "payments_manage:order"),
-                    badge=PaymentNotice.objects.filter(status=PaymentNotice.Status.PENDING).count(),
-                ),
-                NavItem(
-                    "Donations",
-                    reverse("payments_manage:donations"),
-                    "heart",
-                    ("payments_manage:donations",),
-                ),
-                NavItem(
-                    "Ticket types",
-                    reverse("tickets_manage:ticket_types"),
-                    "cog",
-                    ("tickets_manage:",),
-                ),
-                NavItem(
-                    "Sponsorships",
-                    reverse("sponsors_manage:list"),
-                    "handshake",
-                    (
-                        "sponsors_manage:list",
-                        "sponsors_manage:sponsorship_create",
-                        "sponsors_manage:sponsorship_edit",
-                        "sponsors_manage:sponsor_create",
-                        "sponsors_manage:sponsor_edit",
+        sections.append(
+            NavSection(
+                "Other money" if dinner_only else "Money",
+                (
+                    []
+                    if dinner_only
+                    else [
+                        NavItem(
+                            "Payments",
+                            reverse("payments_manage:dashboard"),
+                            "ticket",
+                            ("payments_manage:dashboard", "payments_manage:order"),
+                            badge=PaymentNotice.objects.filter(
+                                status=PaymentNotice.Status.PENDING
+                            ).count(),
+                        ),
+                        NavItem(
+                            "Ticket types",
+                            reverse("tickets_manage:ticket_types"),
+                            "cog",
+                            ("tickets_manage:",),
+                        ),
+                    ]
+                )
+                + [
+                    NavItem(
+                        "Donations",
+                        reverse("payments_manage:donations"),
+                        "heart",
+                        ("payments_manage:donations",),
                     ),
-                ),
-                NavItem(
-                    "Enquiries",
-                    reverse("sponsors_manage:enquiries"),
-                    "inbox",
-                    ("sponsors_manage:enquiries",),
-                    badge=SponsorEnquiry.objects.filter(handled=False).count(),
-                ),
-            ],
-        )
-        target = (
-            Event.objects.filter(contribution_target_ugx__isnull=False)
-            .order_by("starts_at")
-            .first()
-        )
-        if target:
-            money.items.insert(
-                2,
-                NavItem(
-                    "Contributions",
-                    reverse("payments_manage:contributions", args=[target.slug]),
-                    "chart",
-                    ("payments_manage:contributions",),
-                ),
+                    NavItem(
+                        "Sponsorships",
+                        reverse("sponsors_manage:list"),
+                        "handshake",
+                        (
+                            "sponsors_manage:list",
+                            "sponsors_manage:sponsorship_create",
+                            "sponsors_manage:sponsorship_edit",
+                            "sponsors_manage:sponsor_create",
+                            "sponsors_manage:sponsor_edit",
+                        ),
+                    ),
+                    NavItem(
+                        "Enquiries",
+                        reverse("sponsors_manage:enquiries"),
+                        "inbox",
+                        ("sponsors_manage:enquiries",),
+                        badge=SponsorEnquiry.objects.filter(handled=False).count(),
+                    ),
+                ],
             )
-        sections.append(money)
+        )
 
     if can_view_impact(user):
         sections.append(
