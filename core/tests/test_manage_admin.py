@@ -48,7 +48,7 @@ def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
 
 def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_week):
     html = page(client, super_admin)
-    assert "The whole site at a glance." in html
+    assert "The site</h2>" not in html and "Most viewed this week" not in html
     assert "Dinner money received" not in html and "Payments to confirm" not in html
     assert reverse("payments_manage:dashboard") not in html
     # ...but every content page is in the menu (user decision: edits all content).

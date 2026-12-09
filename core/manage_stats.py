@@ -137,60 +137,6 @@ def dinner_block(now: datetime) -> dict[str, Any] | None:
     }
 
 
-def site_block(now: datetime) -> dict[str, Any]:
-    """The Super-admin's overview: the whole site, no money (user decision)."""
-    from core.models import PageView
-    from events.models import RSVP, Event
-    from football.models import Match, Tournament
-    from sponsors.models import Sponsor, SponsorEnquiry
-    from tickets.models import Ticket
-
-    week_ago = timezone.localtime(now, EAT).date() - timedelta(days=6)
-    counts = dict(Event.objects.values_list("status").annotate(n=Count("pk")))
-    views = PageView.objects.filter(date__gte=week_ago)
-    top = list(
-        views.filter(object_type="events.event")
-        .values("object_id")
-        .annotate(n=Sum("count"))
-        .order_by("-n")[:5]
-    )
-    titles = dict(
-        Event.objects.filter(pk__in=[t["object_id"] for t in top]).values_list("pk", "title")
-    )
-    slugs = dict(
-        Event.objects.filter(pk__in=[t["object_id"] for t in top]).values_list("pk", "slug")
-    )
-    tournament = Tournament.objects.order_by("-year").first()
-    football = None
-    if tournament:
-        matches = tournament.matches.all()
-        football = {
-            "tournament": tournament,
-            "played": matches.filter(status=Match.Status.FULL_TIME).count(),
-            "total": matches.count(),
-        }
-    return {
-        "published_upcoming": Event.objects.published().filter(ends_at__gte=now).count(),
-        "past": Event.objects.published().filter(ends_at__lt=now).count(),
-        "drafts": counts.get(Event.Status.DRAFT, 0),
-        "pending": counts.get(Event.Status.PENDING, 0),
-        "views_week": _sum(views, "count"),
-        "top_pages": [
-            {
-                "title": titles.get(t["object_id"], "Event"),
-                "slug": slugs.get(t["object_id"]),
-                "views": t["n"],
-            }
-            for t in top
-        ],
-        "rsvps": RSVP.objects.count(),
-        "tickets": Ticket.objects.filter(is_void=False, order__status="paid").count(),
-        "sponsors": Sponsor.objects.count(),
-        "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
-        "football": football,
-    }
-
-
 def _event_rows(events) -> list[dict[str, Any]]:
     from tickets.models import Ticket
 
@@ -248,11 +194,11 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
         pending = Event.objects.filter(status=Event.Status.PENDING).select_related("owner")
         ctx["pending"] = list(pending.order_by("starts_at")[:5])
         ctx["pending_count"] = pending.count()
-        ctx["can_approve"] = has_role(user, Role.APPROVER)
+        from events.permissions import can_approve_events
+
+        ctx["can_approve"] = can_approve_events(user)
     if treasurer:
         ctx["dinner"] = dinner_block(now)
-    if admin:
-        ctx["site"] = site_block(now)
     if not organiser and not treasurer:
         ctx["upcoming"] = _event_rows(
             Event.objects.published().filter(ends_at__gte=now).order_by("starts_at")[:5]
