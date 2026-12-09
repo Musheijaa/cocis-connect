@@ -80,14 +80,37 @@ def test_reject_needs_a_reason_and_emails_it(
     assert draft.status == S.PENDING
 
 
-def test_only_approvers_publish(draft, organiser, treasurer, super_admin, approver):
+def test_only_approvers_and_super_admin_publish(draft, organiser, treasurer, super_admin, approver):
+    """Approvers publish; the Super-admin too (user decision 2026-12-09). Nobody else."""
     services.submit(draft, organiser)
-    for user in (organiser, treasurer, super_admin):
+    for user in (organiser, treasurer):
         with pytest.raises(services.TransitionError):
             services.approve(draft, user)
     draft.refresh_from_db()
     assert draft.status == S.PENDING
-    services.approve(draft, approver)
+    services.approve(draft, super_admin)
+    draft.refresh_from_db()
+    assert draft.status == S.PUBLISHED and draft.approved_by == super_admin
+
+
+def test_super_admin_edits_all_content_but_not_money(client, draft, super_admin, career_week):
+    from django.urls import reverse
+
+    from events.permissions import can_create_event, can_edit_event
+
+    assert can_edit_event(super_admin, draft) and can_create_event(super_admin)
+    client.force_login(super_admin)
+    for url in (
+        reverse("events_manage:edit", args=[draft.slug]),
+        reverse("events_manage:announcements", args=[draft.slug]),
+        reverse("events_manage:approvals"),
+        reverse("programme_manage:projects", args=[career_week.slug]),
+        reverse("programme_manage:awards", args=[career_week.slug]),
+    ):
+        assert client.get(url).status_code == 200, url
+    assert draft.title in client.get(reverse("events_manage:list")).content.decode()
+    for url in (reverse("payments_manage:dashboard"), reverse("payments_manage:donations")):
+        assert client.get(url).status_code in (302, 403), url
 
 
 def test_cannot_publish_a_draft_directly(draft, approver):

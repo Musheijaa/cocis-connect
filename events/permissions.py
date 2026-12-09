@@ -20,14 +20,19 @@ def _active(user: Any) -> bool:
 
 
 def is_event_organiser(user: Any, event: Event) -> bool:
-    """Owner or co-organiser who still holds the Organiser role."""
-    if not _active(user) or not has_role(user, Role.ORGANISER):
+    """Owner or co-organiser who still holds the Organiser role, or a Super-admin (user decision
+    2026-12-09: the Super-admin can edit all content on the site)."""
+    if not _active(user):
+        return False
+    if is_super_admin(user):
+        return True
+    if not has_role(user, Role.ORGANISER):
         return False
     return event.owner_id == user.pk or event.co_organisers.filter(pk=user.pk).exists()
 
 
 def can_create_event(user: Any, **_: Any) -> bool:
-    return _active(user) and has_role(user, Role.ORGANISER)
+    return _active(user) and (has_role(user, Role.ORGANISER) or is_super_admin(user))
 
 
 def can_edit_event(user: Any, event: Event) -> bool:
@@ -46,8 +51,8 @@ def can_withdraw_event(user: Any, event: Event) -> bool:
 
 
 def can_approve_events(user: Any, **_: Any) -> bool:
-    """Only Approvers publish (spec §4). Super-admins must also be in the Approver group."""
-    return _active(user) and has_role(user, Role.APPROVER)
+    """Approvers publish (spec §4), and the Super-admin (user decision 2026-12-09)."""
+    return _active(user) and (has_role(user, Role.APPROVER) or is_super_admin(user))
 
 
 def can_cancel_event(user: Any, event: Event) -> bool:

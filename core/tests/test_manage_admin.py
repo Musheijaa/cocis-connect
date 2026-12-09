@@ -51,7 +51,9 @@ def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_we
     assert "The whole site at a glance." in html
     assert "Dinner money received" not in html and "Payments to confirm" not in html
     assert reverse("payments_manage:dashboard") not in html
-    assert reverse("programme_manage:awards", args=[career_week.slug]) not in html
+    # ...but every content page is in the menu (user decision: edits all content).
+    assert reverse("events_manage:list") in html and reverse("events_manage:approvals") in html
+    assert reverse("programme_manage:awards", args=[career_week.slug]) in html
 
 
 def test_approver_sees_queue_not_money(client, approver):

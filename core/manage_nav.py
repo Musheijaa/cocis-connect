@@ -123,10 +123,10 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             sections.append(NavSection("The Dinner", items))
 
     events = NavSection("Events")
-    if organiser:
+    if organiser or admin:
         events.items += [
             NavItem(
-                "My events",
+                "All events" if admin else "My events",
                 reverse("events_manage:list"),
                 "calendar",
                 (
@@ -143,7 +143,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                 "New event", reverse("events_manage:create"), "plus", ("events_manage:create",)
             ),
         ]
-    if approver:
+    if approver or admin:
         events.items.append(
             NavItem(
                 "Approvals",
@@ -162,7 +162,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
         if dinner_only:
             break
         fair, dinner = can_manage_fair(user, series), can_manage_dinner(user, series)
-        dinner = dinner and not admin
         if not (fair or dinner):
             continue
         cw = NavSection(series.name.replace("CoCIS ", ""))

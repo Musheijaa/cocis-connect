@@ -153,6 +153,9 @@ class EventQuerySet(models.QuerySet["Event"]):
         return self.filter(ends_at__lte=now or timezone.now())
 
     def managed_by(self, user: Any) -> EventQuerySet:
+        """Events the user organises; every event for a Super-admin (they edit all content)."""
+        if getattr(user, "is_superuser", False) and user.is_active:
+            return self.all()
         return self.filter(Q(owner=user) | Q(co_organisers=user)).distinct()
 
 
