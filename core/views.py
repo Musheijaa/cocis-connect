@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
@@ -90,6 +91,19 @@ def photo_credits(request: HttpRequest) -> HttpResponse:
     photos += [
         (s.name, s.hero_image_credit, s.hero_image_credit_url, "Series page")
         for s in EventSeries.objects.exclude(hero_image="").exclude(hero_image_credit="")
+    ]
+    from archive.models import GalleryImage
+
+    photos += [
+        (
+            p.caption or p.alt_text,
+            p.credit,
+            p.credit_url,
+            f"Gallery: {p.event.title if p.event_id else p.series.name}",
+        )
+        for p in GalleryImage.objects.exclude(credit="")
+        .filter(Q(event__status=Event.Status.PUBLISHED) | Q(series__isnull=False))
+        .select_related("event", "series")
     ]
     photos += [
         (e.title, e.cover_image_credit, e.cover_image_credit_url, "Event page")

@@ -10,5 +10,5 @@ class GalleryImageForm(forms.ModelForm):
 
     class Meta:
         model = GalleryImage
-        fields = ["image", "alt_text", "caption", "order"]
+        fields = ["image", "alt_text", "caption", "credit", "credit_url", "order"]
         widgets = {"image": forms.ClearableFileInput(attrs={"accept": "image/*"})}

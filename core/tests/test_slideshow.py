@@ -78,3 +78,14 @@ def test_slide_credit_shows_on_the_photo(client):
     first = HeroSlide.objects.first()
     html = client.get(reverse("core:home")).content.decode()
     assert f'href="{first.credit_url}"' in html and f'data-credit="{escape(first.credit)}"' in html
+
+
+def test_gallery_photos_are_credited(client, career_week):
+    from archive.models import GalleryImage
+    from archive.seed import FOOTBALL_PHOTOS, seed_gallery
+
+    seed_gallery(series=career_week, files=FOOTBALL_PHOTOS)
+    photo = GalleryImage.objects.get(series=career_week, order=1)
+    assert photo.credit.startswith("Photo: ") and photo.credit_url
+    page = client.get(reverse("core:photo_credits")).content.decode()
+    assert escape(photo.credit) in page and f"Gallery: {career_week.name}" in page

@@ -1,14 +1,9 @@
-"""Seed for Milestone 8: RSVPs, a pinned announcement and placeholder gallery photos.
-Photos are generated plain-colour placeholders (no real people, places or logos)."""
+"""Seed for Milestone 8: RSVPs, a pinned announcement and gallery photos.
+Gallery photos are credited Makerere photos from Wikimedia Commons (CC BY-SA)."""
 
 from __future__ import annotations
 
-import io
-
-from django.core.files.base import ContentFile
-from PIL import Image, ImageDraw
-
-from events.models import RSVP, Announcement, Event
+from events.models import RSVP, Announcement, Event, EventSeries
 
 from .models import GalleryImage
 
@@ -18,15 +13,41 @@ PEOPLE = [
     ("Nansubuga Lydia", "lydia.nansubuga@example.com"),
     ("Opio Daniel", "daniel.opio@example.com"),
 ]
-COLOURS = ["#1d4ed8", "#047857", "#b45309", "#7c3aed"]
 
 
-def placeholder(label: str, colour: str) -> ContentFile:
-    image = Image.new("RGB", (1200, 900), colour)
-    ImageDraw.Draw(image).text((60, 60), label, fill="white", font_size=72)
-    buf = io.BytesIO()
-    image.save(buf, "JPEG", quality=80)
-    return ContentFile(buf.getvalue(), name="sample.jpg")
+# Makerere photos from Wikimedia Commons (CC BY-SA), credited; see core/seed_photos/.
+FRESHERS_PHOTOS = [
+    "makerere-university-graduation-2024-01.jpg",
+    "volley-ball-game-going-on-at-makerere-university-sports-grou.jpg",
+    "college-of-humanities-and-social-sciences-arts-quadrangle.jpg",
+    "makerere-university-campus-entrance-road.jpg",
+]
+FOOTBALL_PHOTOS = [
+    "football-match-at-makerere-university-play-ground.jpg",
+    "sports-at-makerere-university.jpg",
+    "jogging-at-makerere-university-sports-grounds.jpg",
+]
+
+
+def seed_gallery(files: list[str], **owner) -> None:
+    from core.seed import photo_credits, photo_file
+
+    photos = GalleryImage.objects.filter(**owner)
+    photos.filter(caption__startswith="Sample photo").delete()  # old generated placeholders
+    if photos.exists():
+        return
+    credits = photo_credits()
+    for order, name in enumerate(files, start=1):
+        c = credits[name]
+        GalleryImage.objects.create(
+            image=photo_file(name),
+            alt_text=c["alt"],
+            caption=c["caption"],
+            credit=c["credit"],
+            credit_url=c["page"],
+            order=order,
+            **owner,
+        )
 
 
 def seed_archive(stdout=None) -> None:
@@ -46,14 +67,13 @@ def seed_archive(stdout=None) -> None:
             body="There's a short hands-on part. Laptops are optional but helpful.",
             pinned=True,
         )
-    if social and not GalleryImage.objects.filter(event=social).exists():
-        for i, colour in enumerate(COLOURS, start=1):
-            GalleryImage.objects.create(
-                event=social,
-                image=placeholder(f"Sample photo {i}", colour),
-                alt_text=f"Placeholder sample photo {i} (plain colour)",
-                caption=f"Sample photo {i}",
-                order=i,
-            )
+    if social is not None:
+        seed_gallery(event=social, files=FRESHERS_PHOTOS)
+    tournament = EventSeries.objects.filter(slug="football-2026").first()
+    if tournament is not None:
+        seed_gallery(series=tournament, files=FOOTBALL_PHOTOS)
     if stdout:
-        stdout.write("  Archive: RSVPs on 2 events, 1 pinned announcement, 4 placeholder photos")
+        stdout.write(
+            "  Archive: RSVPs on 2 events, 1 pinned announcement, Makerere photos in the "
+            "Freshers' Social and Football 2026 galleries"
+        )

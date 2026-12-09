@@ -25,6 +25,12 @@ class GalleryImage(ImageRenditionsMixin, TimeStampedModel):
         max_length=200, help_text="Describe the photo for people using screen readers (required)."
     )
     caption = models.CharField(max_length=200, blank=True)
+    credit = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Photographer and licence if the photo isn't yours, e.g. 'Photo: A. Name, CC BY-SA 4.0'.",
+    )
+    credit_url = models.URLField("credit link", blank=True)
     order = models.PositiveSmallIntegerField(default=0)
     renditions = models.JSONField(default=dict, blank=True, editable=False)
 
