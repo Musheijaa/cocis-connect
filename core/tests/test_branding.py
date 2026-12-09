@@ -99,3 +99,9 @@ def test_light_accent_does_not_become_the_heading_colour():
     s = SiteSettings(branding_enabled=True, brand_primary="#7a1f2b", brand_accent="#f59e0b")
     css = theme_css(s)
     assert "--color-accent:#f59e0b" in css and "--color-feature" not in css
+
+
+def test_header_has_no_donate_button(client, career_week):
+    """User decision (Dec 2026): Donate stays on Career Week pages, quick links and footer."""
+    header = client.get(reverse("core:home")).content.decode().split("</header>")[0]
+    assert "Donate" not in header

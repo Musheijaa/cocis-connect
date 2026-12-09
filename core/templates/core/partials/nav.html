@@ -11,7 +11,6 @@
         {% include "core/partials/nav_links.html" with quick=True mobile=True %}
       </ul>
     </details>
-    {% if site_settings.featured %}<a class="btn btn-highlight hidden min-h-9 rounded px-3 py-1 font-medium sm:inline-flex" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a>{% endif %}
     <a class="grid size-10 place-items-center rounded text-white hover:bg-white/10" href="{% url 'core:search' %}" aria-label="Search"><span class="size-6">{% include "core/partials/icon.html" with name="search" %}</span></a>
     <details class="relative lg:hidden">
       <summary class="grid size-10 cursor-pointer list-none place-items-center rounded border border-white/60 text-white" aria-label="Menu"><span class="size-6">{% include "core/partials/icon.html" with name="menu" %}</span></summary>
