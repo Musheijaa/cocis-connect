@@ -96,9 +96,10 @@ Any small VPS with Docker works (2 GB RAM is plenty), as does any host for Djang
    DJANGO_SETTINGS_MODULE=config.settings.prod
    SECRET_KEY=<64+ random characters>        # python -c "import secrets; print(secrets.token_urlsafe(64))"
    DEBUG=False
-   ALLOWED_HOSTS=events.example.org
-   CSRF_TRUSTED_ORIGINS=https://events.example.org
+   ALLOWED_HOSTS=events.example.org,admin.events.example.org
+   CSRF_TRUSTED_ORIGINS=https://events.example.org,https://admin.events.example.org
    SITE_URL=https://events.example.org
+   ADMIN_SITE_URL=https://admin.events.example.org   # the committee's admin address
    DATABASE_URL=postgres://cocis:<strong password>@db:5432/cocis
    EMAIL_URL=smtp+tls://<user>:<password>@<host>:587
    DEFAULT_FROM_EMAIL=CoCIS Connect <events@example.org>

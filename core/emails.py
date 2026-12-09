@@ -35,7 +35,12 @@ def queue_email(
     send_now: bool = True,
 ) -> EmailOutbox:
     recipients = [to] if isinstance(to, str) else list(to)
-    ctx = {"site_settings": SiteSettings.load(), "site_url": settings.SITE_URL, **(context or {})}
+    ctx = {
+        "site_settings": SiteSettings.load(),
+        "site_url": settings.SITE_URL,
+        "admin_url": settings.ADMIN_SITE_URL or settings.SITE_URL,
+        **(context or {}),
+    }
     body_text = render_to_string(f"{template}.txt", ctx)
     try:
         body_html = render_to_string(f"{template}.html", ctx)

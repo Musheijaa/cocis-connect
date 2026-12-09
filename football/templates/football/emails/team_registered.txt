@@ -4,4 +4,4 @@ Captain: {% if team.captain %}{{ team.captain.full_name }} ({{ team.captain.emai
 Players: {{ team.players.count }}
 
 Review the squad and approve or reject it:
-{{ site_url }}{% url 'football_manage:team' team.tournament.year team.slug %}
+{{ admin_url }}{% url 'football_manage:team' team.tournament.year team.slug %}

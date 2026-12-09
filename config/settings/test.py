@@ -20,3 +20,5 @@ BRAND_LOGO_FILE = str(BASE_DIR / ".pytest_cache" / "no-badge.png")
 LOCAL_PHOTOS_DIR = str(BASE_DIR / ".pytest_cache" / "no-photos")
 # Fastest WebP encoding: tests check that renditions exist, not how small they are.
 WEBP_METHOD = 0
+
+ADMIN_SITE_URL = ""  # one address in tests unless a test sets it

@@ -10,4 +10,4 @@ Series:      {{ enquiry.series|default:"–" }}
 
 {{ enquiry.message }}
 
-All enquiries: {{ site_url }}/manage/sponsors/enquiries/
+All enquiries: {{ admin_url }}/manage/sponsors/enquiries/

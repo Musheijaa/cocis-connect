@@ -1,12 +1,14 @@
-"""Make the current request's user available to signal handlers for audit logging."""
+"""Request middleware: the current user for audit logging; the separate admin address."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from contextvars import ContextVar
 from typing import Any
+from urllib.parse import urlsplit
 
-from django.http import HttpRequest, HttpResponse
+from django.conf import settings
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 
 _current_user: ContextVar[Any] = ContextVar("current_user", default=None)
 
@@ -25,3 +27,36 @@ class CurrentUserMiddleware:
             return self.get_response(request)
         finally:
             _current_user.reset(token)
+
+
+ADMIN_PREFIXES = ("/manage/", "/admin/")
+# What the admin address may also serve: sign-in, files, and the pages Django needs.
+ADMIN_ALSO = ("/accounts/", "/static/", "/media/", "/favicon.ico")
+
+
+def _host(url: str) -> str:
+    return urlsplit(url).netloc.lower()
+
+
+class AdminHostMiddleware:
+    """When ADMIN_SITE_URL is set, the admin (/manage/ and the Django admin) lives only at that
+    address and the public site only at SITE_URL; each redirects to the other. The admin address
+    opens on the overview. Sign-in cookies are per address, so the admin has its own sign-in."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        admin_url = settings.ADMIN_SITE_URL
+        if not admin_url:
+            return self.get_response(request)
+        path = request.path
+        on_admin = request.get_host().lower() == _host(admin_url)
+        if on_admin:
+            if path == "/":
+                return HttpResponseRedirect("/manage/")
+            if not path.startswith(ADMIN_PREFIXES + ADMIN_ALSO):
+                return HttpResponseRedirect(settings.SITE_URL + request.get_full_path())
+        elif path.startswith(ADMIN_PREFIXES):
+            return HttpResponseRedirect(admin_url + request.get_full_path())
+        return self.get_response(request)

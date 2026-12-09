@@ -14,6 +14,6 @@ Reason: {{ event.cancellation_reason }}
 {% endif %}{% elif event.status == "pending" %}
 An Approver will review it. You'll get another email when they decide.
 {% endif %}
-Manage your events: {{ site_url }}/manage/events/
+Manage your events: {{ admin_url }}/manage/events/
 
 {{ site_settings.site_name }}

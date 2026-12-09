@@ -16,7 +16,7 @@ and a slim footer. Every /manage/ page extends this; their blocks are unchanged.
     <span class="admin-pill">Admin</span>
   </a>
   <div class="ml-auto flex items-center gap-2 sm:gap-4">
-    <a class="admin-bar-link" href="{% url 'core:home' %}" target="_blank" rel="noopener"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="globe" %}</span><span class="hidden sm:inline">View the site</span><span class="sr-only sm:hidden">View the site</span><span class="sr-only"> (opens in a new tab)</span></a>
+    <a class="admin-bar-link" href="{{ site_url }}/" target="_blank" rel="noopener"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="globe" %}</span><span class="hidden sm:inline">View the site</span><span class="sr-only sm:hidden">View the site</span><span class="sr-only"> (opens in a new tab)</span></a>
     <span class="hidden items-center gap-2 md:flex"><span class="grid size-8 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800" aria-hidden="true">{{ user.full_name|default:user.email|slice:":1"|upper }}</span><span class="max-w-[12rem] truncate text-sm font-medium text-slate-700">{{ user.full_name|default:user.email }}</span></span>
     <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="admin-bar-link cursor-pointer"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="logout" %}</span><span class="hidden sm:inline">Sign out</span><span class="sr-only sm:hidden">Sign out</span></button></form>
   </div>

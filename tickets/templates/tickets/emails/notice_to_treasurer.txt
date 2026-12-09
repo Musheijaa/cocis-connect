@@ -6,6 +6,6 @@ Amount: {{ notice.amount_ugx|ugx }} by {{ notice.get_method_display }}
 Transaction ID: {{ notice.transaction_ref }}
 Paid so far (confirmed): {{ order.amount_received_ugx|ugx }} of {{ order.total_ugx|ugx }}
 
-Confirm or reject: {{ site_url }}{% url 'payments_manage:order' order.reference %}
+Confirm or reject: {{ admin_url }}{% url 'payments_manage:order' order.reference %}
 
 {{ site_settings.site_name }}

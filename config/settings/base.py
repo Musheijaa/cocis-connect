@@ -13,6 +13,9 @@ SECRET_KEY = env("SECRET_KEY", default="insecure-dev-key-change-me")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS: list[str] = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 SITE_URL: str = env("SITE_URL", default="http://localhost:8000").rstrip("/")
+# The admin's own address (e.g. https://admin.example.org). Empty: the admin stays at
+# SITE_URL/manage/. Add its host to ALLOWED_HOSTS (core.middleware.AdminHostMiddleware).
+ADMIN_SITE_URL: str = env("ADMIN_SITE_URL", default="").rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -39,6 +42,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.middleware.AdminHostMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

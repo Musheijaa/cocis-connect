@@ -62,6 +62,7 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | – | Production, e.g. `https://events.example.org` |
 | `SITE_URL` | `http://localhost:8000` | Used in emails and share links |
+| `ADMIN_SITE_URL` | `http://admin.localhost:8000` (empty = admin at `SITE_URL/manage/`) | The admin's own address; its host must be in `ALLOWED_HOSTS`. `/manage/` and `/admin/` on the public address redirect there, and it has its own sign-in |
 | `DATABASE_URL` | `postgres://cocis:cocis@localhost:5434/cocis` | Compose points the web container at `db` |
 | `DB_HOST_PORT` | `5434` | Host port for the compose database |
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |
@@ -104,7 +105,7 @@ Every view under `/manage/` must use `core.permissions.require(...)`, and a test
 
 ## Deployment (summary; the full runbook is in [docs/HANDOVER.md](docs/HANDOVER.md))
 
-1. Set `DJANGO_SETTINGS_MODULE=config.settings.prod`, plus `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `EMAIL_URL` and `SITE_URL`.
+1. Set `DJANGO_SETTINGS_MODULE=config.settings.prod`, plus `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `EMAIL_URL`, `SITE_URL` and `ADMIN_SITE_URL` (point both hosts' DNS at the server).
 2. Build with `docker build --build-arg REQUIREMENTS=requirements.txt .`.
 3. On each deploy: `python manage.py migrate && python manage.py createcachetable && python manage.py collectstatic --noinput`.
 4. Serve with gunicorn (the image's default command) behind HTTPS.
