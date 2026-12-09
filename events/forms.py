@@ -75,6 +75,8 @@ class EventForm(forms.ModelForm):
             "body",
             "cover_image",
             "cover_image_alt",
+            "cover_image_credit",
+            "cover_image_credit_url",
             "is_paid",
             "budget_ugx",
             "sponsorship_target_ugx",

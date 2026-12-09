@@ -1,0 +1,2 @@
+{% comment %}Licence attribution for a photo. Pass credit, url; optional tag, css, link_css.{% endcomment %}
+{% if credit %}{% with tag=tag|default:"p" %}<{{ tag }} class="text-xs text-slate-600 {{ css }}">{% if url %}<a class="{{ link_css|default:'text-slate-700' }} underline" href="{{ url }}" rel="noopener">{{ credit }}</a>{% else %}{{ credit }}{% endif %}</{{ tag }}>{% endwith %}{% endif %}

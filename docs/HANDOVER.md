@@ -43,7 +43,7 @@ Do this when the new committee takes over, in this order.
    - [ ] Featured series: set it to this year's Career Week once it exists. An elections series can never be featured.
    - [ ] Donation presets and minimum, order hold times, manual-payment instructions (bank or Mobile Money details).
    - [ ] Branding: keep it off until the College confirms the official colours and logo. For the logo, ask the Public Relations Office (pro@admin.mak.ac.ug). To show the badge: Admin → Site settings → Branding → logo, or put the file at `local/brand/badge.png` (git-ignored, never committed) and run `make seed`.
-   - [ ] Home slideshow: Admin → Home page slides. Replace the four placeholder photos with real ones (landscape, at least 1600 px wide, under 5 MB, alt text required). Up to 8 active slides; drag the order numbers to change the sequence.
+   - [ ] Home slideshow: Admin → Home page slides. The seeded slides are Makerere photos from Wikimedia Commons (CC BY-SA); replace or add your own event photos (landscape, at least 1600 px wide, under 5 MB, alt text required). Fill in the credit fields for any photo that isn't the committee's own (they appear on the photo and at /photo-credits/). Up to 8 active slides; drag the order numbers to change the sequence.
 3. **This year's Career Week**
    - [ ] Admin → Event series → add a series of kind "Career week", slug e.g. `career-week-2028`. Its pages appear at `/career-week-2028/` with no code change.
    - [ ] Organisers create the Fair and Dinner events in that series. An Approver publishes them.

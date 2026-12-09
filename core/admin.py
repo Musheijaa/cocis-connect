@@ -103,4 +103,4 @@ class EmailOutboxAdmin(admin.ModelAdmin):
 class HeroSlideAdmin(admin.ModelAdmin):
     list_display = ("__str__", "order", "is_active")
     list_editable = ("order", "is_active")
-    fields = ("image", "alt_text", "caption", "order", "is_active")
+    fields = ("image", "alt_text", "caption", "credit", "credit_url", "order", "is_active")

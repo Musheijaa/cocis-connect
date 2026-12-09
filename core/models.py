@@ -324,6 +324,14 @@ class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
     caption = models.CharField(
         max_length=120, blank=True, help_text="Short line shown on the photo, e.g. the event."
     )
+    credit = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Photographer and licence if the photo isn't yours, e.g. 'Photo: A. Name, CC BY-SA 4.0'.",
+    )
+    credit_url = models.URLField(
+        "credit link", blank=True, help_text="Where the photo and licence are published."
+    )
     order = models.PositiveSmallIntegerField(default=0)
     is_active = models.BooleanField("show on the home page", default=True)
     renditions = models.JSONField(default=dict, blank=True, editable=False)

@@ -10,6 +10,7 @@ import io
 import logging
 from pathlib import PurePosixPath
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db.models.fields.files import FieldFile
 from PIL import Image, ImageOps
@@ -39,7 +40,7 @@ def make_renditions(
                 if copy.width > width:
                     copy.thumbnail((width, width * 4), Image.Resampling.LANCZOS)
                 buf = io.BytesIO()
-                copy.save(buf, "WEBP", quality=78, method=4)
+                copy.save(buf, "WEBP", quality=78, method=getattr(settings, "WEBP_METHOD", 4))
                 name = storage.save(f"{stem}__w{width}.webp", ContentFile(buf.getvalue()))
                 out[str(width)] = name
                 if copy.width < width:

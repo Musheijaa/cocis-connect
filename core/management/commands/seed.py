@@ -20,6 +20,7 @@ SEED_STEPS: list[str] = [
     "football.seed.seed_football",
     "elections.seed.seed_elections",
     "archive.seed.seed_archive",
+    "core.seed.seed_photos",
 ]
 
 

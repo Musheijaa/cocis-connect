@@ -5,7 +5,7 @@ reduced motion. Slides after the first load their image just before they are sho
 <div class="absolute inset-0 -z-10" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
   <ul class="h-full w-full">
     {% for slide in slides %}
-    <li class="absolute inset-0 transition-opacity duration-1000 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+    <li class="absolute inset-0 transition-opacity duration-1000 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
       {% if forloop.first %}
         {% picture slide.image slide.renditions slide.alt_text sizes="100vw" css="h-full w-full object-cover" eager=True %}
       {% else %}
@@ -16,7 +16,7 @@ reduced motion. Slides after the first load their image just before they are sho
   </ul>
   <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" aria-hidden="true"></div>
   <div class="absolute left-4 top-24 flex max-w-[calc(100%-2rem)] flex-col items-start gap-3 sm:left-8 md:top-auto md:bottom-32 md:max-w-[45%]">
-    <p class="bg-black/65 px-3 py-1.5 text-sm text-white{% if not slides.0.caption %} hidden{% endif %}" data-slide-caption>{{ slides.0.caption }}</p>
+    <p class="bg-black/70 px-3 py-1.5 text-sm text-white{% if not slides.0.caption and not slides.0.credit %} hidden{% endif %}" data-slide-caption><span data-caption-text>{{ slides.0.caption }}</span> <span class="text-xs text-white/85" data-credit-text>{% include "core/partials/photo_credit.html" with credit=slides.0.credit url=slides.0.credit_url tag="span" link_css="text-white" %}</span></p>
     {% if slides|length > 1 %}
     <div class="flex items-center gap-2" data-slide-controls hidden>
       <button type="button" class="slide-btn" data-slide-prev aria-label="Previous photo"><span class="size-5 rotate-180">{% include "core/partials/icon.html" with name="arrow" %}</span></button>

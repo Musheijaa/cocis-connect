@@ -5,20 +5,23 @@ import io
 import pytest
 from django.test import override_settings
 from django.urls import reverse
+from django.utils.html import escape
 from PIL import Image
 
 from core.models import HeroSlide, SiteSettings
-from core.seed import BADGE_ALT, seed_hero_slides, seed_site_settings
+from core.seed import BADGE_ALT, SLIDE_FILES, photo_credits, seed_photos, seed_site_settings
 
 pytestmark = pytest.mark.django_db
 
 
 def test_home_slideshow_loads_only_the_first_photo_up_front(client):
-    seed_hero_slides()
+    seed_photos()
     html = client.get(reverse("core:home")).content.decode()
-    assert html.count('aria-roledescription="slide"') == HeroSlide.objects.count() == 4
+    assert (
+        html.count('aria-roledescription="slide"') == HeroSlide.objects.count() == len(SLIDE_FILES)
+    )
     first, *rest = HeroSlide.objects.all()
-    assert f'alt="{first.alt_text}"' in html and 'fetchpriority="high"' in html
+    assert f'alt="{escape(first.alt_text)}"' in html and 'fetchpriority="high"' in html
     for slide in rest:  # later photos carry data-src only, filled in by the script
         name = slide.renditions[min(slide.renditions, key=int)]
         assert f'data-src="/media/{name}"' in html and f' src="/media/{name}"' not in html
@@ -28,7 +31,7 @@ def test_home_slideshow_loads_only_the_first_photo_up_front(client):
 
 
 def test_inactive_slides_are_not_shown_and_no_slides_means_no_script(client):
-    seed_hero_slides()
+    seed_photos()
     HeroSlide.objects.update(is_active=False)
     html = client.get(reverse("core:home")).content.decode()
     assert 'aria-roledescription="slide"' not in html and "js/slideshow.js" not in html
@@ -49,3 +52,29 @@ def test_seed_loads_the_badge_only_from_a_local_file(tmp_path, client):
     SiteSettings.objects.update(branding_enabled=False)  # NFR-07: hidden with branding off
     header = client.get(reverse("core:home")).content.decode().split("</header>")[0]
     assert BADGE_ALT not in header
+
+
+def test_every_seed_photo_is_freely_licensed_and_credited(client, career_week, monkeypatch):
+    credits = photo_credits()
+    for c in credits.values():
+        assert c["license"].startswith(("CC BY", "CC0", "Public domain")), c
+        assert c["author"] and c["alt"] and c["page"].startswith("https://commons.wikimedia.org/")
+    fair = career_week.fair_event
+    monkeypatch.setattr("core.seed.EVENT_COVERS", {fair.slug: SLIDE_FILES[2]})
+    monkeypatch.setattr("core.seed.SERIES_HEROES", {career_week.slug: SLIDE_FILES[4]})
+    seed_photos()
+    fair.refresh_from_db()
+    assert fair.cover_image and fair.cover_image_credit.startswith("Photo: ")
+    html = client.get(fair.get_absolute_url()).content.decode()
+    assert escape(fair.cover_image_credit) in html and fair.cover_image_credit_url in html
+    page = client.get(reverse("core:photo_credits")).content.decode()
+    for slide in HeroSlide.objects.all():
+        assert escape(slide.credit) in page
+    assert fair.title in page and career_week.name in page
+
+
+def test_slide_credit_shows_on_the_photo(client):
+    seed_photos()
+    first = HeroSlide.objects.first()
+    html = client.get(reverse("core:home")).content.decode()
+    assert f'href="{first.credit_url}"' in html and f'data-credit="{escape(first.credit)}"' in html

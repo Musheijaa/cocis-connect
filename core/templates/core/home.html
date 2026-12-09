@@ -69,7 +69,7 @@
     {% if first %}
     <div class="mt-10 grid gap-6 lg:grid-cols-3">
       <div class="relative min-h-64 overflow-hidden bg-brand-800 {% if not first.cover_image %}hidden lg:block{% endif %}">
-        {% if first.cover_image %}{% picture first.cover_image first.cover_renditions first.cover_image_alt sizes="(min-width: 1024px) 33vw, 100vw" css="absolute inset-0 h-full w-full object-cover" %}{% else %}<div class="hero-fallback absolute inset-0" aria-hidden="true"></div>{% endif %}
+        {% if first.cover_image %}{% picture first.cover_image first.cover_renditions first.cover_image_alt sizes="(min-width: 1024px) 33vw, 100vw" css="absolute inset-0 h-full w-full object-cover" %}{% if first.cover_image_credit %}<p class="absolute bottom-0 right-0 bg-black/70 px-2 py-1 text-xs text-white">{% include "core/partials/photo_credit.html" with credit=first.cover_image_credit url=first.cover_image_credit_url tag="span" link_css="text-white" %}</p>{% endif %}{% else %}<div class="hero-fallback absolute inset-0" aria-hidden="true"></div>{% endif %}
       </div>
       <article class="flex flex-col bg-cream p-8 sm:p-10">
         <div class="date-box"><span class="text-4xl font-bold">{{ first.starts_at|date:"d" }}</span><span class="mt-1 text-sm uppercase">{{ first.starts_at|date:"M" }}</span></div>

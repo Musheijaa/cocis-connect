@@ -20,6 +20,7 @@
     {% if event.cover_image %}
     <div class="mx-auto max-w-5xl">
       {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 1024px, 100vw" css="aspect-[2/1] w-full object-cover sm:rounded-b-lg" eager=True %}
+      {% include "core/partials/photo_credit.html" with credit=event.cover_image_credit url=event.cover_image_credit_url css="px-4 pt-1 text-right" %}
     </div>
     {% endif %}
     <div class="container-page py-6">

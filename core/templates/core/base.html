@@ -84,6 +84,7 @@
             {% if user.is_authenticated %}<li><a class="footer-link" href="{% url 'core:manage' %}">Manage</a></li>{% else %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
             <li><a class="footer-link" href="{% url 'core:search' %}">Search</a></li>
             <li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
+            <li><a class="footer-link" href="{% url 'core:photo_credits' %}">Photo credits</a></li>
           </ul>
         </nav>
       </div>

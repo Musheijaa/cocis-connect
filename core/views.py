@@ -79,6 +79,25 @@ def home(request: HttpRequest) -> HttpResponse:
     return render(request, "core/home.html", context)
 
 
+def photo_credits(request: HttpRequest) -> HttpResponse:
+    """Attribution for photos used under a licence (e.g. CC BY-SA from Wikimedia Commons)."""
+    from events.models import Event, EventSeries
+
+    photos = [
+        (s.caption or s.alt_text, s.credit, s.credit_url, "Home page slideshow")
+        for s in HeroSlide.objects.filter(is_active=True).exclude(credit="")
+    ]
+    photos += [
+        (s.name, s.hero_image_credit, s.hero_image_credit_url, "Series page")
+        for s in EventSeries.objects.exclude(hero_image="").exclude(hero_image_credit="")
+    ]
+    photos += [
+        (e.title, e.cover_image_credit, e.cover_image_credit_url, "Event page")
+        for e in Event.objects.published().exclude(cover_image="").exclude(cover_image_credit="")
+    ]
+    return render(request, "core/photo_credits.html", {"photos": photos})
+
+
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "core/privacy.html")
 

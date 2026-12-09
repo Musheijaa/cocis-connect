@@ -7,6 +7,8 @@
   if (slides.length < 2) return;
   var controls = root.querySelector("[data-slide-controls]");
   var caption = root.querySelector("[data-slide-caption]");
+  var captionText = caption.querySelector("[data-caption-text]");
+  var creditText = caption.querySelector("[data-credit-text]");
   var toggle = root.querySelector("[data-slide-toggle]");
   var dots = root.querySelectorAll("[data-slide-dot]");
   var hero = root.closest("section") || root;
@@ -32,10 +34,16 @@
     dots.forEach(function (d, n) {
       if (n === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
     });
-    var text = slides[i].dataset.caption || "";
-    caption.textContent = text;
-    caption.hidden = !text;
-    caption.classList.toggle("hidden", !text);
+    var d = slides[i].dataset, text = d.caption || "", credit = d.credit || "";
+    captionText.textContent = text;
+    creditText.textContent = "";
+    if (credit) {
+      var node = document.createElement(d.creditUrl ? "a" : "span");
+      node.textContent = credit;
+      if (d.creditUrl) { node.href = d.creditUrl; node.rel = "noopener"; node.className = "text-white underline"; }
+      creditText.appendChild(node);
+    }
+    caption.classList.toggle("hidden", !text && !credit);
     caption.setAttribute("aria-live", announce ? "polite" : "off");
     current = i;
   }

@@ -61,6 +61,13 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         upload_to="series/", blank=True, validators=[validate_image_upload]
     )
     hero_image_alt = models.CharField("hero image alt text", max_length=200, blank=True)
+    hero_image_credit = models.CharField(
+        "hero image credit",
+        max_length=200,
+        blank=True,
+        help_text="Photographer and licence if the photo isn't yours, e.g. 'Photo: A. Name, CC BY-SA 4.0'.",
+    )
+    hero_image_credit_url = models.URLField("hero image credit link", blank=True)
     hero_renditions = models.JSONField(default=dict, blank=True, editable=False)
     theme_color = models.CharField(
         max_length=7,
@@ -180,6 +187,13 @@ class Event(ImageRenditionsMixin, TimeStampedModel):
         upload_to="events/", blank=True, validators=[validate_image_upload]
     )
     cover_image_alt = models.CharField("cover image alt text", max_length=200, blank=True)
+    cover_image_credit = models.CharField(
+        "cover image credit",
+        max_length=200,
+        blank=True,
+        help_text="Photographer and licence if the photo isn't yours, e.g. 'Photo: A. Name, CC BY-SA 4.0'.",
+    )
+    cover_image_credit_url = models.URLField("cover image credit link", blank=True)
     cover_renditions = models.JSONField(default=dict, blank=True, editable=False)
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
