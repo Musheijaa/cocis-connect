@@ -20,7 +20,7 @@
   <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/95 via-brand-900/70 to-brand-900/10" aria-hidden="true"></div>
   <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/90 via-transparent to-transparent" aria-hidden="true"></div>
 
-  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-24 {% if hero_slides|length > 1 %}pt-56{% else %}pt-32{% endif %} sm:px-6 lg:pb-44 lg:pt-44">
+  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-24 pt-32 sm:px-6 lg:pb-44 lg:pt-44">
     <div class="max-w-2xl">
       {% if featured_series %}
         <p class="inline-flex flex-wrap items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-highlight ring-1 ring-white/20 backdrop-blur-sm"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>Featured{% if presented_by %} · presented by {{ presented_by.sponsor.name }}{% endif %}</p>

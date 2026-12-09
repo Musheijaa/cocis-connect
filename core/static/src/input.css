@@ -173,10 +173,6 @@
   .site-header--overlay.is-solid { @apply fixed bg-brand-900/95 bg-none shadow-md backdrop-blur; }
   .site-header--overlay.is-solid .tri-stripe { @apply opacity-100; }
   .nav-link { @apply whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-medium text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline; }
-  .slide-btn { @apply grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white/80 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-highlight; }
-  .slide-dot { @apply grid size-7 cursor-pointer place-items-center rounded-full; }
-  .slide-dot > span { @apply block size-3.5 rounded-full border-2 border-white bg-black/30; }
-  .slide-dot[aria-current="true"] > span { @apply border-highlight bg-highlight; }
   .back-to-top { @apply fixed bottom-5 right-5 z-30 hidden size-11 place-items-center rounded-full bg-ink text-white shadow-lg ring-2 ring-highlight no-underline hover:bg-brand-700 md:grid; }
 
   /* Quick actions: pill tiles under the hero. */

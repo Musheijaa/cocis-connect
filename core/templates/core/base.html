@@ -83,7 +83,7 @@
         <nav aria-labelledby="footer-committee">
           <h2 id="footer-committee" class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-highlight">Committee</h2>
           <ul class="mt-4 space-y-2">
-            {% if user.is_authenticated %}<li><a class="footer-link" href="{% url 'core:manage' %}">Manage</a></li>{% else %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
+            {% if user.is_authenticated %}{% if user_is_committee %}<li><a class="footer-link" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}<li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="footer-link cursor-pointer">Sign out</button></form></li>{% else %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
             <li><a class="footer-link" href="{% url 'core:search' %}">Search</a></li>
             <li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
             <li><a class="footer-link" href="{% url 'core:photo_credits' %}">Photo credits</a></li>

@@ -4,21 +4,6 @@
 <li><a class="{{ link_class }}" href="{% url 'events:calendar' %}">Events</a></li>
 {% if site_settings.featured %}<li><a class="{{ link_class }}" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name|cut:"CoCIS " }}</a></li>{% endif %}
 {% if football_url %}<li><a class="{{ link_class }}" href="{{ football_url }}">Football</a></li>{% endif %}
-<li><a class="{{ link_class }}" href="{% url 'elections:decides' %}">Elections</a></li>
 <li><a class="{{ link_class }}" href="{% url 'sponsors:partners' %}">Partners</a></li>
-{% endif %}
-{% if quick %}
-<li><a class="{{ link_class }}" href="{% url 'archive:archive' %}">Archive and galleries</a></li>
-<li><a class="{{ link_class }}" href="{% url 'core:search' %}">Search</a></li>
-{% if user.is_authenticated %}
-  {% if user_is_committee %}<li><a class="{{ link_class }}" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}
-  <li>
-    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-      <button type="submit" class="{{ link_class }} w-full cursor-pointer text-left">Sign out</button>
-    </form>
-  </li>
-{% else %}
-  <li><a class="{{ link_class }}" href="{% url 'accounts:login' %}">Sign in</a></li>
-{% endif %}
 {% endif %}
 {% endwith %}

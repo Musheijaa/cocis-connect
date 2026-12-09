@@ -25,10 +25,12 @@ def test_home_slideshow_loads_only_the_first_photo_up_front(client):
     for slide in rest:  # later photos carry data-src only, filled in by the script
         name = slide.renditions[min(slide.renditions, key=int)]
         assert f'data-src="/media/{name}"' in html and f' src="/media/{name}"' not in html
-    # Controls stay hidden without JavaScript; a pause button is provided (WCAG 2.2.2).
-    assert "data-slide-controls hidden" in html and 'aria-label="Pause slideshow"' in html
+    # No visible controls or captions; a pause button appears on keyboard focus (WCAG 2.2.2),
+    # and stays hidden without JavaScript.
+    assert "data-slide-toggle hidden" in html and "focus:not-sr-only" in html
+    assert "data-slide-controls" not in html and "data-slide-count" not in html
+    assert "data-slide-caption" not in html
     assert "js/slideshow.js" in html
-    assert "data-slide-count" in html and "data-slide-dot" not in html  # >8 photos: a counter
 
 
 def test_inactive_slides_are_not_shown_and_no_slides_means_no_script(client):
@@ -74,11 +76,15 @@ def test_every_seed_photo_is_freely_licensed_and_credited(client, career_week, m
     assert fair.title in page and career_week.name in page
 
 
-def test_slide_credit_shows_on_the_photo(client):
+def test_slide_credits_are_on_the_credits_page_linked_from_every_page(client):
+    # CC BY-SA attribution: the hero shows no captions, so every slide is credited on
+    # /photo-credits/, which the footer links to.
     seed_photos()
-    first = HeroSlide.objects.first()
-    html = client.get(reverse("core:home")).content.decode()
-    assert f'href="{first.credit_url}"' in html and f'data-credit="{escape(first.credit)}"' in html
+    home = client.get(reverse("core:home")).content.decode()
+    assert reverse("core:photo_credits") in home
+    credits = client.get(reverse("core:photo_credits")).content.decode()
+    for slide in HeroSlide.objects.exclude(credit=""):
+        assert escape(slide.credit) in credits and slide.credit_url in credits
 
 
 def test_gallery_photos_are_credited(client, career_week):
