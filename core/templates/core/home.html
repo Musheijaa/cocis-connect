@@ -24,8 +24,7 @@
   <div class="hero-text container-page grid gap-10 pb-24 pt-32 lg:pb-44 lg:pt-44">
     <div class="max-w-2xl">
       {% if featured_series %}
-        <p class="inline-flex flex-wrap items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-highlight ring-1 ring-white/20 backdrop-blur-sm"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>Featured{% if presented_by %} · presented by {{ presented_by.sponsor.name }}{% endif %}</p>
-        <h1 id="hero-heading" class="mt-5 text-white">{{ featured_series.name }}</h1>
+        <h1 id="hero-heading" class="text-white">{{ featured_series.name }}</h1>
         {% if featured_series.description %}<p class="mt-5 max-w-xl text-lg text-white/90">{{ featured_series.description|truncatewords:28 }}</p>{% endif %}
         <p class="mt-8 flex flex-wrap gap-3">
           {% if hero_ticket_url %}<a class="btn btn-highlight min-h-12 px-6" href="{{ hero_ticket_url }}">Buy tickets <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
