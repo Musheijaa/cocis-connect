@@ -1,0 +1,14 @@
+{% load media %}{% comment %}An event's flyers, shown whole (never cropped); each opens full size.
+Pass flyers (list of Flyer) and optional dark=True for use on a dark band.{% endcomment %}
+{% if flyers %}
+<ul class="grid items-start gap-5 {% if flyers|length > 1 %}sm:grid-cols-2{% endif %}">
+  {% for f in flyers %}
+  <li>
+    <a href="{{ f.image.url }}" class="group block overflow-hidden rounded-2xl no-underline shadow-xl ring-1 {% if dark %}ring-white/15{% else %}ring-black/10{% endif %}" target="_blank" rel="noopener">
+      {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 520px, (min-width: 640px) 50vw, 100vw" css="h-auto w-full transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" %}
+      <span class="sr-only"> (opens the full-size flyer)</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

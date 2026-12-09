@@ -110,6 +110,13 @@
       </section>
       {% endif %}
 
+      {% if flyers %}
+      <section aria-labelledby="flyers-heading">
+        <h2 id="flyers-heading" class="text-xl">Flyer{{ flyers|length|pluralize }}</h2>
+        <div class="mt-4">{% include "events/partials/flyers.html" %}</div>
+      </section>
+      {% endif %}
+
       {% if programme %}
       <section aria-labelledby="programme-heading">
         <h2 id="programme-heading" class="text-xl">Programme</h2>

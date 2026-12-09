@@ -308,6 +308,32 @@ class ProgrammeItem(TimeStampedModel):
             raise ValidationError({"ends_at": "Must be after the start time."})
 
 
+class Flyer(ImageRenditionsMixin, TimeStampedModel):
+    """An event's official flyer or poster (e.g. the Dinner's ticket and installment flyers),
+    shown in full on the event page; not cropped like a cover image."""
+
+    IMAGE_FIELDS = {"image": "renditions"}
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="flyers")
+    image = models.ImageField(upload_to="flyers/%Y/", validators=[validate_image_upload])
+    alt_text = models.CharField(
+        max_length=300,
+        help_text="Say what the flyer says (dates, prices, venue) for screen-reader users.",
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+    renditions = models.JSONField(default=dict, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["order", "pk"]
+
+    def __str__(self) -> str:
+        return f"Flyer for {self.event}"
+
+    def clean(self) -> None:
+        if not self.alt_text.strip():
+            raise ValidationError({"alt_text": "Describe the flyer for screen readers."})
+
+
 class AnnouncementQuerySet(models.QuerySet["Announcement"]):
     def live(self, now: datetime | None = None) -> AnnouncementQuerySet:
         return self.filter(published_at__lte=now or timezone.now())

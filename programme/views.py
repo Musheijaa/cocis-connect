@@ -144,6 +144,7 @@ def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
         event=event,
         categories=list(event.award_categories.prefetch_related("nominees__project")),
         ticket_types=types_on_sale(event),
+        flyers=list(event.flyers.all()),
         share=share_links(request.path, event.title),
         **og_context(
             event.title, event.summary, event.cover_image.url if event.cover_image else ""

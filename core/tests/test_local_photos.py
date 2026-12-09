@@ -66,3 +66,25 @@ def test_places_photos_and_is_idempotent(settings, tmp_path, organiser, approver
     old.refresh_from_db()
     assert old.order == 101
     assert GalleryImage.objects.filter(event=event).count() == 1
+
+
+def test_flyers_are_added_once_and_shown(settings, tmp_path, client, organiser):
+    from events.tests.factories import make_event
+
+    settings.LOCAL_PHOTOS_DIR = str(tmp_path)
+    event = make_event(organiser, title="Dinner")
+    (tmp_path / "flyer.jpg").write_bytes(jpeg())
+    (tmp_path / "photos.json").write_text(
+        json.dumps(
+            {
+                "photos": [
+                    {"file": "flyer.jpg", "alt": "Tickets 120K", "use": [f"flyer:{event.slug}"]}
+                ]
+            }
+        )
+    )
+    seed_local_photos()
+    seed_local_photos()
+    assert event.flyers.count() == 1
+    page = client.get(event.get_absolute_url()).content.decode()
+    assert 'id="flyers-heading"' in page and 'alt="Tickets 120K"' in page

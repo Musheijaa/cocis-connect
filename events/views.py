@@ -107,6 +107,7 @@ def event_detail(
 
     presented, logos = event_sponsors(event)
     context = {
+        "flyers": list(event.flyers.all()),
         "event": event,
         "presented_by": presented,
         "sponsor_logos": logos,

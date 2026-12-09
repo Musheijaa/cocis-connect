@@ -6,6 +6,7 @@ the folder has a photos.json, the seed places each photo where its "use" list sa
 
     slide                       home slideshow (shown first, in manifest order)
     cover:<event slug>          event cover image
+    flyer:<event slug>          event flyer, shown whole (optional "order")
     hero:<series slug>          series hero image
     gallery:<event slug>        event gallery
     gallery-series:<series>     series gallery (optional "order"; default 0 = first)
@@ -71,7 +72,7 @@ def _events(rows: list[dict]) -> None:
 
 def seed_local_photos(stdout=None) -> None:
     from archive.models import GalleryImage
-    from events.models import Event, EventSeries
+    from events.models import Event, EventSeries, Flyer
 
     found = _manifest()
     if found is None:
@@ -109,6 +110,19 @@ def seed_local_photos(stdout=None) -> None:
                     event.cover_image_alt, event.cover_image_credit = alt, credit
                     event.cover_image_credit_url = ""
                     event.save()
+            elif kind == "flyer":
+                event = Event.objects.filter(slug=target).first()
+                if event is None:
+                    continue
+                flyer = Flyer.objects.filter(event=event, image__contains=path.stem).first()
+                flyer = flyer or Flyer.objects.filter(event=event, alt_text=alt).first()
+                if flyer is None:
+                    Flyer.objects.create(
+                        event=event, image=image(), alt_text=alt, order=row.get("order", 0)
+                    )
+                else:
+                    flyer.alt_text, flyer.order = alt, row.get("order", 0)
+                    flyer.save()
             elif kind == "hero":
                 series = EventSeries.objects.filter(slug=target).first()
                 if series and series.hero_image_alt != alt:

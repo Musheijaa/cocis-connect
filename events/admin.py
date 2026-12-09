@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import RSVP, Announcement, Event, EventSeries, ProgrammeItem, ReminderSent
+from .models import RSVP, Announcement, Event, EventSeries, Flyer, ProgrammeItem, ReminderSent
 
 
 @admin.register(EventSeries)
@@ -19,6 +19,18 @@ class ProgrammeItemInline(admin.TabularInline):
 class AnnouncementInline(admin.StackedInline):
     model = Announcement
     extra = 0
+
+
+class FlyerInline(admin.TabularInline):
+    model = Flyer
+    extra = 0
+    fields = ("image", "alt_text", "order")
+
+
+@admin.register(Flyer)
+class FlyerAdmin(admin.ModelAdmin):
+    list_display = ("event", "alt_text", "order")
+    list_filter = ("event",)
 
 
 @admin.register(Event)
@@ -41,7 +53,7 @@ class EventAdmin(admin.ModelAdmin):
         "updated_at",
     )
     filter_horizontal = ("co_organisers",)
-    inlines = [ProgrammeItemInline, AnnouncementInline]
+    inlines = [ProgrammeItemInline, AnnouncementInline, FlyerInline]
 
 
 @admin.register(RSVP)

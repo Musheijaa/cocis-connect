@@ -18,6 +18,18 @@
     <ul class="mt-8 grid gap-6 text-ink md:grid-cols-3">
       {% for tt in ticket_types %}<li class="drop-shadow-xl">{% url 'tickets:buy' event.slug as buy_url %}{% include "tickets/partials/price_card.html" with tt=tt cta_url=buy_url %}</li>{% endfor %}
     </ul>
+    {% if flyers %}
+    <div class="mt-12 border-t border-white/15 pt-10">
+      <p class="kicker !text-highlight before:!bg-highlight">The flyer{{ flyers|length|pluralize }}</p>
+      <p class="mt-2 max-w-2xl text-white/85">Share {{ flyers|length|pluralize:"it,them" }} with your class group. Tap to open full size.</p>
+      <div class="mt-6">{% include "events/partials/flyers.html" with dark=True %}</div>
+    </div>
+    {% endif %}
+  </section>
+  {% elif flyers %}
+  <section aria-labelledby="dinner-flyers">
+    <h2 id="dinner-flyers" class="text-xl">The flyer{{ flyers|length|pluralize }}</h2>
+    <div class="mt-4">{% include "events/partials/flyers.html" %}</div>
   </section>
   {% endif %}
 
