@@ -34,8 +34,11 @@ FOOTBALL_PHOTOS = [
 
 
 def seed_gallery(files: list[str], **owner) -> None:
+    from core.local_photos import has_own_photos
     from core.seed import photo_credits, photo_file
 
+    if has_own_photos():  # the college's own photos only; no Commons galleries
+        return
     photos = GalleryImage.objects.filter(**owner)
     photos.filter(caption__startswith="Sample photo").delete()  # old generated placeholders
     if photos.exists():
@@ -146,7 +149,4 @@ def seed_archive(stdout=None) -> None:
     if tournament is not None:
         seed_gallery(series=tournament, files=FOOTBALL_PHOTOS)
     if stdout:
-        stdout.write(
-            f"  Archive: RSVPs on 2 events, {len(NEWS) + 1} pinned announcements, Makerere "
-            "photos in the Freshers' Social and Football 2026 galleries"
-        )
+        stdout.write(f"  Archive: RSVPs on 2 events, {len(NEWS) + 1} pinned announcements")

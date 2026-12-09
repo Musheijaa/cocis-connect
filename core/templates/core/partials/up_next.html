@@ -1,6 +1,6 @@
 {% comment %}FR-01 / CW-02 Up next, as an upright admission ticket for the home mosaic: picture
-and details on top, a perforated stub with the date below. Pass up_next (Event),
-up_next_countdown and optional up_next_parts (days, hours, minutes).{% endcomment %}
+and details on top, a perforated stub with the date below. Pass up_next (Event) and
+up_next_countdown (empty once it has started). No countdown timer (user decision).{% endcomment %}
 {% load media %}
 {% if up_next %}
 <article aria-labelledby="up-next-heading" class="group relative flex flex-col drop-shadow-xl transition duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0">
@@ -15,14 +15,7 @@ up_next_countdown and optional up_next_parts (days, hours, minutes).{% endcommen
       <p class="bento-kicker text-feature">Up next{% if up_next.series %} · {{ up_next.series.name|cut:"CoCIS " }}{% endif %}</p>
       <h2 id="up-next-heading" class="mt-2 text-xl leading-tight"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700">{{ up_next.title }}</a></h2>
       <p class="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600"><span class="size-4 shrink-0 text-feature" aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span><span class="truncate">{{ up_next.venue }}</span></p>
-      {% if up_next_parts %}
-      <p class="sr-only" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>
-      <ol class="mt-auto flex gap-1.5 pt-4" aria-hidden="true" data-countdown-tiles="{{ up_next.starts_at|date:'c' }}">
-        <li class="count-tile flex-1"><b data-part="d">{{ up_next_parts.0 }}</b><span>days</span></li>
-        <li class="count-tile flex-1"><b data-part="h">{{ up_next_parts.1 }}</b><span>hrs</span></li>
-        <li class="count-tile flex-1"><b data-part="m">{{ up_next_parts.2 }}</b><span>min</span></li>
-      </ol>
-      {% elif up_next_countdown %}<p class="mt-auto pt-4 font-semibold text-feature" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>{% else %}<p class="mt-auto pt-4 font-semibold text-feature">Happening now</p>{% endif %}
+      {% if not up_next_countdown %}<p class="mt-auto pt-4 font-semibold text-feature">Happening now</p>{% endif %}
     </div>
     <div class="tear mx-5" aria-hidden="true"></div>
     <div class="flex h-[7.25rem] shrink-0 items-center gap-4 bg-highlight px-6 text-on-highlight">

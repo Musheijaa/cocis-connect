@@ -51,7 +51,13 @@ def next_match(now: datetime) -> dict | None:
     if tournament is None:
         return None
     match = up_next_match(tournament, now)
-    photo = tournament.series.gallery_images.first() if tournament.series_id else None
+    # The tournament event's own picture (not a gallery poster, whose text would clash).
+    event = (
+        tournament.series.events.published().exclude(cover_image="").first()
+        if tournament.series_id
+        else None
+    )
+    photo = event.face if event else None
     return {"tournament": tournament, "match": match, "photo": photo}
 
 

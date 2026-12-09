@@ -36,6 +36,35 @@ def _manifest() -> tuple[Path, dict] | None:
     return folder, json.loads(path.read_text())
 
 
+def has_own_photos() -> bool:
+    """The college's own photos are present: then the seed uses only them (user decision,
+    Dec 2026) and the Wikimedia Commons photos are not used anywhere."""
+    return _manifest() is not None
+
+
+COMMONS = "Wikimedia Commons"
+
+
+def remove_commons_photos() -> int:
+    """Take every Wikimedia Commons photo off the site (slides, covers, heroes, galleries)."""
+    from archive.models import GalleryImage
+    from events.models import Event, EventSeries
+
+    removed = HeroSlide.objects.filter(credit__contains=COMMONS).delete()[0]
+    removed += GalleryImage.objects.filter(credit__contains=COMMONS).delete()[0]
+    for event in Event.objects.filter(cover_image_credit__contains=COMMONS):
+        event.cover_image = ""
+        event.cover_image_alt = event.cover_image_credit = event.cover_image_credit_url = ""
+        event.save()
+        removed += 1
+    for series in EventSeries.objects.filter(hero_image_credit__contains=COMMONS):
+        series.hero_image = ""
+        series.hero_image_alt = series.hero_image_credit = series.hero_image_credit_url = ""
+        series.save()
+        removed += 1
+    return removed
+
+
 def _events(rows: list[dict]) -> None:
     from accounts.models import User
     from accounts.roles import Role

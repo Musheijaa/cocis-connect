@@ -129,3 +129,22 @@ def test_only_the_first_flyer_shows_the_rest_open_on_request(client, organiser):
     assert page.index('alt="Tickets flyer text"') < folded
     assert "<details open" not in page[folded : folded + 20]
     assert page.index('alt="Installments flyer text"') > button
+
+
+def test_with_own_photos_the_commons_photos_are_not_used(settings, tmp_path, career_week):
+    from core.seed import seed_photos
+
+    seed_photos()  # no own photos yet: the Commons fallback is used
+    assert HeroSlide.objects.filter(credit__contains="Wikimedia").exists()
+    settings.LOCAL_PHOTOS_DIR = str(tmp_path)
+    (tmp_path / "a.jpg").write_bytes(jpeg())
+    (tmp_path / "photos.json").write_text(
+        json.dumps({"photos": [{"file": "a.jpg", "alt": "Our lab", "use": ["slide"]}]})
+    )
+    seed_photos()
+    seed_local_photos()
+    assert list(HeroSlide.objects.values_list("alt_text", flat=True)) == ["Our lab"]
+    assert not GalleryImage.objects.filter(credit__contains="Wikimedia").exists()
+    assert not Event.objects.filter(cover_image_credit__contains="Wikimedia").exists()
+    career_week.refresh_from_db()
+    assert "Wikimedia" not in career_week.hero_image_credit

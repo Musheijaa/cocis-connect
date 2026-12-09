@@ -88,6 +88,13 @@ def photo_file(name: str) -> ContentFile:
 
 
 def seed_photos(stdout=None) -> None:
+    from .local_photos import has_own_photos, remove_commons_photos
+
+    if has_own_photos():
+        removed = remove_commons_photos()
+        if stdout:
+            stdout.write(f"  Photos: own photos only; {removed} Wikimedia photo uses removed")
+        return
     from events.models import Event, EventSeries
 
     credits = photo_credits()
