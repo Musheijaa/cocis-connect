@@ -166,4 +166,6 @@ LOGGING = {
 }
 
 # Official University badge for the header (never committed; see core/seed.py).
+# The college's own photos (real people, never committed; see core/local_photos.py).
+LOCAL_PHOTOS_DIR = env("LOCAL_PHOTOS_DIR", default=str(BASE_DIR / "local" / "photos"))
 BRAND_LOGO_FILE = env("BRAND_LOGO_FILE", default=str(BASE_DIR / "local" / "brand" / "badge.png"))

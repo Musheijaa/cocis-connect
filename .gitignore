@@ -11,3 +11,8 @@ __pycache__/
 .coverage
 htmlcov/
 /local/
+
+# Raw photos and screenshots dropped in the project root (use local/ instead)
+/WhatsApp Image*
+/Pasted image*
+/*.jpg.jpeg

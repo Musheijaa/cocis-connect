@@ -21,6 +21,7 @@ SEED_STEPS: list[str] = [
     "elections.seed.seed_elections",
     "archive.seed.seed_archive",
     "core.seed.seed_photos",
+    "core.local_photos.seed_local_photos",
 ]
 
 
