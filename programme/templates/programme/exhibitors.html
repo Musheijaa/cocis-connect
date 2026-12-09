@@ -9,7 +9,7 @@
     <input type="search" id="q" name="q" value="{{ query }}" placeholder="Company, role or booth">
     <button class="btn btn-secondary" type="submit">Search</button>
   </form>
-  <ul class="mt-5 grid gap-3 md:grid-cols-2">
+  <ul class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
     {% for ex in exhibitors %}
     <li class="card">
       <div class="flex items-baseline justify-between gap-3">

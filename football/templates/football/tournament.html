@@ -21,7 +21,7 @@
     <p id="champ-h" class="eyebrow">Champions</p>
     <p class="mt-1 text-3xl font-bold">🏆 {{ champion.name }}</p>
     <p class="mt-1 text-slate-700">Final: {{ final.home_name }} {{ final.score_text }} {{ final.away_name }}</p>
-    <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+    <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
       {% if top_scorers %}<div><dt class="text-sm text-slate-600">Top scorer</dt><dd class="font-semibold">{% for p in top_scorers %}{% if p.goals == top_scorer_goals %}{{ p.name }} ({{ p.team.name }}){% if not forloop.last %}, {% endif %}{% endif %}{% endfor %} · {{ top_scorer_goals }} goal{{ top_scorer_goals|pluralize }}</dd></div>{% endif %}
       {% if tournament.player_of_tournament %}<div><dt class="text-sm text-slate-600">Player of the tournament</dt><dd class="font-semibold">{{ tournament.player_of_tournament.name }} ({{ tournament.player_of_tournament.team.name }})</dd></div>{% endif %}
     </dl>
@@ -38,13 +38,13 @@
   {% if recent %}
   <section aria-labelledby="results-h">
     <div class="flex items-start justify-between gap-3"><h2 id="results-h" class="section-title">Latest results</h2><a class="mt-1 font-semibold" href="{% url 'football:fixtures' tournament.year %}">All fixtures</a></div>
-    <ul class="mt-4 grid gap-2 md:grid-cols-2">{% for m in recent %}<li>{% include "football/partials/match_row.html" with match=m show_date=True %}</li>{% endfor %}</ul>
+    <ul class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">{% for m in recent %}<li>{% include "football/partials/match_row.html" with match=m show_date=True %}</li>{% endfor %}</ul>
   </section>
   {% endif %}
 
   <section aria-labelledby="tables-h">
     <div class="flex items-start justify-between gap-3"><h2 id="tables-h" class="section-title">{% if tournament.has_groups %}Groups{% else %}Table{% endif %}</h2><a class="mt-1 font-semibold" href="{% url 'football:table' tournament.year %}">Full table</a></div>
-    <div class="mt-4 grid gap-6 lg:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
       {% for group, rows in tables %}{% include "football/partials/table.html" with compact=True %}{% endfor %}
     </div>
   </section>

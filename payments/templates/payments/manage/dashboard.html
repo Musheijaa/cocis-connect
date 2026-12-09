@@ -13,7 +13,7 @@
       <a class="btn btn-secondary" href="{% url 'sponsors_manage:list' %}">Sponsorships</a>
     </div>
   </div>
-  <dl class="mt-4 grid gap-3 sm:grid-cols-3">
+  <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
     <div class="card"><dt class="text-sm text-slate-600">Paid orders</dt><dd class="text-xl font-semibold tabular-nums">{{ paid_total|ugx }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Manual orders waiting</dt><dd class="text-xl font-semibold">{{ pending_manual }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Donations received</dt><dd class="text-xl font-semibold tabular-nums">{{ donations_total|ugx }}</dd></div>

@@ -32,7 +32,7 @@
       <h1 class="mt-2 text-3xl sm:text-4xl">{{ event.title }}</h1>
       <p class="mt-3 text-lg text-slate-700">{{ event.summary }}</p>
 
-      <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+      <dl class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <dt class="text-sm font-semibold text-slate-600">When</dt>
           <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y, H:i" }}</time> – {% if event.ends_at|date:"Ymd" == event.starts_at|date:"Ymd" %}<time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|date:"H:i" }}</time>{% else %}<time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|date:"l j F Y, H:i" }}</time>{% endif %} <abbr title="East Africa Time, UTC+3">EAT</abbr></dd>
@@ -66,7 +66,7 @@
     {% if flyers %}</div>{% endif %}
   </header>
 
-  <div class="container-page mt-6 grid gap-8 lg:grid-cols-[2fr_1fr]">
+  <div class="container-page mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr]">
     <div class="space-y-8">
       {% if ticket_types and event.is_public and not is_past %}
       <section id="tickets" class="card scroll-mt-24" aria-labelledby="tickets-heading">
@@ -136,7 +136,7 @@
       {% if event_winners %}
       <section aria-labelledby="winners-heading">
         <h2 id="winners-heading" class="text-xl">Winners</h2>
-        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {% for category, people in event_winners %}
           <li class="card"><p class="text-sm font-semibold uppercase tracking-wider text-slate-600">{{ category.name }}</p>
             {% for n in people %}<p class="mt-1 font-semibold">{{ n.name }}{% if n.project %} · <a class="font-normal" href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a>{% endif %}</p>{% endfor %}</li>

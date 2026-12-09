@@ -10,7 +10,7 @@
     <ul class="mt-2 space-y-1">{% for t in my_teams %}<li><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> · {{ t.get_status_display }}{% if t.review_note %} · “{{ t.review_note }}”{% endif %}</li>{% endfor %}</ul>
   </section>
   {% endif %}
-  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
     {% for t in teams %}
     <li><a href="{{ t.get_absolute_url }}" class="card block h-full text-ink no-underline hover:border-brand-600 hover:no-underline">
       <p class="text-lg font-semibold">{{ t.name }}</p>

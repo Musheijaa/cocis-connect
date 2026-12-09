@@ -9,7 +9,7 @@ stretched link; everything shown is live data.{% endcomment %}
     </div>
   </div>
   {# Row 1: the flagship programme (wide) and the next event. Row 2: three equal cards. #}
-  <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
     {% with cw=bento.cw %}{% if cw %}
     {# Career Week: photo, the two-step journey, live fundraising progress. #}
@@ -21,7 +21,7 @@ stretched link; everything shown is live data.{% endcomment %}
       <p class="bento-kicker text-highlight">Flagship programme</p>
       <h3 class="mt-2 text-3xl leading-tight text-white sm:text-4xl">{{ cw.series.name }}</h3>
       {% if cw.steps %}
-      <ol class="mt-6 grid gap-3 sm:grid-cols-2">
+      <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {% for step in cw.steps %}
         <li class="flex gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-sm">
           <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-highlight text-center leading-none text-on-highlight"><span><b class="block text-lg">{{ step.starts_at|date:"j" }}</b><span class="font-mono text-[0.6rem] uppercase">{{ step.starts_at|date:"M" }}</span></span></span>
@@ -31,7 +31,7 @@ stretched link; everything shown is live data.{% endcomment %}
       </ol>
       {% endif %}
       {% if cw.bars %}
-      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {% for bar in cw.bars %}
         <div>
           <div class="flex items-baseline justify-between gap-2 text-sm"><span class="font-semibold">{{ bar.label }}</span><span class="font-mono text-highlight">{{ bar.percent }}%</span></div>

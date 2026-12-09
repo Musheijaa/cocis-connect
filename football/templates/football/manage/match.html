@@ -19,7 +19,7 @@
 
   <section class="card mt-6" aria-labelledby="ev-h">
     <h2 id="ev-h" class="text-lg">Goals and cards</h2>
-    <form method="post" class="mt-2 grid gap-2 sm:grid-cols-[1fr_2fr_6rem_auto] sm:items-end" novalidate>{% csrf_token %}<input type="hidden" name="action" value="event">
+    <form method="post" class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_2fr_6rem_auto] sm:items-end" novalidate>{% csrf_token %}<input type="hidden" name="action" value="event">
       {% for field in event_form %}<div><label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>{% endfor %}
       <button class="btn btn-primary" type="submit">Add</button>
     </form>

@@ -1,7 +1,7 @@
 {% extends "football/base.html" %}
 {% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
 {% block content %}
-<div class="container-page grid gap-8 lg:grid-cols-[2fr_3fr]">
+<div class="container-page grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr]">
   <section aria-labelledby="team-h">
     <p class="eyebrow">{% if team.group %}Group {{ team.group }}{% endif %}{% if team.programme %} · {{ team.programme }}{% endif %}</p>
     <h1 id="team-h" class="mt-1 text-3xl">{{ team.name }}</h1>

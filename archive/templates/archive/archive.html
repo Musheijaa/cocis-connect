@@ -9,7 +9,7 @@
   {% if series_list %}
   <section class="mt-8" aria-labelledby="series-h">
     <h2 id="series-h" class="text-xl">Programmes</h2>
-    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {% for s in series_list %}<li class="card"><a class="font-semibold" href="{{ s.get_absolute_url }}">{{ s.name }}</a><p class="text-sm text-slate-600">{{ s.year }} · recap</p></li>{% endfor %}
     </ul>
   </section>
@@ -18,7 +18,7 @@
   {% for year, events in years %}
   <section class="mt-8" aria-labelledby="y-{{ year }}">
     <h2 id="y-{{ year }}" class="text-xl">{{ year }}</h2>
-    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {% for event in events %}
       <li class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
         {% with photo=event.gallery_images.all.0 %}

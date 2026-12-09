@@ -35,7 +35,7 @@
   {% if timeline %}
   <section aria-labelledby="timeline-heading">
     <h2 id="timeline-heading" class="text-xl">{% if is_recap %}How the week went{% else %}Two days, one journey{% endif %}</h2>
-    <ol class="mt-4 grid gap-4 md:grid-cols-2">
+    <ol class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
       {% for event in timeline %}
       <li class="card relative pl-14">
         <span class="absolute left-4 top-4 flex size-8 items-center justify-center rounded-full bg-brand-700 font-bold text-white" aria-hidden="true">{{ forloop.counter }}</span>
@@ -53,7 +53,7 @@
   <section aria-labelledby="winners-heading">
     <h2 id="winners-heading" class="text-xl">Winners</h2>
     {% if winners %}
-    <ul class="mt-4 grid gap-3 md:grid-cols-2">
+    <ul class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
       {% for category, people in winners %}
       <li class="card">
         <p class="eyebrow">{{ category.name }}</p>
@@ -76,7 +76,7 @@
   {% if site_settings.show_sponsorship_bar or site_settings.show_contribution_bar %}
   <section aria-labelledby="progress-heading" class="card">
     <h2 id="progress-heading" class="text-xl">Where we are</h2>
-    <div class="mt-4 grid gap-6 md:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
       {% if site_settings.show_sponsorship_bar %}{% include "programme/partials/progress.html" with p=sponsorship %}{% endif %}
       {% if site_settings.show_contribution_bar %}{% include "programme/partials/progress.html" with p=contributions %}{% endif %}
     </div>

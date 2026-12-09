@@ -5,7 +5,7 @@
 <div class="container-page">
   <p class="eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p>
   <h1 class="mt-2 text-2xl">Contributions: {{ event.title }}</h1>
-  <dl class="mt-4 grid gap-3 sm:grid-cols-4">
+  <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
     <div class="card"><dt class="text-sm text-slate-600">Collected</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.collected|ugx }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Target</dt><dd class="text-xl font-semibold tabular-nums">{{ summary.target|ugx }}</dd></div>
     <div class="card"><dt class="text-sm text-slate-600">Progress</dt><dd class="text-xl font-semibold">{{ summary.percent }}%</dd></div>

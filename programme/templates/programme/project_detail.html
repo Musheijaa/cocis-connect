@@ -23,7 +23,7 @@
   </ul>
   {% endif %}
 
-  <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+  <dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
     <div class="card"><dt class="font-semibold">Team</dt><dd class="mt-1"><ul class="text-slate-700">{% for m in project.member_list %}<li>{{ m }}</li>{% endfor %}</ul></dd></div>
     <div class="card"><dt class="font-semibold">Pitch</dt><dd class="mt-1 text-slate-700">{% if project.pitch_slot %}<time datetime="{{ project.pitch_slot.starts_at|date:'c' }}">{{ project.pitch_slot.starts_at|date:"D j M, H:i" }}</time> EAT · {{ project.pitch_slot.room }}{% else %}Not scheduled{% endif %}</dd></div>
   </dl>

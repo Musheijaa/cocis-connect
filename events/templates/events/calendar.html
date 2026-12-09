@@ -4,7 +4,7 @@
 <div class="container-page">
   <h1 class="text-3xl">{% if series %}{{ series.name }}{% else %}Events{% endif %}</h1>
 
-  <form method="get" class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label="Filter events">
+  <form method="get" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label="Filter events">
     <input type="hidden" name="view" value="{{ filters.view }}">
     {% if filters.month %}<input type="hidden" name="month" value="{{ filters.month }}">{% endif %}
     {% if filters.series %}<input type="hidden" name="series" value="{{ filters.series }}">{% endif %}

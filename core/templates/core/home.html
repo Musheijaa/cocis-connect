@@ -54,7 +54,7 @@
     <a class="see-all" href="{% url 'events:calendar' %}">Full calendar <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
   </div>
   {% if next_events %}
-  <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {% for event in next_events %}<li>{% include "events/partials/event_tile.html" %}</li>{% endfor %}
   </ul>
   {% else %}
@@ -72,7 +72,7 @@
     </div>
     <p class="font-mono text-xs uppercase tracking-widest text-slate-600">{{ pinned_announcements|length }} pinned notice{{ pinned_announcements|length|pluralize }}</p>
   </div>
-  <div class="mt-8 grid gap-6 lg:grid-cols-5">
+  <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-5">
     {% with lead=pinned_announcements.0 %}
     <article class="dot-grid relative isolate flex flex-col overflow-hidden rounded-3xl bg-brand-900 p-7 text-white shadow-xl sm:p-9 lg:col-span-2">
       {% with face=lead.event.face %}{% if face %}

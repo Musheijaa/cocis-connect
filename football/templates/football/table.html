@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container-page">
   <h1 class="section-title">{% if tournament.has_groups %}Group tables{% else %}League table{% endif %}</h1>
-  <div class="mt-6 grid gap-6 lg:grid-cols-2">{% for group, rows in tables %}{% include "football/partials/table.html" %}{% endfor %}</div>
+  <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">{% for group, rows in tables %}{% include "football/partials/table.html" %}{% endfor %}</div>
   <p class="mt-4 text-sm text-slate-700">Win 3 points, draw 1, loss 0. Only full-time results count. Level teams are split by goal difference, then goals scored, then their results against each other.</p>
   <p id="tie-note" class="mt-1 text-sm text-slate-700">* Still level after every tie-breaker: listed by name, and the organisers decide.</p>
 </div>
