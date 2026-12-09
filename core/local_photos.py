@@ -10,6 +10,7 @@ the folder has a photos.json, the seed places each photo where its "use" list sa
     hero:<series slug>          series hero image
     gallery:<event slug>        event gallery
     gallery-series:<series>     series gallery (optional "order"; default 0 = first)
+    news:<announcement-title>   photo of a news item (the title slugified, e.g. news:pitching-slots-announced)
 
 and creates any past events listed under "events" (published, owned by the sample organiser).
 Re-running is safe: nothing is duplicated, and a photo whose file has changed (e.g. a
@@ -173,6 +174,18 @@ def seed_local_photos(stdout=None) -> None:
                     series.hero_image_alt, series.hero_image_credit = alt, credit
                     series.hero_image_credit_url = ""
                     series.save()
+            elif kind == "news":
+                # news:<slugified announcement title>
+                from django.utils.text import slugify
+
+                from events.models import Announcement
+
+                for item in Announcement.objects.all():
+                    if slugify(item.title) == target and (
+                        item.image_alt != alt or changed(item.image)
+                    ):
+                        item.image, item.image_alt = image(), alt
+                        item.save()
             elif kind in ("gallery", "gallery-series"):
                 model = Event if kind == "gallery" else EventSeries
                 owner = model.objects.filter(slug=target).first()

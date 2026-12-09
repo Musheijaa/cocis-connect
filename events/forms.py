@@ -147,9 +147,10 @@ class ReasonForm(forms.Form):
 class AnnouncementForm(forms.ModelForm):
     class Meta:
         model = Announcement
-        fields = ["title", "body", "pinned", "published_at"]
+        fields = ["title", "body", "image", "image_alt", "pinned", "published_at"]
         widgets = {"published_at": DateTimeLocalInput(), "body": forms.Textarea(attrs={"rows": 4})}
         help_texts = {
             "pinned": "Pinned announcements also show on the Home page.",
+            "image": "Optional. Shown in the news list; without one, the event's picture is used.",
             "published_at": "Leave as now to post straight away, or pick a later time (EAT).",
         }

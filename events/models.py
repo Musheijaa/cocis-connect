@@ -372,12 +372,25 @@ class AnnouncementQuerySet(models.QuerySet["Announcement"]):
         return self.filter(published_at__lte=now or timezone.now())
 
 
-class Announcement(TimeStampedModel):
+class Announcement(ImageRenditionsMixin, TimeStampedModel):
+    IMAGE_FIELDS = {"image": "renditions"}
+
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="announcements")
     title = models.CharField(max_length=150)
     body = models.TextField()
     pinned = models.BooleanField(default=False)
     published_at = models.DateTimeField(default=timezone.now)
+    # Optional photo for the news list (Dec 2026); without one the event's picture is used.
+    image = models.ImageField(
+        "photo", upload_to="news/%Y/", blank=True, validators=[validate_image_upload]
+    )
+    image_alt = models.CharField(
+        "photo description",
+        max_length=200,
+        blank=True,
+        help_text="Describe the photo for screen readers (required with a photo).",
+    )
+    renditions = models.JSONField(default=dict, blank=True, editable=False)
 
     objects = AnnouncementQuerySet.as_manager()
 
@@ -386,6 +399,19 @@ class Announcement(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.title
+
+    def clean(self) -> None:
+        if self.image and not self.image_alt.strip():
+            raise ValidationError(
+                {"image_alt": "Describe the photo (alt text) for screen readers."}
+            )
+
+    @property
+    def face(self) -> Face | None:
+        """The news item's own photo, else its event's picture (flyer or cover)."""
+        if self.image:
+            return Face(self.image, self.renditions, self.image_alt)
+        return self.event.face
 
 
 class RSVP(TimeStampedModel):

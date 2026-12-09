@@ -62,6 +62,7 @@ def home(request: HttpRequest) -> HttpResponse:
             Announcement.objects.live(now)
             .filter(pinned=True, event__in=upcoming)
             .select_related("event")
+            .prefetch_related("event__flyers")
             .order_by("-published_at")[:6]
         ),
     }

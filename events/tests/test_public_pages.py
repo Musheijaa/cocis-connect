@@ -228,3 +228,26 @@ def test_slugs_are_unique(organiser):
     a = make_event(organiser, title="Same Title")
     b = make_event(organiser, title="Same Title")
     assert a.slug == "same-title" and b.slug == "same-title-2"
+
+
+def test_home_news_shows_a_photo_per_item(client, career_week, settings, tmp_path):
+    """Each pinned news item shows its own photo, else its event's picture."""
+    from django.core.exceptions import ValidationError
+    from django.core.files.base import ContentFile
+
+    from core.tests.test_local_photos import jpeg
+    from events.models import Announcement
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    fair = career_week.fair_event
+    item = Announcement.objects.create(
+        event=fair, title="Doors open", body="Come early.", pinned=True
+    )
+    item.image.save("doors.jpg", ContentFile(jpeg()), save=False)
+    with pytest.raises(ValidationError):
+        item.full_clean()  # a photo needs alt text
+    item.image_alt = "Students at the door"
+    item.save()
+    assert item.face.alt == "Students at the door" and item.renditions
+    html = client.get(reverse("core:home")).content.decode()
+    assert "Doors open" in html and item.renditions["480"].split("/")[-1] in html

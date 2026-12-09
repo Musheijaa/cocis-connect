@@ -189,7 +189,7 @@ def announcements(request: HttpRequest, slug: str, pk: int | None = None) -> Htt
 
     event = get_object_or_404(Event, slug=slug)
     instance = get_object_or_404(Announcement, pk=pk, event=event) if pk else None
-    form = AnnouncementForm(request.POST or None, instance=instance)
+    form = AnnouncementForm(request.POST or None, request.FILES or None, instance=instance)
     if request.method == "POST" and form.is_valid():
         item = form.save(commit=False)
         item.event = event

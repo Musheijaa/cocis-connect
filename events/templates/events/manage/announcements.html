@@ -3,7 +3,7 @@
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'events_manage:list' %}">My events</a> · <a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p><h1>Announcements</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page max-w-3xl">
-  <form method="post" class="card mt-6" novalidate>{% csrf_token %}
+  <form method="post" class="card mt-6" enctype="multipart/form-data" novalidate>{% csrf_token %}
     <h2 class="text-lg">{% if editing %}Edit “{{ editing.title }}”{% else %}New announcement{% endif %}</h2>
     <div class="mt-3">{% include "core/partials/form.html" %}</div>
     <button class="btn btn-primary" type="submit">{% if editing %}Save{% else %}Post{% endif %}</button>

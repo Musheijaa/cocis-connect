@@ -75,11 +75,19 @@
   <ol class="article-list mt-10">
     {% for a in pinned_announcements %}
     <li>
-      <article>
-        <p class="text-sm text-slate-600"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j F Y" }}</time> · {{ a.event.title }}</p>
-        <h3 class="article-title mt-1"><a href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
-        <p class="article-excerpt">{{ a.body }}</p>
-        <a class="article-more" href="{{ a.event.get_absolute_url }}">View More<span class="sr-only">: {{ a.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      <article class="group grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        {% with face=a.face %}{% if face %}
+        {# The news item's own photo, else its event's picture. Decorative: the title says it all. #}
+        <a class="block overflow-hidden rounded-xl" href="{{ a.event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+          {% picture face.image face.renditions "" sizes="(min-width: 1024px) 360px, (min-width: 640px) 40vw, 100vw" css="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 "|add:face.position %}
+        </a>
+        {% endif %}{% endwith %}
+        <div class="min-w-0">
+          <p class="text-sm text-slate-600"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j F Y" }}</time> · {{ a.event.title }}</p>
+          <h3 class="article-title mt-1"><a href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
+          <p class="article-excerpt">{{ a.body }}</p>
+          <a class="article-more" href="{{ a.event.get_absolute_url }}">View More<span class="sr-only">: {{ a.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+        </div>
       </article>
     </li>
     {% endfor %}
