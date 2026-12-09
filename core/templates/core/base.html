@@ -34,6 +34,7 @@
     {% block header_extra %}{% endblock %}
     <div class="tri-stripe" aria-hidden="true"></div>
   </header>
+  {% block layout %}
   {% block page_hero %}{% endblock %}
 
   {% block messages %}{% include "core/partials/messages.html" %}{% endblock %}
@@ -42,7 +43,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="dot-grid mt-24 bg-brand-900 text-white/85 print:hidden {% block footer_class %}{% endblock %}">
+  {% block footer %}<footer class="dot-grid mt-24 bg-brand-900 text-white/85 print:hidden {% block footer_class %}{% endblock %}">
     <div class="container-page">
       <section class="relative -top-12 grid gap-6 overflow-hidden rounded-3xl bg-brand-700 p-8 shadow-xl sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center" aria-labelledby="footer-cta">
         <div>
@@ -99,7 +100,8 @@
         <ul class="flex gap-4">{% include "core/partials/social_links.html" with link_class="footer-link" icons=True %}</ul>
       </div>
     </div>
-  </footer>
+  </footer>{% endblock footer %}
+  {% endblock layout %}
   <a href="#top" class="back-to-top print:hidden" aria-label="Back to top"><span class="size-5">{% include "core/partials/icon.html" with name="arrow-up" %}</span></a>
   {% block action_bar %}{% endblock %}
   <script src="{% static 'js/header.js' %}" defer></script>

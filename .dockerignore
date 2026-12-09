@@ -8,3 +8,10 @@ staticfiles
 backups
 .env
 local
+
+# Raw photos dropped in the project root never go into the image (keep them in local/).
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+/*.heic
