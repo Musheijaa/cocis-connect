@@ -50,7 +50,7 @@
   function running() { return !userPaused && !hovering; }
   function schedule() {
     clearInterval(timer);
-    timer = running() ? setInterval(function () { show(current + 1, false); }, 6000) : null;
+    timer = running() ? setInterval(function () { show(current + 1, false); }, 3500) : null;
   }
   function setPaused(paused) {
     userPaused = paused;

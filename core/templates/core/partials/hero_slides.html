@@ -5,7 +5,7 @@ reduced motion. Slides after the first load their image just before they are sho
 <div class="pointer-events-none absolute inset-0" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
   <ul class="absolute inset-0 -z-20">
     {% for slide in slides %}
-    <li class="absolute inset-0 transition-opacity duration-1000 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+    <li class="absolute inset-0 transition-opacity duration-700 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
       {% if forloop.first %}
         {% picture slide.image slide.renditions slide.alt_text sizes="100vw" css="h-full w-full object-cover" eager=True %}
       {% else %}
