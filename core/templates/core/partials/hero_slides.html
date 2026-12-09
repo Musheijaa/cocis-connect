@@ -2,8 +2,8 @@
 {% comment %}Home hero photo slideshow. Without JavaScript only the first photo shows.
 WCAG 2.2.2: autoplay can be paused; it stops on hover/focus and when the visitor prefers
 reduced motion. Slides after the first load their image just before they are shown.{% endcomment %}
-<div class="absolute inset-0 -z-10" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
-  <ul class="h-full w-full">
+<div class="pointer-events-none absolute inset-0" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
+  <ul class="absolute inset-0 -z-20">
     {% for slide in slides %}
     <li class="absolute inset-0 transition-opacity duration-1000 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
       {% if forloop.first %}
@@ -14,9 +14,8 @@ reduced motion. Slides after the first load their image just before they are sho
     </li>
     {% endfor %}
   </ul>
-  <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" aria-hidden="true"></div>
-  <div class="absolute left-4 top-24 flex max-w-[calc(100%-2rem)] flex-col items-start gap-3 sm:left-8 md:top-auto md:bottom-32 md:max-w-[45%]">
-    <p class="bg-black/70 px-3 py-1.5 text-sm text-white{% if not slides.0.caption and not slides.0.credit %} hidden{% endif %}" data-slide-caption><span data-caption-text>{{ slides.0.caption }}</span> <span class="text-xs text-white/85" data-credit-text>{% include "core/partials/photo_credit.html" with credit=slides.0.credit url=slides.0.credit_url tag="span" link_css="text-white" %}</span></p>
+  <div class="pointer-events-auto absolute right-4 top-20 z-10 flex max-w-[calc(100%-2rem)] flex-col items-end gap-2 sm:right-6 lg:bottom-16 lg:top-auto lg:max-w-sm">
+    <p class="rounded-lg bg-black/70 px-3 py-1.5 text-right text-xs text-white backdrop-blur-sm{% if not slides.0.caption and not slides.0.credit %} hidden{% endif %}" data-slide-caption><span data-caption-text>{{ slides.0.caption }}</span> <span class="block text-white/80" data-credit-text>{% include "core/partials/photo_credit.html" with credit=slides.0.credit url=slides.0.credit_url tag="span" link_css="text-white" %}</span></p>
     {% if slides|length > 1 %}
     <div class="flex items-center gap-2" data-slide-controls hidden>
       <button type="button" class="slide-btn" data-slide-prev aria-label="Previous photo"><span class="size-5 rotate-180">{% include "core/partials/icon.html" with name="arrow" %}</span></button>

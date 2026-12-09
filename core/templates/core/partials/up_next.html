@@ -1,13 +1,31 @@
-{% comment %}FR-01 / CW-02 Up next. Pass up_next (Event) and up_next_countdown.{% endcomment %}
+{% comment %}FR-01 / CW-02 Up next, styled as a ticket. Pass up_next (Event), up_next_countdown
+and optional up_next_parts (days, hours, minutes) for the countdown tiles.{% endcomment %}
 {% if up_next %}
-<section aria-labelledby="up-next-heading" class="flex gap-5">
-  <div class="date-box"><span class="text-4xl font-bold">{{ up_next.starts_at|date:"d" }}</span><span class="mt-1 text-sm uppercase">{{ up_next.starts_at|date:"M" }}</span></div>
-  <div class="min-w-0">
-    <p class="label-tan">Up next{% if up_next.series %} · {{ up_next.series.name }}{% endif %}</p>
-    <h2 id="up-next-heading" class="mt-1 text-2xl leading-snug sm:text-3xl"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline hover:underline">{{ up_next.title }}</a></h2>
-    <p class="mt-2 text-slate-700"><time datetime="{{ up_next.starts_at|date:'c' }}">{{ up_next.starts_at|date:"D j M Y, H:i" }}</time> EAT · {{ up_next.venue }}</p>
-    {% if up_next_countdown %}<p class="mt-2 font-semibold text-feature" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>{% else %}<p class="mt-2 font-semibold text-feature">Happening now</p>{% endif %}
-    <p class="mt-4"><a class="link-more" href="{{ up_next.get_absolute_url }}">View details<span class="sr-only"> of {{ up_next.title }}</span> <span class="size-6">{% include "core/partials/icon.html" with name="arrow" %}</span></a></p>
+<section aria-labelledby="up-next-heading" class="ticket p-6 [--tear:62%] sm:p-7">
+  <p class="kicker">Up next{% if up_next.series %} · {{ up_next.series.name }}{% endif %}</p>
+  <div class="mt-4 flex gap-4">
+    <div class="date-box"><span class="text-3xl font-extrabold">{{ up_next.starts_at|date:"d" }}</span><span class="mt-1 font-mono text-xs uppercase tracking-widest">{{ up_next.starts_at|date:"M" }}</span></div>
+    <div class="min-w-0">
+      <h2 id="up-next-heading" class="text-xl leading-snug sm:text-2xl"><a href="{{ up_next.get_absolute_url }}" class="text-ink no-underline hover:underline">{{ up_next.title }}</a></h2>
+      <p class="mt-1 text-sm text-slate-700"><time datetime="{{ up_next.starts_at|date:'c' }}">{{ up_next.starts_at|date:"D j M Y, H:i" }}</time> EAT · {{ up_next.venue }}</p>
+    </div>
   </div>
+  <div class="tear my-5" aria-hidden="true"></div>
+  {% if up_next_parts %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="sr-only" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>
+    <ol class="flex gap-2" aria-hidden="true" data-countdown-tiles="{{ up_next.starts_at|date:'c' }}">
+      <li class="count-tile"><b data-part="d">{{ up_next_parts.0 }}</b><span>days</span></li>
+      <li class="count-tile"><b data-part="h">{{ up_next_parts.1 }}</b><span>hrs</span></li>
+      <li class="count-tile"><b data-part="m">{{ up_next_parts.2 }}</b><span>min</span></li>
+    </ol>
+    <a class="link-more" href="{{ up_next.get_absolute_url }}">Details<span class="sr-only"> of {{ up_next.title }}</span> <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+  </div>
+  {% else %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    {% if up_next_countdown %}<p class="font-semibold text-feature" data-countdown="{{ up_next.starts_at|date:'c' }}">{{ up_next_countdown }}</p>{% else %}<p class="font-semibold text-feature">Happening now</p>{% endif %}
+    <a class="link-more" href="{{ up_next.get_absolute_url }}">Details<span class="sr-only"> of {{ up_next.title }}</span> <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+  </div>
+  {% endif %}
 </section>
 {% endif %}

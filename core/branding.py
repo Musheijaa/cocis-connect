@@ -100,9 +100,6 @@ def readable_fill(colour: str) -> tuple[str, str]:
     return fill, "#ffffff"
 
 
-BRAND_FONT = '"Book Antiqua", Palatino, "Palatino Linotype", Georgia, serif'
-
-
 def theme_css(site_settings) -> str:
     """CSS overriding the neutral palette, or '' when branding is off."""
     if not site_settings.branding_enabled:
@@ -125,7 +122,5 @@ def theme_css(site_settings) -> str:
     rules = []
     if colours:
         rules.append(":root{" + ";".join(f"--color-{k}:{v}" for k, v in colours.items()) + "}")
-    # University name typeface from the Makerere branding guidelines (system fonts only).
-    rules.append(f".brand-name{{font-family:{BRAND_FONT}}}")
     # Safe: built only from validated #RRGGBB values and constants above.
     return mark_safe("".join(rules))  # noqa: S308

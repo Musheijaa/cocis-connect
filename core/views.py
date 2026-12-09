@@ -24,7 +24,7 @@ class QuickLink:
 
 def home(request: HttpRequest) -> HttpResponse:
     """FR-01: Up next, featured series, next 6 events, pinned announcements, sponsors by tier."""
-    from events.calendar import countdown_text
+    from events.calendar import countdown_parts, countdown_text
     from events.models import Announcement, Event
     from events.upnext import get_up_next
 
@@ -69,6 +69,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "sponsor_logos": logos_for(featured),
         "up_next": up_next,
         "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
+        "up_next_parts": countdown_parts(up_next.starts_at, now) if up_next else None,
         "featured_series": featured,
         "next_events": list(upcoming.order_by("starts_at")[:6]),
         "pinned_announcements": list(

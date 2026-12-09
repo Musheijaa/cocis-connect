@@ -1,21 +1,21 @@
 {% load media %}
-<article class="group flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-  <div class="relative {% if event.cover_image %}aspect-[3/2]{% else %}aspect-[4/1] sm:aspect-[3/2]{% endif %} bg-brand-50">
+<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0">
+  <div class="relative aspect-[16/10] overflow-hidden bg-brand-900">
     {% if event.cover_image %}
-      {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover" %}
+      {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" %}
     {% else %}
-      <div class="grid h-full place-items-center text-brand-200" aria-hidden="true"><span class="size-10 sm:size-14">{% include "core/partials/icon.html" with name="calendar" %}</span></div>
+      <div class="hero-fallback dot-grid grid h-full place-items-center text-white/40" aria-hidden="true"><span class="size-12">{% include "core/partials/icon.html" with name="calendar" %}</span></div>
     {% endif %}
-    <div class="date-badge absolute left-3 top-3 shadow">
-      <span class="text-xl font-bold">{{ event.starts_at|date:"j" }}</span>
-      <span class="mt-0.5 text-[0.7rem] font-semibold uppercase tracking-wide">{{ event.starts_at|date:"M" }}</span>
+    <div class="date-badge absolute left-3 top-3">
+      <span class="text-xl font-extrabold">{{ event.starts_at|date:"j" }}</span>
+      <span class="mt-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-widest">{{ event.starts_at|date:"M" }}</span>
     </div>
+    <span class="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-white backdrop-blur-sm">{{ event.get_type_display }}</span>
   </div>
-  <div class="flex flex-1 flex-col p-4">
-    <p class="eyebrow">{{ event.get_type_display }}{% if event.series %} · {{ event.series.name }}{% endif %}</p>
-    <h3 class="mt-1 text-lg leading-snug"><a href="{{ event.get_absolute_url }}" class="text-ink after:absolute after:inset-0 group-hover:text-brand-700">{{ event.title }}</a></h3>
-    <p class="mt-1 text-sm text-slate-700"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D j M, H:i" }}</time> EAT</p>
-    <p class="text-sm text-slate-700">{{ event.venue }}</p>
+  <div class="flex flex-1 flex-col p-5">
+    {% if event.series %}<p class="eyebrow">{{ event.series.name }}</p>{% endif %}
+    <h3 class="mt-1 text-lg leading-snug"><a href="{{ event.get_absolute_url }}" class="text-ink no-underline after:absolute after:inset-0 group-hover:text-brand-700">{{ event.title }}</a></h3>
     <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ event.summary }}</p>
+    <p class="mt-auto flex items-center gap-2 pt-4 text-sm text-slate-700"><span class="size-4 shrink-0 text-feature">{% include "core/partials/icon.html" with name="pin" %}</span><span class="truncate"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D j M, H:i" }}</time> EAT · {{ event.venue }}</span></p>
   </div>
 </article>

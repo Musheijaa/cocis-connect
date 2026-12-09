@@ -77,16 +77,14 @@ def test_seed_turns_on_makerere_colours(client):
         s.brand_accent,
         s.brand_dark,
         s.brand_highlight,
-    ) == ("#008642", "#c10e0e", "#3f434b", "#fbca54")
+    ) == ("#008642", "#c10e0e", "#0e2a1c", "#fbca54")
     s.full_clean()  # every seeded colour passes the contrast rules
     html = client.get(reverse("core:home")).content.decode()
-    assert "--color-brand-700:#008642" in html and "--color-brand-900:#3f434b" in html
+    assert "--color-brand-700:#008642" in html and "--color-brand-900:#0e2a1c" in html
     assert "--color-feature:#c10e0e" in html and "--color-highlight:#fbca54" in html
-    assert (
-        '"Book Antiqua"' in html
-        and "&quot;" not in html.split("</style>")[0]
-        and "<img" not in html.split("</header>")[0]
-    )  # no University logo
+    # The site keeps its own typeface; no University logo unless one is uploaded.
+    assert "font-family" not in html.split("</style>")[0].split("<style")[-1]
+    assert "<img" not in html.split("</header>")[0]
 
 
 def test_highlight_colour_must_carry_dark_text():

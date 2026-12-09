@@ -14,5 +14,13 @@
       el.textContent = text(new Date(el.getAttribute("data-countdown")) - new Date());
     });
   }
+  function tiles() {
+    document.querySelectorAll("[data-countdown-tiles]").forEach(function (el) {
+      var s = Math.max(0, Math.floor((new Date(el.getAttribute("data-countdown-tiles")) - new Date()) / 1000));
+      var parts = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60) };
+      el.querySelectorAll("[data-part]").forEach(function (b) { b.textContent = parts[b.getAttribute("data-part")]; });
+    });
+  }
   setInterval(tick, 30000);
+  setInterval(tiles, 15000);
 })();

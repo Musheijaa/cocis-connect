@@ -61,7 +61,7 @@ def shift_month(year: int, month: int, delta: int) -> tuple[int, int]:
 def _ics_escape(text: str) -> str:
     return (
         text.replace("\\", "\\\\")
-        .replace(";", "\;")
+        .replace(";", "\\;")
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
         .replace("\n", "\\n")
@@ -148,3 +148,11 @@ def countdown_text(starts_at: datetime, now: datetime | None = None) -> str:
     else:
         parts = [unit(max(minutes, 1), "minute")]
     return "Starts in " + ", ".join(parts)
+
+
+def countdown_parts(starts_at: datetime, now: datetime) -> tuple[int, int, int] | None:
+    """(days, hours, minutes) until the start, for countdown tiles; None once started."""
+    seconds = int((starts_at - now).total_seconds())
+    if seconds <= 0:
+        return None
+    return seconds // 86400, seconds % 86400 // 3600, seconds % 3600 // 60
