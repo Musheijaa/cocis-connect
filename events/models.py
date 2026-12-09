@@ -346,6 +346,12 @@ class Flyer(ImageRenditionsMixin, TimeStampedModel):
         max_length=300,
         help_text="Say what the flyer says (dates, prices, venue) for screen-reader users.",
     )
+    label = models.CharField(
+        max_length=40,
+        blank=True,
+        help_text="Short name, e.g. 'Installments'. Only the first flyer is shown; the others "
+        "open from a 'See the … flyer' button.",
+    )
     order = models.PositiveSmallIntegerField(default=0)
     renditions = models.JSONField(default=dict, blank=True, editable=False)
 

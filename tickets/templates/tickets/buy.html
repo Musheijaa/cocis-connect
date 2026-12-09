@@ -8,7 +8,7 @@
   <input type="hidden" name="step" value="quantities">
   <section class="{% if flyers %}bg-gradient-to-br from-[#2a0405] via-[#170203] to-brand-900{% else %}dot-grid bg-brand-900{% endif %} pb-14 pt-10 text-white" aria-labelledby="tickets-heading">
     <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 sm:px-6 {% if flyers %}lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]{% endif %}">
-    {% if flyers %}<div class="order-last lg:order-first lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True stack=True %}</div>{% endif %}
+    {% if flyers %}<div class="order-last lg:order-first lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True %}</div>{% endif %}
     <div>
       <p class="kicker !text-highlight before:!bg-highlight"><a class="text-highlight no-underline hover:underline" href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
       <h1 id="tickets-heading" class="mt-3 text-4xl text-white sm:text-5xl">Tickets</h1>

@@ -15,7 +15,7 @@
   <section aria-labelledby="dinner-tickets" class="-mx-4 rounded-none bg-gradient-to-br from-[#2a0405] via-[#170203] to-brand-900 px-4 py-10 text-white sm:mx-0 sm:rounded-3xl sm:px-8 lg:py-12">
     <div class="grid items-start gap-10 {% if flyers and ticket_types %}lg:grid-cols-2{% endif %}">
       {% if flyers %}
-      <div class="lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True stack=True %}</div>
+      <div class="lg:sticky lg:top-24">{% include "events/partials/flyers.html" with dark=True %}</div>
       {% endif %}
       {% if ticket_types %}
       <div>

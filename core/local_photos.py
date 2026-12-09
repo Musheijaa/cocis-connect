@@ -12,7 +12,8 @@ the folder has a photos.json, the seed places each photo where its "use" list sa
     gallery-series:<series>     series gallery (optional "order"; default 0 = first)
 
 and creates any past events listed under "events" (published, owned by the sample organiser).
-Re-running is safe: nothing is duplicated. Without the folder this step does nothing.
+Re-running is safe: nothing is duplicated, and a photo whose file has changed (e.g. a
+better-quality original) replaces the stored copy. Without the folder this step does nothing.
 """
 
 from __future__ import annotations
@@ -90,6 +91,14 @@ def seed_local_photos(stdout=None) -> None:
         def image() -> ContentFile:
             return ContentFile(path.read_bytes(), name=row["file"])  # noqa: B023
 
+        def changed(stored) -> bool:
+            """True when the file in the folder differs from the stored copy (e.g. a sharper
+            original replaced a WhatsApp copy), so the new one is uploaded."""
+            try:
+                return not stored or stored.size != path.stat().st_size  # noqa: B023
+            except (OSError, ValueError):
+                return True
+
         for use in row.get("use", []):
             kind, _, target = use.partition(":")
             if kind == "slide":
@@ -99,13 +108,15 @@ def seed_local_photos(stdout=None) -> None:
                     HeroSlide.objects.create(
                         image=image(), alt_text=alt, caption=caption, credit=credit, order=slides
                     )
-                elif slide.order != slides:
-                    slide.order = slides
-                    slide.save(update_fields=["order"])
+                else:
+                    if changed(slide.image):
+                        slide.image = image()
+                    slide.order, slide.caption = slides, caption
+                    slide.save()
                 local_slides.append(alt)
             elif kind == "cover":
                 event = Event.objects.filter(slug=target).first()
-                if event and event.cover_image_alt != alt:
+                if event and (event.cover_image_alt != alt or changed(event.cover_image)):
                     event.cover_image = image()
                     event.cover_image_alt, event.cover_image_credit = alt, credit
                     event.cover_image_credit_url = ""
@@ -116,16 +127,19 @@ def seed_local_photos(stdout=None) -> None:
                     continue
                 flyer = Flyer.objects.filter(event=event, image__contains=path.stem).first()
                 flyer = flyer or Flyer.objects.filter(event=event, alt_text=alt).first()
+                label, order = row.get("label", ""), row.get("order", 0)
                 if flyer is None:
                     Flyer.objects.create(
-                        event=event, image=image(), alt_text=alt, order=row.get("order", 0)
+                        event=event, image=image(), alt_text=alt, label=label, order=order
                     )
                 else:
-                    flyer.alt_text, flyer.order = alt, row.get("order", 0)
+                    if changed(flyer.image):
+                        flyer.image = image()
+                    flyer.alt_text, flyer.label, flyer.order = alt, label, order
                     flyer.save()
             elif kind == "hero":
                 series = EventSeries.objects.filter(slug=target).first()
-                if series and series.hero_image_alt != alt:
+                if series and (series.hero_image_alt != alt or changed(series.hero_image)):
                     series.hero_image = image()
                     series.hero_image_alt, series.hero_image_credit = alt, credit
                     series.hero_image_credit_url = ""
@@ -147,9 +161,11 @@ def seed_local_photos(stdout=None) -> None:
                         order=order,
                         **{key: owner},
                     )
-                elif photo.order != order:
-                    photo.order = order
-                    photo.save(update_fields=["order"])
+                else:
+                    if changed(photo.image):
+                        photo.image = image()
+                    photo.order, photo.caption = order, caption
+                    photo.save()
     # Own photos lead the slideshow: the others follow.
     for s in HeroSlide.objects.filter(order__lt=100).exclude(alt_text__in=local_slides):
         s.order += 100

@@ -1,15 +1,26 @@
-{% load media %}{% comment %}An event's flyers, shown whole (never cropped); each opens full size.
-Pass flyers (list of Flyer), optional dark=True for a dark band and stack=True to keep them
-in one column (beside other content).{% endcomment %}
+{% load media %}{% comment %}An event's flyers. The first is shown whole (never cropped) and opens
+full size; any others (e.g. the installments flyer) stay folded behind a "See the … flyer"
+button until asked for. Pass flyers (list of Flyer) and optional dark=True for a dark band.{% endcomment %}
 {% if flyers %}
-<ul class="grid items-start {% if flyers|length > 1 %}{% if stack %}grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-1{% else %}gap-5 sm:grid-cols-2{% endif %}{% else %}gap-5{% endif %}">
+<div class="space-y-4">
   {% for f in flyers %}
-  <li>
+  {% if forloop.first %}
     <a href="{{ f.image.url }}" class="group block overflow-hidden rounded-2xl no-underline shadow-xl ring-1 {% if dark %}ring-white/15{% else %}ring-black/10{% endif %}" target="_blank" rel="noopener">
-      {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 520px, (min-width: 640px) 50vw, 100vw" css="h-auto w-full transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" %}
+      {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 480px, 100vw" css="h-auto w-full transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" %}
       <span class="sr-only"> (opens the full-size flyer)</span>
     </a>
-  </li>
+  {% else %}
+    <details class="group/fly overflow-hidden rounded-2xl {% if dark %}bg-white/10 ring-1 ring-white/15{% else %}bg-white ring-1 ring-slate-200{% endif %}">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <span class="inline-flex items-center gap-2"><span class="size-5 {% if dark %}text-highlight{% else %}text-feature{% endif %}" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>See the {% if f.label %}{{ f.label|lower }} {% endif %}flyer</span>
+        <span class="size-5 transition group-open/fly:rotate-180" aria-hidden="true">{% include "core/partials/icon.html" with name="chevron-down" %}</span>
+      </summary>
+      <a href="{{ f.image.url }}" class="block no-underline" target="_blank" rel="noopener">
+        {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 480px, 100vw" css="h-auto w-full" %}
+        <span class="sr-only"> (opens the full-size flyer)</span>
+      </a>
+    </details>
+  {% endif %}
   {% endfor %}
-</ul>
+</div>
 {% endif %}

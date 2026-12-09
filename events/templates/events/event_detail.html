@@ -20,7 +20,7 @@
     {% if flyers %}
     {# The flyer is the event's face: shown whole beside the details, never cropped. #}
     <div class="container-page grid items-start gap-8 pt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div class="lg:sticky lg:top-24">{% include "events/partials/flyers.html" with stack=True %}</div>
+      <div class="lg:sticky lg:top-24">{% include "events/partials/flyers.html" %}</div>
     {% elif event.cover_image %}
     <div class="mx-auto max-w-5xl">
       {% picture event.cover_image event.cover_renditions event.cover_image_alt sizes="(min-width: 1024px) 1024px, 100vw" css="aspect-[2/1] w-full object-cover sm:rounded-b-lg" eager=True %}

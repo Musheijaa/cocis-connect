@@ -24,12 +24,12 @@ class AnnouncementInline(admin.StackedInline):
 class FlyerInline(admin.TabularInline):
     model = Flyer
     extra = 0
-    fields = ("image", "alt_text", "order")
+    fields = ("image", "label", "alt_text", "order")
 
 
 @admin.register(Flyer)
 class FlyerAdmin(admin.ModelAdmin):
-    list_display = ("event", "alt_text", "order")
+    list_display = ("event", "label", "order")
     list_filter = ("event",)
 
 

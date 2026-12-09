@@ -88,3 +88,44 @@ def test_flyers_are_added_once_and_shown(settings, tmp_path, client, organiser):
     assert event.flyers.count() == 1
     page = client.get(event.get_absolute_url()).content.decode()
     assert 'alt="Tickets 120K"' in page  # the flyer is the page's header image
+
+
+def test_a_better_file_replaces_the_stored_copy(settings, tmp_path, organiser, approver):
+    settings.LOCAL_PHOTOS_DIR = str(tmp_path)
+    (tmp_path / "photos.json").write_text(
+        json.dumps({"photos": [{"file": "a.jpg", "alt": "A lab", "use": ["slide"]}]})
+    )
+    (tmp_path / "a.jpg").write_bytes(jpeg())
+    seed_local_photos()
+    first = HeroSlide.objects.get().image.name
+    buf = BytesIO()
+    Image.new("RGB", (400, 300), "blue").save(buf, "JPEG")  # sharper original, new size
+    (tmp_path / "a.jpg").write_bytes(buf.getvalue())
+    seed_local_photos()
+    slide = HeroSlide.objects.get()
+    assert slide.image.name != first and slide.image.size == len(buf.getvalue())
+    seed_local_photos()  # unchanged now: kept as is
+    assert HeroSlide.objects.get().image.name == slide.image.name
+
+
+def test_only_the_first_flyer_shows_the_rest_open_on_request(client, organiser):
+    from django.core.files.base import ContentFile
+
+    from events.models import Flyer
+    from events.tests.factories import make_event
+
+    event = make_event(organiser, title="Dinner")
+    for order, label in ((1, "Tickets"), (2, "Installments")):
+        Flyer.objects.create(
+            event=event,
+            image=ContentFile(jpeg(), name=f"{label}.jpg"),
+            alt_text=f"{label} flyer text",
+            label=label,
+            order=order,
+        )
+    page = client.get(event.get_absolute_url()).content.decode()
+    button = page.index("See the installments flyer")  # inside <details>, closed by default
+    folded = page.rindex("<details", 0, button)
+    assert page.index('alt="Tickets flyer text"') < folded
+    assert "<details open" not in page[folded : folded + 20]
+    assert page.index('alt="Installments flyer text"') > button
