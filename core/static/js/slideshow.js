@@ -1,4 +1,4 @@
-// Home hero slideshow: fades between photos every 6 s. Pause/play, previous/next and dot
+// Home hero slideshow: fades between photos every 2 s (waits if the next photo hasn't loaded). Pause/play, previous/next and dot
 // buttons; pauses on hover or keyboard focus; never autoplays for reduced-motion users.
 (function () {
   var root = document.querySelector("[data-slideshow]");
@@ -11,6 +11,8 @@
   var creditText = caption.querySelector("[data-credit-text]");
   var toggle = root.querySelector("[data-slide-toggle]");
   var dots = root.querySelectorAll("[data-slide-dot]");
+  var counter = root.querySelector("[data-slide-count]");
+  var INTERVAL = 2000;
   var hero = root.closest("section") || root;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var current = 0, timer = null, userPaused = reduce, hovering = false;
@@ -26,7 +28,8 @@
   function show(i, announce) {
     i = (i + slides.length) % slides.length;
     load(i);
-    load((i + 1) % slides.length); // fetch the next photo ahead of time
+    load((i + 1) % slides.length); // fetch the next two photos ahead of time
+    load((i + 2) % slides.length);
     slides.forEach(function (s, n) {
       s.classList.toggle("opacity-0", n !== i);
       if (n === i) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
@@ -34,6 +37,7 @@
     dots.forEach(function (d, n) {
       if (n === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
     });
+    if (counter) counter.textContent = (i + 1) + " / " + slides.length;
     var d = slides[i].dataset, text = d.caption || "", credit = d.credit || "";
     captionText.textContent = text;
     creditText.textContent = "";
@@ -47,10 +51,17 @@
     caption.setAttribute("aria-live", announce ? "polite" : "off");
     current = i;
   }
+  // Auto-advance only once the next photo is ready, so slow connections never fade to blank.
+  function advance() {
+    var next = (current + 1) % slides.length, img = slides[next].querySelector("img");
+    load(next);
+    if (img && !img.complete) return;
+    show(next, false);
+  }
   function running() { return !userPaused && !hovering; }
   function schedule() {
     clearInterval(timer);
-    timer = running() ? setInterval(function () { show(current + 1, false); }, 3500) : null;
+    timer = running() ? setInterval(advance, INTERVAL) : null;
   }
   function setPaused(paused) {
     userPaused = paused;

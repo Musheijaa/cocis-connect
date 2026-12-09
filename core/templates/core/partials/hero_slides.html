@@ -5,7 +5,7 @@ reduced motion. Slides after the first load their image just before they are sho
 <div class="pointer-events-none absolute inset-0" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
   <ul class="absolute inset-0 -z-20">
     {% for slide in slides %}
-    <li class="absolute inset-0 transition-opacity duration-700 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+    <li class="absolute inset-0 transition-opacity duration-500 {% if not forloop.first %}opacity-0{% endif %}" data-slide data-caption="{{ slide.caption }}" data-credit="{{ slide.credit }}" data-credit-url="{{ slide.credit_url }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
       {% if forloop.first %}
         {% picture slide.image slide.renditions slide.alt_text sizes="100vw" css="h-full w-full object-cover" eager=True %}
       {% else %}
@@ -21,9 +21,14 @@ reduced motion. Slides after the first load their image just before they are sho
       <button type="button" class="slide-btn" data-slide-prev aria-label="Previous photo"><span class="size-5 rotate-180">{% include "core/partials/icon.html" with name="arrow" %}</span></button>
       <button type="button" class="slide-btn" data-slide-toggle aria-label="Pause slideshow"><span class="size-5" data-icon-pause>{% include "core/partials/icon.html" with name="pause" %}</span><span class="hidden size-5" data-icon-play>{% include "core/partials/icon.html" with name="play" %}</span></button>
       <button type="button" class="slide-btn" data-slide-next aria-label="Next photo"><span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></button>
+      {% if slides|length <= 8 %}
       <ol class="ml-1 flex" aria-label="Choose a photo">
         {% for slide in slides %}<li><button type="button" class="slide-dot" data-slide-dot="{{ forloop.counter0 }}" aria-label="Photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}><span></span></button></li>{% endfor %}
       </ol>
+      {% else %}
+      {# Too many photos for dots: a counter instead. #}
+      <p class="ml-1 min-w-16 rounded-full bg-black/60 px-3 py-1.5 text-center font-mono text-xs text-white tabular-nums backdrop-blur-sm" data-slide-count aria-hidden="true">1 / {{ slides|length }}</p>
+      {% endif %}
     </div>
     {% endif %}
   </div>

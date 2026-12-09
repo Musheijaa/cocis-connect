@@ -13,6 +13,9 @@ from .models import HeroSlide, SiteSettings
 from .permissions import committee_member, require
 
 
+MAX_SLIDES = 40
+
+
 def home(request: HttpRequest) -> HttpResponse:
     """FR-01: Up next, featured series, next 6 events, pinned announcements, sponsors by tier."""
     from events.calendar import countdown_parts, countdown_text
@@ -45,7 +48,8 @@ def home(request: HttpRequest) -> HttpResponse:
         if ticketed is not None:
             hero_ticket_url = reverse("tickets:buy", args=[ticketed.slug])
     context = {
-        "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:8]),
+        # Only the first photo loads with the page; the rest load one by one as they show.
+        "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:MAX_SLIDES]),
         "hero_ticket_url": hero_ticket_url,
         "bento": bento(featured, now),
         "presented_by": presented_by(featured),

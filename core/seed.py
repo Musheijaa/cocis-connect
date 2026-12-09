@@ -56,6 +56,15 @@ SLIDE_FILES = [
     "central-teaching-facility-makerere.jpg",
     "makerere-university-graduation-2024-15.jpg",
     "basketball-game-at-makerere-university.jpg",
+    "makerere-university-graduation-2024-01.jpg",
+    "convent-1.jpg",
+    "college-of-humanities-and-social-sciences-arts-quadrangle.jpg",
+    "volley-ball-game-going-on-at-makerere-university-sports-grou.jpg",
+    "makerere-university-graduation-2024-30.jpg",
+    "football-match-at-makerere-university-play-ground.jpg",
+    "makerere-university-campus-entrance-road.jpg",
+    "sports-at-makerere-university.jpg",
+    "jogging-at-makerere-university-sports-grounds.jpg",
 ]
 EVENT_COVERS = {
     "career-fair-2027": "trying-to-upload-article-at-luganda-wikipedia-convent-2015.jpg",
@@ -84,9 +93,11 @@ def seed_photos(stdout=None) -> None:
     credits = photo_credits()
     # Earlier dev databases had generated placeholder slides; swap them for the photos.
     HeroSlide.objects.filter(caption__endswith="(sample photo)").delete()
-    if not HeroSlide.objects.exists():
-        for order, name in enumerate(SLIDE_FILES, start=1):
-            c = credits[name]
+    # Every photo is a slide; ones added to SLIDE_FILES later are added to existing databases.
+    new_db = not HeroSlide.objects.exists()
+    for order, name in enumerate(SLIDE_FILES, start=1):
+        c = credits[name]
+        if new_db or not HeroSlide.objects.filter(alt_text=c["alt"]).exists():
             HeroSlide.objects.create(
                 image=photo_file(name),
                 alt_text=c["alt"],

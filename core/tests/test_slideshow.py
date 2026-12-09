@@ -28,6 +28,7 @@ def test_home_slideshow_loads_only_the_first_photo_up_front(client):
     # Controls stay hidden without JavaScript; a pause button is provided (WCAG 2.2.2).
     assert "data-slide-controls hidden" in html and 'aria-label="Pause slideshow"' in html
     assert "js/slideshow.js" in html
+    assert "data-slide-count" in html and "data-slide-dot" not in html  # >8 photos: a counter
 
 
 def test_inactive_slides_are_not_shown_and_no_slides_means_no_script(client):
