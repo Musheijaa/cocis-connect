@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "core/manage/base.html" %}
 {% block title %}{{ team.name }} · {{ tournament.name }}{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'football_manage:dashboard' tournament.year %}">{{ tournament.name }}</a></p><h1>{{ team.name }}</h1></div></section>{% endblock %}
 {% block content %}

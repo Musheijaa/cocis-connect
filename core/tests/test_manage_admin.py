@@ -1,0 +1,69 @@
+"""Admin area (/manage/): the sidebar and overview show each role only its own parts."""
+
+from __future__ import annotations
+
+import pytest
+from django.urls import reverse
+
+from core.manage_stats import greeting_name
+
+pytestmark = pytest.mark.django_db
+MANAGE = "/manage/"
+
+
+def page(client, user) -> str:
+    client.force_login(user)
+    response = client.get(MANAGE)
+    assert response.status_code == 200
+    return response.content.decode()
+
+
+def test_student_cannot_open_manage(client, student):
+    client.force_login(student)
+    assert client.get(MANAGE).status_code in (302, 403)
+
+
+def test_organiser_sees_events_but_not_money_or_approvals(client, organiser):
+    html = page(client, organiser)
+    assert reverse("events_manage:list") in html
+    assert "Your events" in html
+    assert reverse("payments_manage:dashboard") not in html
+    assert reverse("events_manage:approvals") not in html
+    assert "Payments to confirm" not in html
+    assert "Recent activity" not in html
+
+
+def test_treasurer_sees_money(client, treasurer):
+    html = page(client, treasurer)
+    assert "Payments to confirm" in html
+    assert "Money received, last 14 days" in html
+    assert reverse("payments_manage:donations") in html
+    assert reverse("events_manage:approvals") not in html
+    assert reverse("admin:index") not in html
+
+
+def test_approver_sees_queue_not_money(client, approver):
+    html = page(client, approver)
+    assert "Waiting for your approval" in html
+    assert reverse("events_manage:approvals") in html
+    assert reverse("payments_manage:dashboard") not in html
+    assert reverse("events_manage:create") not in html
+
+
+def test_super_admin_sees_people_and_activity(client, super_admin):
+    html = page(client, super_admin)
+    assert "Recent activity" in html
+    assert reverse("admin:index") in html
+
+
+def test_every_manage_page_uses_admin_layout(client, organiser):
+    client.force_login(organiser)
+    html = client.get(reverse("events_manage:list")).content.decode()
+    assert 'class="manage-shell"' in html
+    assert 'aria-current="page"' in html
+
+
+def test_greeting_skips_titles():
+    assert greeting_name("Dr Amina Approver") == "Amina"
+    assert greeting_name("Prof. Okello") == "Okello"
+    assert greeting_name("") == "there"

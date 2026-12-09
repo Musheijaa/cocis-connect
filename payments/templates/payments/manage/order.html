@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "core/manage/base.html" %}
 {% load ugx %}
 {% block title %}{{ order.reference }} · Payments{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'payments_manage:dashboard' %}">Payments</a></p><h1>Order <span class="font-mono">{{ order.reference }}</span></h1></div></section>{% endblock %}

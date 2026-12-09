@@ -1,0 +1,262 @@
+"""The admin sidebar (/manage/): sections and links for the signed-in user's roles only, with
+counters for work waiting on them. Every link is also permission-checked by its view."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from django.http import HttpRequest
+from django.urls import reverse
+
+from accounts.roles import Role, has_role, is_super_admin
+
+
+@dataclass
+class NavItem:
+    label: str
+    url: str
+    icon: str
+    # View names ("namespace:name") or namespaces ("namespace:") that mark the item active.
+    match: tuple[str, ...] = ()
+    badge: int = 0
+    external: bool = False
+    active: bool = False
+
+
+@dataclass
+class NavSection:
+    title: str
+    items: list[NavItem] = field(default_factory=list)
+
+
+def _is_active(item: NavItem, view_name: str, path: str) -> bool:
+    if item.url == path:
+        return True
+    for m in item.match:
+        if m.endswith(":") and view_name.startswith(m):
+            return True
+        if m.endswith("/") and path.startswith(m):
+            return True
+        if view_name == m:
+            return True
+    return False
+
+
+def build_nav(request: HttpRequest) -> list[NavSection]:
+    from archive.permissions import can_view_impact
+    from events.models import Event, EventSeries
+    from programme.permissions import can_manage_dinner, can_manage_fair
+    from sponsors.models import SponsorEnquiry
+    from tickets.models import PaymentNotice
+
+    user: Any = request.user
+    organiser = has_role(user, Role.ORGANISER)
+    treasurer = has_role(user, Role.TREASURER)
+    approver = has_role(user, Role.APPROVER)
+    admin = is_super_admin(user)
+    sections: list[NavSection] = [
+        NavSection("", [NavItem("Overview", reverse("core:manage"), "grid", ("core:manage",))])
+    ]
+
+    events = NavSection("Events")
+    if organiser:
+        events.items += [
+            NavItem(
+                "My events",
+                reverse("events_manage:list"),
+                "calendar",
+                (
+                    "events_manage:list",
+                    "events_manage:edit",
+                    "events_manage:announcements",
+                    "events_manage:attendees",
+                    "tickets_manage:checkin",
+                    "elections_manage:",
+                    "archive_manage:event_gallery",
+                ),
+            ),
+            NavItem(
+                "New event", reverse("events_manage:create"), "plus", ("events_manage:create",)
+            ),
+        ]
+    if approver:
+        events.items.append(
+            NavItem(
+                "Approvals",
+                reverse("events_manage:approvals"),
+                "shield",
+                ("events_manage:approvals", "events_manage:reject"),
+                badge=Event.objects.filter(status=Event.Status.PENDING).count(),
+            )
+        )
+    if events.items:
+        sections.append(events)
+
+    for series in EventSeries.objects.filter(kind=EventSeries.Kind.CAREER_WEEK).select_related(
+        "fair_event", "dinner_event"
+    ):
+        fair, dinner = can_manage_fair(user, series), can_manage_dinner(user, series)
+        if not (fair or dinner):
+            continue
+        cw = NavSection(series.name.replace("CoCIS ", ""))
+        prefix = f"/manage/career-week/{series.slug}/"
+        if fair:
+            cw.items += [
+                NavItem(
+                    "Fair projects",
+                    reverse("programme_manage:projects", args=[series.slug]),
+                    "briefcase",
+                    (prefix + "projects/",),
+                ),
+                NavItem(
+                    "Pitching schedule",
+                    reverse("programme_manage:pitch_slots", args=[series.slug]),
+                    "calendar",
+                    (prefix + "pitch-slots/",),
+                ),
+                NavItem(
+                    "Exhibitors",
+                    reverse("programme_manage:exhibitors", args=[series.slug]),
+                    "handshake",
+                    (prefix + "exhibitors/",),
+                ),
+            ]
+        if dinner:
+            cw.items.append(
+                NavItem(
+                    "Awards",
+                    reverse("programme_manage:awards", args=[series.slug]),
+                    "trophy",
+                    (prefix + "awards/",),
+                )
+            )
+        sections.append(cw)
+
+    from core.views import _managed_tournaments
+
+    tournaments = _managed_tournaments(user)
+    if tournaments:
+        sections.append(
+            NavSection(
+                "Football",
+                [
+                    NavItem(
+                        t.name.replace("CoCIS ", ""),
+                        reverse("football_manage:dashboard", args=[t.year]),
+                        "trophy",
+                        (f"/manage/football/{t.year}/",),
+                    )
+                    for t in tournaments
+                ],
+            )
+        )
+
+    if treasurer:
+        money = NavSection(
+            "Money",
+            [
+                NavItem(
+                    "Payments",
+                    reverse("payments_manage:dashboard"),
+                    "ticket",
+                    ("payments_manage:dashboard", "payments_manage:order"),
+                    badge=PaymentNotice.objects.filter(status=PaymentNotice.Status.PENDING).count(),
+                ),
+                NavItem(
+                    "Donations",
+                    reverse("payments_manage:donations"),
+                    "heart",
+                    ("payments_manage:donations",),
+                ),
+                NavItem(
+                    "Ticket types",
+                    reverse("tickets_manage:ticket_types"),
+                    "cog",
+                    ("tickets_manage:",),
+                ),
+                NavItem(
+                    "Sponsorships",
+                    reverse("sponsors_manage:list"),
+                    "handshake",
+                    (
+                        "sponsors_manage:list",
+                        "sponsors_manage:sponsorship_create",
+                        "sponsors_manage:sponsorship_edit",
+                        "sponsors_manage:sponsor_create",
+                        "sponsors_manage:sponsor_edit",
+                    ),
+                ),
+                NavItem(
+                    "Enquiries",
+                    reverse("sponsors_manage:enquiries"),
+                    "inbox",
+                    ("sponsors_manage:enquiries",),
+                    badge=SponsorEnquiry.objects.filter(handled=False).count(),
+                ),
+            ],
+        )
+        target = (
+            Event.objects.filter(contribution_target_ugx__isnull=False)
+            .order_by("starts_at")
+            .first()
+        )
+        if target:
+            money.items.insert(
+                2,
+                NavItem(
+                    "Contributions",
+                    reverse("payments_manage:contributions", args=[target.slug]),
+                    "chart",
+                    ("payments_manage:contributions",),
+                ),
+            )
+        sections.append(money)
+
+    if can_view_impact(user):
+        sections.append(
+            NavSection(
+                "Reports",
+                [
+                    NavItem(
+                        "Impact reports",
+                        reverse("archive_manage:impact_index"),
+                        "chart",
+                        (
+                            "archive_manage:impact_index",
+                            "archive_manage:impact_event",
+                            "archive_manage:impact_series",
+                        ),
+                    )
+                ],
+            )
+        )
+
+    if admin:
+        sections.append(
+            NavSection(
+                "Site",
+                [
+                    NavItem(
+                        "Users and roles",
+                        reverse("admin:accounts_user_changelist"),
+                        "users",
+                        external=True,
+                    ),
+                    NavItem(
+                        "Site settings",
+                        reverse("admin:core_sitesettings_changelist"),
+                        "cog",
+                        external=True,
+                    ),
+                    NavItem("Django admin", reverse("admin:index"), "shield", external=True),
+                ],
+            )
+        )
+
+    match = getattr(request, "resolver_match", None)
+    view_name = match.view_name if match else ""
+    for section in sections:
+        for item in section.items:
+            item.active = _is_active(item, view_name, request.path)
+    return sections

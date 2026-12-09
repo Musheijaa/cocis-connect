@@ -184,6 +184,36 @@
       radial-gradient(circle var(--r) at 100% var(--tear, 50%), #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
   }
   .tear { @apply border-t-2 border-dashed border-slate-300; }
+  /* ---- Admin layout (/manage/, core/manage/base.html) -------------------------------
+     Denser type than the public site (tables and forms), same fonts and colours. */
+  .manage-shell { @apply grid min-h-[calc(100svh-4.75rem)] grid-cols-1 bg-[#f4f6f5] lg:grid-cols-[17rem_minmax(0,1fr)]; font-size: 16.5px; line-height: 1.6; }
+  .manage-side { @apply hidden border-r border-slate-200 bg-white px-3 py-6 lg:sticky lg:top-[4.75rem] lg:block lg:h-[calc(100svh-4.75rem)] lg:overflow-y-auto; }
+  .manage-section { @apply mb-1 px-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500; }
+  .manage-link { @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] text-slate-700 no-underline transition hover:bg-slate-100 hover:text-ink hover:no-underline; }
+  .manage-link.is-active { @apply bg-brand-50 font-semibold text-brand-800; }
+  .manage-link.is-active::before { content: ""; @apply absolute inset-y-1.5 left-0 w-1 rounded-full bg-brand-700; }
+  .manage-badge { @apply rounded-full bg-feature px-2 py-0.5 text-xs font-bold leading-none text-white; }
+  .manage-main { @apply flex min-w-0 flex-col; }
+  .manage-content { @apply flex-1 pb-12; }
+  .manage-phone-menu { @apply mx-4 mt-4 rounded-xl border border-slate-200 bg-white p-3 lg:hidden; }
+  .manage-phone-menu > summary { @apply flex cursor-pointer list-none items-center gap-2 font-semibold text-ink; }
+  .manage-foot { @apply flex flex-wrap justify-between gap-2 border-t border-slate-200 px-6 py-4 pr-24 text-sm text-slate-600 lg:px-10 lg:pr-24; }
+  /* Page titles: a compact header in the main column instead of the public green band. */
+  .manage-main .page-hero { @apply bg-transparent text-ink; }
+  .manage-main .page-hero-inner { @apply max-w-none px-4 pb-2 pt-6 sm:px-6 lg:px-10 lg:pt-8; min-height: 0; }
+  .manage-main .page-hero h1 { @apply text-ink; font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+  .manage-main .page-hero-eyebrow { @apply text-slate-600; }
+  .manage-main .page-hero-eyebrow a { @apply text-brand-700; }
+  .manage-main .container-page { @apply mx-0 max-w-[90rem] px-4 sm:px-6 lg:px-10; }
+  .manage-main h2 { font-size: 1.5rem; }
+  .manage-main .card h2, .manage-main .card h3 { font-size: 1.2rem; }
+  /* Overview tiles */
+  .stat { @apply flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .stat-label { @apply flex items-center gap-2 text-sm font-medium text-slate-600; }
+  .stat-value { @apply mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink; font-family: var(--ds-font-body); }
+  .stat-note { @apply mt-1 text-sm text-slate-600; }
+  .stat-urgent { @apply border-feature/40 bg-[#fff5f6]; }
+
   /* Installment ticket reveal (tickets/partials/reveal_ticket.html): bands unveil as money
      is confirmed; the newest band plays the unveil once per page load. */
   .reveal-ticket {
@@ -289,7 +319,13 @@
   .site-header--overlay .tri-stripe { @apply opacity-0; }
   .site-header--overlay.is-solid { @apply fixed bg-brand-900/95 bg-none shadow-md backdrop-blur; }
   .site-header--overlay.is-solid .tri-stripe { @apply opacity-100; }
-  .nav-link { @apply whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-medium text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline; }
+  /* Nav links: a gold underline grows from the centre on hover/focus and stays under the
+     current section; the text brightens on a soft highlight. */
+  .nav-link { @apply relative whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-medium text-white/85 no-underline transition-colors duration-200 hover:bg-white/10 hover:text-white hover:no-underline focus-visible:text-white; }
+  .nav-link::after { content: ""; @apply pointer-events-none absolute inset-x-3 bottom-1 h-0.5 origin-center scale-x-0 rounded-full bg-highlight transition-transform duration-300 ease-out; }
+  .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current="page"]::after { @apply scale-x-100; }
+  .nav-link[aria-current="page"] { @apply text-white; }
+  @media (prefers-reduced-motion: reduce) { .nav-link, .nav-link::after { transition: none; } }
   .back-to-top { @apply fixed bottom-5 right-5 z-30 hidden size-11 place-items-center rounded-full bg-ink text-white shadow-lg ring-2 ring-highlight no-underline hover:bg-brand-700 md:grid; }
 
   /* Quick actions: pill tiles under the hero. */

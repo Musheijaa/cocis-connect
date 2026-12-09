@@ -1,0 +1,24 @@
+{% comment %}Admin sidebar links (core.manage_nav). Pass nav.{% endcomment %}
+{% for section in nav %}
+<div class="{% if not forloop.first %}mt-6{% endif %}">
+  {% if section.title %}<p class="manage-section">{{ section.title }}</p>{% endif %}
+  <ul class="space-y-0.5">
+    {% for item in section.items %}
+    <li>
+      <a class="manage-link{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+        <span class="size-5 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name=item.icon %}</span>
+        <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+        {% if item.badge %}<span class="manage-badge">{{ item.badge }}<span class="sr-only"> waiting</span></span>{% endif %}
+        {% if item.external %}<span class="size-3.5 shrink-0 opacity-60" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow-up-right" %}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endfor %}
+<div class="mt-8 border-t border-slate-200 pt-4">
+  <ul class="space-y-0.5">
+    <li><a class="manage-link" href="{% url 'core:home' %}"><span class="size-5 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name="globe" %}</span><span class="flex-1">View the site</span></a></li>
+    <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="manage-link w-full cursor-pointer text-left"><span class="size-5 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name="logout" %}</span><span class="flex-1">Sign out</span></button></form></li>
+  </ul>
+</div>

@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "core/manage/base.html" %}
 {% block title %}{% if ticket_type %}Edit {{ ticket_type.name }}{% else %}New ticket type{% endif %} · {{ event.title }}{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'tickets_manage:ticket_types' %}">Ticket types</a></p><h1>{% if ticket_type %}Edit “{{ ticket_type.name }}”{% else %}New ticket type{% endif %}</h1></div></section>{% endblock %}
 {% block content %}

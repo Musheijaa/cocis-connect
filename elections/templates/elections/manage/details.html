@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "core/manage/base.html" %}
 {% block title %}Election details · {{ event.title }}{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'events_manage:list' %}">My events</a></p><h1>Election details: {{ event.title }}</h1></div></section>{% endblock %}
 {% block content %}
