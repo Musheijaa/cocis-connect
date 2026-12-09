@@ -96,3 +96,23 @@ def test_gallery_photos_are_credited(client, career_week):
     assert photo.credit.startswith("Photo: ") and photo.credit_url
     page = client.get(reverse("core:photo_credits")).content.decode()
     assert escape(photo.credit) in page and f"Gallery: {career_week.name}" in page
+
+
+def test_slides_get_large_sharp_copies_for_big_screens(tmp_path, settings):
+    """Full-screen photos: copies up to 2560 px (higher quality); other photos stop at 1440."""
+    import io
+
+    from django.core.files.base import ContentFile
+    from django.core.management import call_command
+    from PIL import Image
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    buf = io.BytesIO()
+    Image.new("RGB", (3000, 2000), "green").save(buf, "JPEG")
+    slide = HeroSlide(alt_text="Lab")
+    slide.image.save("big.jpg", ContentFile(buf.getvalue()), save=False)
+    slide.save()
+    assert sorted(map(int, slide.renditions)) == [480, 960, 1440, 1920, 2560]
+    call_command("regenerate_renditions")
+    slide.refresh_from_db()
+    assert sorted(map(int, slide.renditions)) == [480, 960, 1440, 1920, 2560]

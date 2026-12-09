@@ -66,6 +66,7 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         OTHER = "other", "Other"
 
     IMAGE_FIELDS = {"hero_image": "hero_renditions"}
+    HERO_IMAGE_FIELDS = frozenset({"hero_image"})
 
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=80, unique=True)

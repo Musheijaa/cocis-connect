@@ -8,7 +8,7 @@ from django.db import models
 from django.utils.text import slugify
 
 from .branding import validate_brand_colour, validate_hex_colour, validate_highlight_colour
-from .images import make_renditions
+from .images import HERO_QUALITY, HERO_WIDTHS, make_renditions
 from .validators import validate_image_upload
 
 
@@ -38,6 +38,8 @@ class ImageRenditionsMixin(models.Model):
     """
 
     IMAGE_FIELDS: dict[str, str] = {}
+    # Fields shown full-screen get wider, higher-quality copies (core.images.HERO_WIDTHS).
+    HERO_IMAGE_FIELDS: frozenset[str] = frozenset()
 
     class Meta:
         abstract = True
@@ -56,11 +58,19 @@ class ImageRenditionsMixin(models.Model):
         for field, renditions_field in self.IMAGE_FIELDS.items():
             current = getattr(self, field)
             if current.name != self._original_images.get(field):
-                setattr(self, renditions_field, make_renditions(current) if current else {})
+                setattr(self, renditions_field, self.make_renditions_for(field))
                 changed.append(renditions_field)
                 self._original_images[field] = current.name
         if changed:
             super().save(update_fields=changed)
+
+    def make_renditions_for(self, field: str) -> dict[str, str]:
+        current = getattr(self, field)
+        if not current:
+            return {}
+        if field in self.HERO_IMAGE_FIELDS:
+            return make_renditions(current, HERO_WIDTHS, HERO_QUALITY)
+        return make_renditions(current)
 
 
 class SiteSettings(TimeStampedModel):
@@ -317,6 +327,7 @@ class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
     """A photo in the home page slideshow. Managed by the Super-admin in the admin."""
 
     IMAGE_FIELDS = {"image": "renditions"}
+    HERO_IMAGE_FIELDS = frozenset({"image"})
 
     image = models.ImageField(upload_to="slides/", validators=[validate_image_upload])
     alt_text = models.CharField(

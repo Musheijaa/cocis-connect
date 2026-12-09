@@ -18,10 +18,18 @@ from PIL import Image, ImageOps
 logger = logging.getLogger(__name__)
 
 RENDITION_WIDTHS: tuple[int, ...] = (480, 960, 1440)
+RENDITION_QUALITY = 82
+# Full-screen photos (home slideshow, series hero): big and sharp screens need wider copies at
+# higher quality, or the browser stretches a small copy and the photo looks soft (Dec 2026).
+# Phones still get the small copies: the browser picks by screen size (srcset).
+HERO_WIDTHS: tuple[int, ...] = (480, 960, 1440, 1920, 2560)
+HERO_QUALITY = 86
 
 
 def make_renditions(
-    field_file: FieldFile, widths: tuple[int, ...] = RENDITION_WIDTHS
+    field_file: FieldFile,
+    widths: tuple[int, ...] = RENDITION_WIDTHS,
+    quality: int = RENDITION_QUALITY,
 ) -> dict[str, str]:
     """Create WebP copies no wider than each width. Returns {str(width): name}."""
     if not field_file:
@@ -40,7 +48,7 @@ def make_renditions(
                 if copy.width > width:
                     copy.thumbnail((width, width * 4), Image.Resampling.LANCZOS)
                 buf = io.BytesIO()
-                copy.save(buf, "WEBP", quality=78, method=getattr(settings, "WEBP_METHOD", 4))
+                copy.save(buf, "WEBP", quality=quality, method=getattr(settings, "WEBP_METHOD", 4))
                 name = storage.save(f"{stem}__w{width}.webp", ContentFile(buf.getvalue()))
                 out[str(width)] = name
                 if copy.width < width:
