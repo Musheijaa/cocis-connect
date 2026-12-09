@@ -124,7 +124,7 @@ def test_gold_is_presented_by_on_all_series_pages_and_home(client, career_week, 
         html = client.get(reverse(f"programme:{name}", args=[career_week.slug])).content.decode()
         assert "Presented by" in html and "Golden Sample Ltd" in html, name
     home = client.get(reverse("core:home")).content.decode()
-    assert "is presented by" in home and "Golden Sample Ltd" in home
+    assert "Presented by" in home and "Golden Sample Ltd" in home
     event_page = client.get(career_week.fair_event.get_absolute_url()).content.decode()
     assert "Golden Sample Ltd" in event_page
 
@@ -153,6 +153,14 @@ def test_silver_only_on_allocated_event(client, career_week, tiers):
     )
     # And on the Partners page.
     assert "Silver Sample Ltd" in client.get(reverse("sponsors:partners")).content.decode()
+
+
+def test_home_shows_every_logo_tier_biggest_first(client, career_week, tiers):
+    sponsorship(career_week, tiers[3], "Silver Sample Ltd", events=[career_week.fair_event])
+    sponsorship(career_week, tiers[2], "Platinum Sample Ltd")
+    home = client.get(reverse("core:home")).content.decode()
+    assert home.index("Platinum Sample Ltd") < home.index("Silver Sample Ltd")
+    assert "logo-lg" in home and "logo-md" in home
 
 
 @pytest.mark.parametrize("status", [Sponsorship.Status.ENQUIRY, Sponsorship.Status.CANCELLED])

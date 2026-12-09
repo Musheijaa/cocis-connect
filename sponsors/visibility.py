@@ -72,3 +72,15 @@ def partner_groups(series: EventSeries | None) -> list[dict]:
         }
         for tier in tiers
     ]
+
+
+def home_logo_groups(series: EventSeries | None) -> list[dict]:
+    """FR-01 "sponsor logos by tier": every logo-bearing sponsor of the featured series, grouped
+    by tier rank. The presented-by sponsor has its own banner; directory tiers have no logo."""
+    if series is None:
+        return []
+    groups: dict[int, dict] = {}
+    for sp in _active(series).exclude(tier__placement__in=[P.PRESENTED_BY, P.DIRECTORY]):
+        groups.setdefault(sp.tier_id, {"tier": sp.tier, "sponsorships": []})
+        groups[sp.tier_id]["sponsorships"].append(sp)
+    return list(groups.values())

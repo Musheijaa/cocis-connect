@@ -32,7 +32,7 @@ def home(request: HttpRequest) -> HttpResponse:
         .exclude(type=Event.Type.ELECTIONS)
         .exclude(series__kind="elections")
     )
-    from sponsors.visibility import logos_for, presented_by
+    from sponsors.visibility import home_logo_groups, presented_by
 
     featured = site_settings.featured_series
     if featured is not None and featured.kind == featured.Kind.ELECTIONS:
@@ -49,7 +49,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "hero_ticket_url": hero_ticket_url,
         "bento": bento(featured, now),
         "presented_by": presented_by(featured),
-        "sponsor_logos": logos_for(featured),
+        "sponsor_groups": home_logo_groups(featured),
         "up_next": up_next,
         "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
         "up_next_parts": countdown_parts(up_next.starts_at, now) if up_next else None,
@@ -58,7 +58,8 @@ def home(request: HttpRequest) -> HttpResponse:
         "pinned_announcements": list(
             Announcement.objects.live(now)
             .filter(pinned=True, event__in=upcoming)
-            .select_related("event")[:3]
+            .select_related("event")
+            .order_by("-published_at")[:6]
         ),
     }
     return render(request, "core/home.html", context)

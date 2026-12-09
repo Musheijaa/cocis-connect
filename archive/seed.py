@@ -3,6 +3,10 @@ Gallery photos are credited Makerere photos from Wikimedia Commons (CC BY-SA).""
 
 from __future__ import annotations
 
+from datetime import timedelta
+
+from django.utils import timezone
+
 from events.models import RSVP, Announcement, Event, EventSeries
 
 from .models import GalleryImage
@@ -50,6 +54,71 @@ def seed_gallery(files: list[str], **owner) -> None:
         )
 
 
+# Pinned notices for the home page notice board: (event slug, days ago, title, body).
+NEWS = [
+    (
+        "career-fair-2027",
+        1,
+        "Project submissions are open",
+        "Finalist teams can now submit their projects for the Career Fair showcase. Sign in, add "
+        "your summary, a photo and a demo link. The organisers review every entry before it "
+        "goes live.",
+    ),
+    (
+        "finalists-dinner-2027",
+        2,
+        "Dinner tickets: pay in installments",
+        "Single, Couple and Alumni tickets are on sale. Pay a deposit to hold your seat and clear "
+        "the balance before the deadline. Your e-ticket arrives once you have paid in full.",
+    ),
+    (
+        "career-fair-2027",
+        4,
+        "Pitching slots announced",
+        "Four teams will pitch to a panel of industry judges on Fair day. Check the pitching "
+        "schedule on the Career Fair page for your room and time.",
+    ),
+    (
+        "football-tournament-2026",
+        5,
+        "Knockout stage this weekend",
+        "The group stage is done. Semi-finals kick off on Friday at the Freedom Square pitch. "
+        "Come and support your programme.",
+    ),
+    (
+        "finalists-dinner-2027",
+        8,
+        "Award nominations close soon",
+        "Nominate a classmate for the Innovation Award or the Class Leadership Award. The "
+        "awards committee publishes nominees in March.",
+    ),
+    (
+        "ai-careers-tech-talk",
+        10,
+        "Speakers confirmed for the AI careers talk",
+        "Three engineers working in machine learning will share how they got their first roles, "
+        "with time for questions at the end.",
+    ),
+]
+
+
+def seed_news() -> None:
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    now = timezone.now()
+    for slug, days_ago, title, body in NEWS:
+        event = Event.objects.filter(slug=slug).first()
+        if event is None:
+            continue
+        Announcement.objects.update_or_create(
+            event=event,
+            title=title,
+            defaults={"body": body, "pinned": True, "published_at": now - timedelta(days=days_ago)},
+        )
+
+
 def seed_archive(stdout=None) -> None:
     talk = Event.objects.filter(slug="ai-careers-tech-talk").first()
     social = Event.objects.filter(slug="freshers-social-2026").first()
@@ -60,13 +129,17 @@ def seed_archive(stdout=None) -> None:
             RSVP.objects.get_or_create(
                 event=event, email=email, defaults={"name": name, "attended": attended}
             )
-    if talk and not talk.announcements.exists():
-        Announcement.objects.create(
+    if talk:
+        Announcement.objects.update_or_create(
             event=talk,
             title="Bring a laptop (sample)",
-            body="There's a short hands-on part. Laptops are optional but helpful.",
-            pinned=True,
+            defaults={
+                "body": "There's a short hands-on part. Laptops are optional but helpful.",
+                "pinned": True,
+                "published_at": timezone.now() - timedelta(days=12),
+            },
         )
+    seed_news()
     if social is not None:
         seed_gallery(event=social, files=FRESHERS_PHOTOS)
     tournament = EventSeries.objects.filter(slug="football-2026").first()
@@ -74,6 +147,6 @@ def seed_archive(stdout=None) -> None:
         seed_gallery(series=tournament, files=FOOTBALL_PHOTOS)
     if stdout:
         stdout.write(
-            "  Archive: RSVPs on 2 events, 1 pinned announcement, Makerere photos in the "
-            "Freshers' Social and Football 2026 galleries"
+            f"  Archive: RSVPs on 2 events, {len(NEWS) + 1} pinned announcements, Makerere "
+            "photos in the Freshers' Social and Football 2026 galleries"
         )
