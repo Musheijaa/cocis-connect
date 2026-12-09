@@ -67,3 +67,11 @@ def test_greeting_skips_titles():
     assert greeting_name("Dr Amina Approver") == "Amina"
     assert greeting_name("Prof. Okello") == "Okello"
     assert greeting_name("") == "there"
+
+
+def test_admin_is_separate_from_public_site(client, organiser):
+    html = page(client, organiser)
+    assert 'class="admin-bar' in html
+    assert "site-header" not in html  # no public header or nav
+    assert reverse("sponsors:partners") not in html
+    assert "back-to-top" not in html

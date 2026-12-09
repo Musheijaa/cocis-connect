@@ -1,21 +1,36 @@
 {% extends "core/base.html" %}
 {% load manage %}
-{% comment %}Admin layout for every /manage/ page: sidebar menu for the user's roles (a menu
-button on phones), compact page header (the page's page_hero block), slim footer. Pages
-extend this instead of core/base.html; their blocks are unchanged.{% endcomment %}
+{% comment %}The admin side: a separate look from the public site. Its own top bar (no public
+nav), a dark sidebar with the user's role menu (a menu button on phones), compact page titles
+and a slim footer. Every /manage/ page extends this; their blocks are unchanged.{% endcomment %}
+{% block header %}
+{% manage_nav as nav %}
+<header class="admin-bar print:hidden">
+  <a href="{% url 'core:manage' %}" class="flex min-w-0 items-center gap-3 text-ink no-underline hover:no-underline">
+    {% if site_settings.show_brand_logo %}
+      <img src="{{ site_settings.brand_logo.url }}" alt="" class="h-10 w-auto" width="46" height="40">
+    {% else %}
+      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-800 font-mono text-sm font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
+    {% endif %}
+    <span class="truncate font-sans text-lg font-extrabold tracking-tight">{{ site_settings.site_name }}</span>
+    <span class="admin-pill">Admin</span>
+  </a>
+  <div class="ml-auto flex items-center gap-2 sm:gap-4">
+    <a class="admin-bar-link" href="{% url 'core:home' %}" target="_blank" rel="noopener"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="globe" %}</span><span class="hidden sm:inline">View the site</span><span class="sr-only sm:hidden">View the site</span><span class="sr-only"> (opens in a new tab)</span></a>
+    <span class="hidden items-center gap-2 md:flex"><span class="grid size-8 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800" aria-hidden="true">{{ user.full_name|default:user.email|slice:":1"|upper }}</span><span class="max-w-[12rem] truncate text-sm font-medium text-slate-700">{{ user.full_name|default:user.email }}</span></span>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="admin-bar-link cursor-pointer"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="logout" %}</span><span class="hidden sm:inline">Sign out</span><span class="sr-only sm:hidden">Sign out</span></button></form>
+  </div>
+</header>
+{% endblock %}
 {% block layout %}
 {% manage_nav as nav %}
 <div class="manage-shell">
   <aside class="manage-side print:hidden" aria-label="Manage menu">
-    <div class="px-3 pb-4">
-      <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-slate-500">Signed in as</p>
-      <p class="truncate font-semibold text-ink">{{ user.full_name|default:user.email }}</p>
-    </div>
     <nav aria-label="Manage">{% include "core/manage/partials/sidebar.html" %}</nav>
   </aside>
   <div class="manage-main">
     <details class="manage-phone-menu print:hidden">
-      <summary><span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="menu" %}</span> Manage menu</summary>
+      <summary><span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="menu" %}</span> Menu</summary>
       <nav class="mt-3" aria-label="Manage (phone)">{% include "core/manage/partials/sidebar.html" %}</nav>
     </details>
     {% block page_hero %}{% endblock %}
@@ -25,8 +40,9 @@ extend this instead of core/base.html; their blocks are unchanged.{% endcomment 
     </main>
     <footer class="manage-foot print:hidden">
       <span>{{ site_settings.site_name }} · admin</span>
-      <span><a href="{% url 'core:home' %}">View the site</a> · <a href="{% url 'core:privacy' %}">Privacy</a></span>
+      <a href="{% url 'core:privacy' %}">Privacy</a>
     </footer>
   </div>
 </div>
 {% endblock %}
+{% block back_to_top %}{% endblock %}

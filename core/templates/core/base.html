@@ -16,7 +16,7 @@
 <body id="top" class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
-  <header class="site-header {% block header_class %}{% endblock %} print:hidden" data-header>
+  {% block header %}<header class="site-header {% block header_class %}{% endblock %} print:hidden" data-header>
     <div class="mx-auto flex min-h-[4.5rem] w-full max-w-7xl items-center gap-6 px-4 py-2 sm:px-6">
       <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 lg:shrink-0 text-white no-underline hover:no-underline">
         {% if site_settings.show_brand_logo %}
@@ -33,7 +33,7 @@
     </div>
     {% block header_extra %}{% endblock %}
     <div class="tri-stripe" aria-hidden="true"></div>
-  </header>
+  </header>{% endblock header %}
   {% block layout %}
   {% block page_hero %}{% endblock %}
 
@@ -102,7 +102,7 @@
     </div>
   </footer>{% endblock footer %}
   {% endblock layout %}
-  <a href="#top" class="back-to-top print:hidden" aria-label="Back to top"><span class="size-5">{% include "core/partials/icon.html" with name="arrow-up" %}</span></a>
+  {% block back_to_top %}<a href="#top" class="back-to-top print:hidden" aria-label="Back to top"><span class="size-5">{% include "core/partials/icon.html" with name="arrow-up" %}</span></a>{% endblock %}
   {% block action_bar %}{% endblock %}
   <script src="{% static 'js/header.js' %}" defer></script>
   {% block scripts %}{% endblock %}

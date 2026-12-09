@@ -16,9 +16,3 @@
   </ul>
 </div>
 {% endfor %}
-<div class="mt-8 border-t border-slate-200 pt-4">
-  <ul class="space-y-0.5">
-    <li><a class="manage-link" href="{% url 'core:home' %}"><span class="size-5 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name="globe" %}</span><span class="flex-1">View the site</span></a></li>
-    <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="manage-link w-full cursor-pointer text-left"><span class="size-5 shrink-0" aria-hidden="true">{% include "core/partials/icon.html" with name="logout" %}</span><span class="flex-1">Sign out</span></button></form></li>
-  </ul>
-</div>
