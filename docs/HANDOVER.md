@@ -1,4 +1,4 @@
-# CoCIS Events Hub: handover and runbook
+# CoCIS Connect: handover and runbook
 
 This is the runbook for the class that runs the site. It covers:
 
@@ -101,7 +101,7 @@ Any small VPS with Docker works (2 GB RAM is plenty), as does any host for Djang
    SITE_URL=https://events.example.org
    DATABASE_URL=postgres://cocis:<strong password>@db:5432/cocis
    EMAIL_URL=smtp+tls://<user>:<password>@<host>:587
-   DEFAULT_FROM_EMAIL=CoCIS Events Hub <events@example.org>
+   DEFAULT_FROM_EMAIL=CoCIS Connect <events@example.org>
    RATELIMIT_IP_META_KEY=HTTP_X_FORWARDED_FOR  # behind a reverse proxy
    ```
    Also change the database password in `compose.yaml` (`POSTGRES_PASSWORD`) to match.

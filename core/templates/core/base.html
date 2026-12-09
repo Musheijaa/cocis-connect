@@ -17,7 +17,7 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
 
   <header class="site-header {% block header_class %}{% endblock %} print:hidden" data-header>
-    <div class="container-page flex min-h-[4.5rem] items-center gap-6 py-2">
+    <div class="mx-auto flex min-h-[4.5rem] w-full max-w-7xl items-center gap-6 px-4 py-2 sm:px-6">
       <a href="{% url 'core:home' %}" class="flex min-w-0 items-center gap-3 lg:shrink-0 text-white no-underline hover:no-underline">
         {% if site_settings.show_brand_logo %}
           <img src="{{ site_settings.brand_logo.url }}" alt="{{ site_settings.brand_logo_alt }}" class="h-14 w-auto" width="64" height="56">
@@ -25,13 +25,14 @@
           <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-highlight font-mono text-base font-bold text-on-highlight" aria-hidden="true">{{ site_settings.monogram }}</span>
         {% endif %}
         <span class="min-w-0 leading-[1.05]">
-          <span class="brand-name block truncate text-lg font-semibold">{{ site_settings.site_name }}</span>
-          <span class="hidden max-w-[14rem] truncate text-xs uppercase tracking-wider text-white/85 sm:block xl:max-w-[18rem]">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}{% else %}Student events{% endif %}</span>
+          <span class="brand-name block truncate font-sans text-lg font-extrabold tracking-tight">{{ site_settings.site_name }}</span>
+          <span class="hidden max-w-[14rem] truncate font-mono text-[0.68rem] uppercase tracking-wider text-white/75 sm:block xl:max-w-[18rem]">{% if site_settings.branding_enabled %}{{ site_settings.organisation_name }}{% else %}Student events{% endif %}</span>
         </span>
       </a>
       {% include "core/partials/nav.html" %}
     </div>
     {% block header_extra %}{% endblock %}
+    <div class="tri-stripe" aria-hidden="true"></div>
   </header>
   {% block page_hero %}{% endblock %}
 

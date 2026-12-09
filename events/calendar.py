@@ -95,7 +95,7 @@ def event_ics(event: Event) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//CoCIS Events Hub//EN",
+        "PRODID:-//CoCIS Connect//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",

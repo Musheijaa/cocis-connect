@@ -149,7 +149,7 @@ def test_queued_email_is_sent_after_commit(tmp_path, django_capture_on_commit_ca
     assert message.sent_at is not None
     assert len(mail.outbox) == 1
     sent = mail.outbox[0]
-    assert sent.body == "Hello Ann from CoCIS Events Hub"
+    assert sent.body == "Hello Ann from CoCIS Connect"
     assert sent.alternatives[0][0] == "<p>Hello Ann</p>"
     assert sent.attachments[0][0] == "a.txt"
 

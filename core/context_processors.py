@@ -17,23 +17,7 @@ def site(request: HttpRequest) -> dict[str, Any]:
         "site_url": settings.SITE_URL,
         "user_is_committee": is_committee(request.user),
         "football_url": _football_url(),
-        "header_cta": _header_cta(site_settings),
     }
-
-
-def _header_cta(site_settings: SiteSettings) -> dict[str, str]:
-    """Design system: one call to action at the right of the nav bar. Buy tickets for the next
-    event of the featured series with tickets on sale (CW-06), else browse events."""
-    from django.urls import reverse
-    from django.utils import timezone
-
-    from programme.context import next_ticketed_event
-
-    featured = site_settings.featured
-    event = next_ticketed_event(featured, timezone.now()) if featured else None
-    if event is not None:
-        return {"label": "Buy tickets", "url": reverse("tickets:buy", args=[event.slug])}
-    return {"label": "Browse events", "url": reverse("events:calendar")}
 
 
 def _football_url() -> str:

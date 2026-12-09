@@ -1,4 +1,4 @@
-# CoCIS Events Hub
+# CoCIS Connect
 
 A mobile-first website for student events at the College of Computing and Information Sciences (CoCIS), Makerere University. It covers Career Week 2027 (Career Fair and Finalists' Dinner), the CoCIS Football Tournament, CoCIS Decides (student elections) and every committee event.
 
@@ -65,7 +65,7 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `DATABASE_URL` | `postgres://cocis:cocis@localhost:5434/cocis` | Compose points the web container at `db` |
 | `DB_HOST_PORT` | `5434` | Host port for the compose database |
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |
-| `DEFAULT_FROM_EMAIL` | `CoCIS Events Hub <no-reply@localhost>` | |
+| `DEFAULT_FROM_EMAIL` | `CoCIS Connect <no-reply@localhost>` | |
 | `USE_S3` and `AWS_*` | `False` | S3-compatible media storage |
 | `PAYMENT_PROVIDER` | `manual` | `manual` (Treasurer confirms) or `flutterwave` (MoMo MTN/Airtel + card) |
 | `FLW_BASE_URL` | `https://api.flutterwave.com` | Flutterwave API base; sandbox uses TEST keys |

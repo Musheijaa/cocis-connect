@@ -6,13 +6,11 @@ in the bar (user decision, Dec 2026): Archive, Elections, sign-in and sign-out a
     {% include "core/partials/nav_links.html" with primary=True %}
   </ul>
   <div class="flex items-center gap-3">
-    <a class="btn-cta hidden lg:inline-flex" href="{{ header_cta.url }}">{{ header_cta.label }}</a>
     <a class="grid size-10 place-items-center rounded text-white hover:bg-white/10" href="{% url 'core:search' %}" aria-label="Search"><span class="size-6">{% include "core/partials/icon.html" with name="search" %}</span></a>
     <details class="relative lg:hidden">
       <summary class="grid size-10 cursor-pointer list-none place-items-center rounded border border-white/60 text-white" aria-label="Menu"><span class="size-6">{% include "core/partials/icon.html" with name="menu" %}</span></summary>
       <ul class="absolute right-0 z-50 mt-3 w-64 space-y-1 rounded-md bg-white p-2 text-ink shadow-xl">
         {% include "core/partials/nav_links.html" with primary=True mobile=True %}
-        <li class="pt-1"><a class="btn-cta w-full justify-center" href="{{ header_cta.url }}">{{ header_cta.label }}</a></li>
       </ul>
     </details>
   </div>

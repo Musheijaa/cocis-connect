@@ -6,7 +6,8 @@
 
 /* ==========================================================================
    DESIGN SYSTEM (Dec 2026). Change values here; everything below uses them.
-   Fonts: Fraunces (headings) and Outfit (body, nav, buttons) from Google Fonts,
+   The nav bar keeps its original look (user decision, Dec 2026).
+   Fonts: Fraunces (headings) and Outfit (body, buttons) from Google Fonts,
    self-hosted in core/static/fonts (SIL Open Font Licence; no request to Google).
    ========================================================================== */
 @font-face {
@@ -24,22 +25,18 @@
   --ds-heading-weight: 400;
   --ds-heading-line: 1.2;
   --ds-body-weight: 400;
-  --ds-nav-weight: 500;
   --ds-body-line: 1.8;
   /* Type scale */
   --ds-size-h1: 60px;
   --ds-size-h2: 38px;
   --ds-size-h3: 38px;
   --ds-size-body: 19px;
-  --ds-size-nav: 18px;
   /* Colours */
   --ds-colour-h1: #ffffff;
   --ds-colour-h2: #c8102e;
   --ds-colour-h3: #0a8f45;
   --ds-colour-link: #0a8f45;
   --ds-colour-body: #333333;
-  --ds-colour-nav-text: #ffffff;
-  --ds-colour-nav-bg: #00a651;
   --ds-colour-hero-bg: #154229;
   --ds-colour-cta-bg: #f9c74f;
   --ds-colour-cta-text: #222222;
@@ -283,12 +280,12 @@
 
   /* Header: solid main colour; on the home page it starts transparent over the hero. */
   /* Header: deep ink with the brand stripe; on the home page it starts transparent. */
-  .site-header { @apply sticky top-0 z-40 shadow-md; background: var(--ds-colour-nav-bg); color: var(--ds-colour-nav-text); }
+  .site-header { @apply sticky top-0 z-40 bg-brand-900 text-white shadow-md; }
   .site-header--overlay { @apply absolute inset-x-0 top-0 bg-transparent bg-gradient-to-b from-black/70 to-transparent shadow-none; }
   .site-header--overlay .tri-stripe { @apply opacity-0; }
   .site-header--overlay.is-solid { @apply fixed bg-brand-900/95 bg-none shadow-md backdrop-blur; }
   .site-header--overlay.is-solid .tri-stripe { @apply opacity-100; }
-  .nav-link { @apply whitespace-nowrap rounded px-3 py-1 no-underline hover:bg-white/15 hover:no-underline; color: var(--ds-colour-nav-text); font-size: var(--ds-size-nav); font-weight: var(--ds-nav-weight); }
+  .nav-link { @apply whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-medium text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline; }
   .back-to-top { @apply fixed bottom-5 right-5 z-30 hidden size-11 place-items-center rounded-full bg-ink text-white shadow-lg ring-2 ring-highlight no-underline hover:bg-brand-700 md:grid; }
 
   /* Quick actions: pill tiles under the hero. */

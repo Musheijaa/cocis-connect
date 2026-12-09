@@ -49,7 +49,7 @@ def test_logo_needs_alt_text():
     s.brand_logo_alt = "College logo"
     s.clean()
     assert s.show_brand_logo is False  # not shown until branding is on
-    assert s.monogram == "CE"
+    assert s.monogram == "CC"  # CoCIS Connect
 
 
 def test_home_explore_cards_show_live_data(client, career_week):

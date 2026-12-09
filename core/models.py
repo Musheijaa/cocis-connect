@@ -66,7 +66,7 @@ class ImageRenditionsMixin(models.Model):
 class SiteSettings(TimeStampedModel):
     """Singleton (pk=1) for values the committee changes without a code release."""
 
-    site_name = models.CharField(max_length=100, default="CoCIS Events Hub")
+    site_name = models.CharField(max_length=100, default="CoCIS Connect")
     tagline = models.CharField(
         max_length=200, default="Every CoCIS student event, in one place.", blank=True
     )

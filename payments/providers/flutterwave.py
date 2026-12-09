@@ -51,7 +51,7 @@ class FlutterwaveProvider:
                 "phonenumber": payable.phone,
                 "name": payable.payer_name,
             },
-            "customizations": {"title": "CoCIS Events Hub", "description": payable.description},
+            "customizations": {"title": "CoCIS Connect", "description": payable.description},
         }
         try:
             response = self._http().post(
