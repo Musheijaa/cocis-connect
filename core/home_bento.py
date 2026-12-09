@@ -1,5 +1,5 @@
 """Data for the home page "explore" mosaic: every card shows something real (Career Week
-progress, Dinner prices, the next match, open sponsor slots, recent
+progress, Dinner prices, the next match, recent
 photos), never just an icon and a label."""
 
 from __future__ import annotations
@@ -55,16 +55,6 @@ def next_match(now: datetime) -> dict | None:
     return {"tournament": tournament, "match": match, "photo": photo}
 
 
-def open_slots(series) -> list[dict]:
-    from sponsors.visibility import partner_groups
-
-    groups = [g for g in partner_groups(series) if g["tier"].max_slots][:3]
-    for g in groups:
-        g["taken"] = g["tier"].max_slots - (g["slots_left"] or 0)
-        g["range"] = range(g["tier"].max_slots)
-    return groups
-
-
 def recent_photos(limit: int = 3) -> list:
     from archive.models import GalleryImage
 
@@ -80,6 +70,5 @@ def bento(featured, now: datetime) -> dict:
         "cw": career_week(featured, now),
         "dinner": dinner_tickets(featured, now),
         "football": next_match(now),
-        "slots": open_slots(featured),
         "photos": recent_photos(4),
     }

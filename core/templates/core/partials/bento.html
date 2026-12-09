@@ -1,13 +1,19 @@
 {% load media ugx %}
 {% comment %}Home "explore" mosaic. Pass bento (core.home_bento.bento). Each card has one
 stretched link; everything shown is live data.{% endcomment %}
-<section aria-labelledby="explore-heading" class="relative z-10 mx-auto -mt-16 w-full max-w-6xl px-4 sm:px-6">
-  <h2 id="explore-heading" class="sr-only">Explore</h2>
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[minmax(14rem,auto)]">
+<section aria-labelledby="explore-heading" class="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6 lg:mt-24">
+  <div class="section-head">
+    <div>
+      <p class="kicker">At a glance</p>
+      <h2 id="explore-heading" class="section-title">What's happening</h2>
+    </div>
+  </div>
+  {# Row 1: the flagship programme (wide) and the next event. Row 2: three equal cards. #}
+  <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 
     {% with cw=bento.cw %}{% if cw %}
     {# Career Week: photo, the two-step journey, live fundraising progress. #}
-    <article class="bento bg-brand-900 text-white sm:col-span-2 lg:row-span-2">
+    <article class="bento bg-brand-900 text-white md:col-span-2">
       <div class="absolute inset-0 -z-10" aria-hidden="true">
         {% if cw.series.hero_image %}{% picture cw.series.hero_image cw.series.hero_renditions "" sizes="(min-width: 1024px) 560px, 100vw" css="h-full w-full object-cover opacity-45" %}{% endif %}
         <div class="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/80 to-brand-900/20"></div>
@@ -44,9 +50,9 @@ stretched link; everything shown is live data.{% endcomment %}
 
     {% with d=bento.dinner %}{% if d %}
     {# Dinner tickets: the flyer is the face; real prices and installments below. #}
-    <article class="bento group bg-gradient-to-b from-[#3b0507] to-[#170203] !p-0 text-white lg:row-span-2">
+    <article class="bento group bg-gradient-to-b from-[#3b0507] to-[#170203] !p-0 text-white">
       {% with face=d.event.face %}{% if face %}
-      <div class="relative overflow-hidden {% if face.is_flyer %}aspect-[4/5]{% else %}h-44{% endif %}">
+      <div class="relative h-48 shrink-0 overflow-hidden">
         {% picture face.image face.renditions face.alt sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" css="h-full w-full object-cover "|add:face.position|add:" transition duration-500 group-hover:scale-105" %}
         <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3b0507] to-transparent" aria-hidden="true"></div>
       </div>
@@ -78,23 +84,6 @@ stretched link; everything shown is live data.{% endcomment %}
     </article>
     {% endif %}{% endwith %}
 
-    {% if bento.slots %}
-    {# Sponsorship: slots still open per tier. #}
-    <article class="bento bg-highlight text-on-highlight sm:col-span-2">
-      <p class="bento-kicker">Partner with us</p>
-      <h3 class="mt-2 text-2xl leading-tight">Put your brand in front of the Class of {{ bento.cw.series.year|default:"" }}</h3>
-      <ul class="mt-4 grid gap-3 sm:grid-cols-3">
-        {% for g in bento.slots %}
-        <li class="rounded-2xl bg-white/60 p-3">
-          <p class="font-semibold">{{ g.tier.name }}</p>
-          <p class="mt-1 flex gap-1" aria-hidden="true">{% for i in g.range %}<span class="h-2 flex-1 rounded-full {% if forloop.counter <= g.taken %}bg-ink{% else %}bg-ink/15{% endif %}"></span>{% endfor %}</p>
-          <p class="mt-1 font-mono text-xs">{% if g.slots_left %}{{ g.slots_left }} of {{ g.tier.max_slots }} open{% else %}Taken{% endif %}</p>
-        </li>
-        {% endfor %}
-      </ul>
-      <a class="bento-go no-underline after:absolute after:inset-0" href="{% url 'sponsors:partners' %}">See tiers and benefits <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-    </article>
-    {% endif %}
 
     {% if bento.photos %}
     {# Recent photos from past events. #}

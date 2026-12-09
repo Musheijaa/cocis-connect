@@ -3,7 +3,7 @@ and details on top, a perforated stub with the date below. Pass up_next (Event),
 up_next_countdown and optional up_next_parts (days, hours, minutes).{% endcomment %}
 {% load media %}
 {% if up_next %}
-<article aria-labelledby="up-next-heading" class="group relative flex flex-col drop-shadow-xl transition duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 lg:row-span-2">
+<article aria-labelledby="up-next-heading" class="group relative flex flex-col drop-shadow-xl transition duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0">
   <div class="ticket flex flex-1 flex-col overflow-hidden bg-white [--tear:calc(100%-7.25rem)]">
     {% with face=up_next.face %}{% if face %}
     <div class="relative h-40 shrink-0 overflow-hidden lg:h-44">

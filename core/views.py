@@ -12,7 +12,6 @@ from accounts.roles import Role, has_role, is_super_admin
 from .models import HeroSlide, SiteSettings
 from .permissions import committee_member, require
 
-
 MAX_SLIDES = 40
 
 
