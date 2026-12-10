@@ -3,6 +3,7 @@
 {% url 'core:home' as u %}<li><a class="{{ link_class }}" href="{{ u }}"{% if request.path|is_section:u %} aria-current="page"{% endif %}>Home</a></li>
 {% url 'core:about' as u %}<li><a class="{{ link_class }}" href="{{ u }}"{% if request.path|is_section:u %} aria-current="page"{% endif %}>About</a></li>
 {% url 'events:calendar' as u %}<li><a class="{{ link_class }}" href="{{ u }}"{% if request.path|is_section:u %} aria-current="page"{% endif %}>Events</a></li>
+{% url 'hub:index' as u %}<li><a class="{{ link_class }}" href="{{ u }}"{% if request.path|is_section:u %} aria-current="page"{% endif %}>Student Hub</a></li>
 {% if site_settings.featured %}<li><a class="{{ link_class }}" href="{{ site_settings.featured.get_absolute_url }}"{% if request.path|is_section:site_settings.featured.get_absolute_url %} aria-current="page"{% endif %}>{{ site_settings.featured.name|cut:"CoCIS " }}</a></li>{% endif %}
 {% if football_url %}<li><a class="{{ link_class }}" href="{{ football_url }}"{% if request.path|is_section:"/football/" %} aria-current="page"{% endif %}>Football</a></li>{% endif %}
 {% url 'sponsors:partners' as u %}<li><a class="{{ link_class }}" href="{{ u }}"{% if request.path|is_section:u %} aria-current="page"{% endif %}>Partners</a></li>

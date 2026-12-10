@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "sponsors",
     "tickets",
     "ticketing",
+    "hub",
     "payments",
     "football",
     "elections",

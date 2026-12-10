@@ -4,8 +4,8 @@
 {% block content %}
 <div class="container-page max-w-3xl">
   <form method="get" action="{% url 'core:search' %}" class="mt-5 flex gap-2" role="search">
-    <label for="search-q" class="sr-only">Search events, projects and sponsors</label>
-    <input id="search-q" type="search" name="q" value="{{ results.query }}" class="flex-1" placeholder="Events, projects, sponsors" autofocus>
+    <label for="search-q" class="sr-only">Search events, projects, sponsors and the Student Hub</label>
+    <input id="search-q" type="search" name="q" value="{{ results.query }}" class="flex-1" placeholder="Events, projects, sponsors, opportunities" autofocus>
     <button class="btn btn-primary" type="submit">Search</button>
   </form>
   {% if results.query %}
@@ -14,6 +14,8 @@
     <ul class="mt-2 space-y-2">{% for e in results.events %}<li class="card"><a class="font-semibold" href="{{ e.get_absolute_url }}">{{ e.title }}</a><p class="text-sm text-slate-600">{{ e.starts_at|date:"j M Y" }} · {{ e.venue }}</p></li>{% endfor %}</ul></section>{% endif %}
   {% if results.projects %}<section class="mt-6" aria-labelledby="r-pr"><h2 id="r-pr" class="text-lg">Projects</h2>
     <ul class="mt-2 space-y-2">{% for p in results.projects %}<li class="card"><a class="font-semibold" href="{{ p.get_absolute_url }}">{{ p.title }}</a><p class="text-sm text-slate-600">{{ p.team_name }} · {{ p.programme }}</p></li>{% endfor %}</ul></section>{% endif %}
+  {% if results.hub %}<section class="mt-6" aria-labelledby="r-hub"><h2 id="r-hub" class="text-lg">Student Hub</h2>
+    <ul class="mt-2 space-y-2">{% for p in results.hub %}<li class="card"><a class="font-semibold" href="{{ p.get_absolute_url }}">{{ p.title }}</a><p class="text-sm text-slate-600">{{ p.get_kind_display }}{% if p.organisation %} · {{ p.organisation }}{% endif %} · {{ p.deadline_label }}</p></li>{% endfor %}</ul></section>{% endif %}
   {% if results.sponsors %}<section class="mt-6" aria-labelledby="r-sp"><h2 id="r-sp" class="text-lg">Sponsors</h2>
     <ul class="mt-2 space-y-2">{% for s, has_profile in results.sponsors %}<li class="card"><a class="font-semibold" href="{% if has_profile %}{{ s.get_absolute_url }}{% else %}{% url 'sponsors:partners' %}{% endif %}">{{ s.name }}</a></li>{% endfor %}</ul></section>{% endif %}
   {% endif %}

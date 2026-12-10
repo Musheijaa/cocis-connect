@@ -1,0 +1,35 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Student Hub · Manage{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Student Hub</h1><p class="overview-lede">Share internships, jobs, hackathons, scholarships and resources with students of every class.</p></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-2">
+  <div class="flex flex-wrap items-center gap-2">
+    <a class="btn btn-primary" href="{% url 'hub_manage:create' %}"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="plus" %}</span>New post</a>
+    <a class="btn btn-secondary" href="{% url 'hub:index' %}" target="_blank" rel="noopener">See the Student Hub<span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+
+  {% if posts %}
+  <ul class="mt-6 space-y-3">
+    {% for post in posts %}
+    <li class="card hub-k-{{ post.kind }} flex flex-wrap items-center gap-4">
+      <span class="hub-kind">{% include "core/partials/icon.html" with name=post.icon %}{{ post.get_kind_display }}</span>
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold text-ink"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></p>
+        <p class="text-sm text-slate-600">{% if post.status == "draft" %}<strong class="text-amber-800">Draft</strong> · {% endif %}{{ post.deadline_label }}{% if post.pinned %} · Featured{% endif %}{% if all_posts %} · by {{ post.posted_by.full_name|default:post.posted_by.email }}{% endif %}</p>
+      </div>
+      <div class="flex gap-2">
+        <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'hub_manage:edit' post.pk %}">Edit</a>
+        <a class="btn btn-secondary min-h-10 text-sm text-red-700" href="{% url 'hub_manage:delete' post.pk %}">Remove</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="hub-empty mt-6">
+    <span class="hub-empty-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="rocket" %}</span>
+    <p class="mt-4 text-lg font-semibold text-ink">Nothing posted yet</p>
+    <p class="mx-auto mt-2 max-w-md text-slate-600">Seen an internship, a hackathon or a scholarship students should know about? Post it here and it appears on the Student Hub straight away.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

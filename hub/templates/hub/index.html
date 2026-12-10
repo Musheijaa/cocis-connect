@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% load media %}
+{% block title %}Student Hub · {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}Internships, jobs, hackathons, scholarships and resources for CoCIS students of every class.{% endblock %}
+{% block page_hero %}
+<section class="hub-hero" aria-labelledby="hub-h">
+  <div class="hub-hero-inner">
+    <div>
+      <p class="hub-hero-eyebrow"><span class="size-3.5" aria-hidden="true">{% include "core/partials/icon.html" with name="rocket" %}</span>For every CoCIS class</p>
+      <h1 id="hub-h" class="mt-5">Student Hub</h1>
+      <p class="hub-hero-lede">Internships, jobs, hackathons, scholarships and the resources worth knowing about, gathered in one place for students of every class.</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        {% if site_settings.hub_group_url %}<a class="hub-join" href="{{ site_settings.hub_group_url }}" rel="noopener" target="_blank"><span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="whatsapp" %}</span>Join the group<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+        <a class="hub-ghost" href="#browse">Browse opportunities <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      </p>
+    </div>
+    <div class="hub-stats">
+      <div class="hub-stat"><b>{{ open_count }}</b><span>open right now</span></div>
+      <div class="hub-stat"><b>{{ closing|length }}</b><span>closing this week</span></div>
+      <div class="hub-stat hub-stat--wide">
+        <div class="hub-orbit" aria-hidden="true">{% for k in kinds|slice:":5" %}<span class="hub-k-{{ k.value }}">{% include "core/partials/icon.html" with name=k.icon %}</span>{% endfor %}</div>
+        <span class="!mt-0">Internships, jobs, hackathons, scholarships, competitions, training and resources</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="container-page" id="browse">
+  <form class="hub-toolbar mt-2 sm:mt-6" method="get" action="{% url 'hub:index' %}" role="search">
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    {% if show_closed %}<input type="hidden" name="show" value="closed">{% endif %}
+    <label class="hub-search"><span class="sr-only">Search the Student Hub</span><span class="size-5 shrink-0 text-slate-500" aria-hidden="true">{% include "core/partials/icon.html" with name="search" %}</span><input type="search" name="q" value="{{ query }}" placeholder="Search by title, company, place or year"></label>
+    <nav class="hub-chips" aria-label="Kinds of opportunity">
+      <a class="hub-chip" href="{% url 'hub:index' %}{% if show_closed %}?show=closed{% endif %}"{% if not kind %} aria-current="page"{% endif %}><span aria-hidden="true">{% include "core/partials/icon.html" with name="grid" %}</span>All</a>
+      {% for k in kinds %}<a class="hub-chip hub-k-{{ k.value }}" href="?kind={{ k.value }}{% if show_closed %}&amp;show=closed{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if kind == k.value %} aria-current="page"{% endif %}><span aria-hidden="true">{% include "core/partials/icon.html" with name=k.icon %}</span>{{ k.label }}{% if not show_closed %}<small>{{ k.count }}</small>{% endif %}</a>{% endfor %}
+    </nav>
+  </form>
+
+  {% if featured %}
+  <section class="mt-10" aria-label="Featured">
+    <article class="hub-featured hub-k-{{ featured.kind }}">
+      <div class="hub-featured-media">
+        {% if featured.image %}{% picture featured.image featured.renditions featured.image_alt sizes="(min-width: 768px) 45vw, 100vw" css="absolute inset-0 h-full w-full object-cover" %}{% else %}<span class="hub-featured-glyph" aria-hidden="true">{% include "core/partials/icon.html" with name=featured.icon %}</span>{% endif %}
+      </div>
+      <div class="hub-featured-body">
+        <p class="flex flex-wrap items-center gap-3"><span class="hub-featured-ribbon"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="trophy" %}</span>Featured</span><span class="hub-kind">{% include "core/partials/icon.html" with name=featured.icon %}{{ featured.get_kind_display }}</span></p>
+        <h2><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></h2>
+        {% if featured.organisation %}<p class="mt-2 font-medium text-white/80">{{ featured.organisation }}</p>{% endif %}
+        <p class="mt-4 text-lg leading-relaxed text-white/85">{{ featured.summary }}</p>
+        <p class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-sm text-white/80">
+          <span class="inline-flex items-center gap-1.5"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="clock" %}</span>{{ featured.deadline_label }}</span>
+          {% if featured.location %}<span class="inline-flex items-center gap-1.5"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>{{ featured.location }}</span>{% endif %}
+          {% if featured.who_for %}<span class="inline-flex items-center gap-1.5"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>{{ featured.who_for }}</span>{% endif %}
+        </p>
+      </div>
+    </article>
+  </section>
+  {% endif %}
+
+  {% if closing %}
+  <section class="mt-12" aria-labelledby="soon-h">
+    <div class="hub-section-title"><h2 id="soon-h">Closing soon</h2><p class="text-sm text-slate-600">Apply before these close</p></div>
+    <ul class="hub-soon mt-4">
+      {% for p in closing %}{% with left=p.days_left %}
+      <li class="hub-soon-item">
+        <span class="hub-soon-days" aria-hidden="true">{% if left == 0 %}<b>!</b><small>today</small>{% else %}<b>{{ left }}</b><small>day{{ left|pluralize }}</small>{% endif %}</span>
+        <div class="min-w-0"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a><p class="mt-1 text-sm text-slate-600">{{ p.get_kind_display }} · {{ p.deadline_label }}</p></div>
+      </li>
+      {% endwith %}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="mt-12" aria-labelledby="list-h">
+    <div class="hub-section-title">
+      <h2 id="list-h">{% if show_closed %}Closed{% if kind_label %} {{ kind_label|lower }}{% endif %}{% elif kind_label %}{{ kind_label }}{% else %}Latest opportunities{% endif %}{% if query %} matching “{{ query }}”{% endif %}</h2>
+      {% if filtered %}<a class="text-sm font-medium" href="{% url 'hub:index' %}">Clear filters</a>{% endif %}
+    </div>
+    {% if page.object_list %}
+    <ul class="hub-grid mt-5">
+      {% for post in page.object_list %}<li class="flex">{% include "hub/partials/card.html" with post=post %}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <div class="hub-empty mt-5">
+      <span class="hub-empty-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="bulb" %}</span>
+      <p class="mt-4 text-lg font-semibold text-ink">{% if filtered %}Nothing matches yet.{% else %}New opportunities are on their way.{% endif %}</p>
+      <p class="mx-auto mt-2 max-w-md text-slate-600">{% if filtered %}Try another kind or fewer words.{% else %}The committee shares internships, hackathons, scholarships and resources here as they come in.{% endif %}{% if site_settings.hub_group_url %} Join the group so you don't miss one.{% endif %}</p>
+    </div>
+    {% endif %}
+
+    {% if page.has_other_pages %}
+    <nav class="mt-8 flex items-center justify-between" aria-label="More opportunities">
+      {% if page.has_previous %}<a class="btn btn-secondary" href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+      <span class="text-sm text-slate-600">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-secondary" href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+
+    <p class="mt-10 text-center text-sm">{% if show_closed %}<a href="{% url 'hub:index' %}">Back to open opportunities</a>{% elif closed_count %}<a href="?show=closed">See {{ closed_count }} closed opportunit{{ closed_count|pluralize:"y,ies" }}</a>{% endif %}</p>
+  </section>
+
+  {% if site_settings.hub_group_url %}
+  <section class="mt-14 flex flex-col items-start gap-5 rounded-3xl bg-brand-50 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10" aria-labelledby="join-h">
+    <div><h2 id="join-h" class="m-0 font-display text-2xl text-ink sm:text-3xl">Hear about it first</h2><p class="mt-2 max-w-xl text-slate-700">Every new opportunity is shared in the Student Hub group too. It is open to CoCIS students of every class.</p></div>
+    <a class="hub-join shrink-0" href="{{ site_settings.hub_group_url }}" rel="noopener" target="_blank"><span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="whatsapp" %}</span>Join the group<span class="sr-only"> (opens in a new tab)</span></a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

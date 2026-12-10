@@ -506,3 +506,111 @@
       repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 22px);
   }
 }
+
+/* Student Hub: opportunities for every class. Each kind has its own colour (--kind). */
+@layer components {
+  .hub-k-internship { --kind: #0a8f45; --kind-soft: #e6f6ed; }
+  .hub-k-job { --kind: #1d4ed8; --kind-soft: #e8eefc; }
+  .hub-k-hackathon { --kind: #7c3aed; --kind-soft: #f1eafd; }
+  .hub-k-scholarship { --kind: #b45309; --kind-soft: #fdf3e3; }
+  .hub-k-competition { --kind: #c8102e; --kind-soft: #fce9ec; }
+  .hub-k-training { --kind: #0e7490; --kind-soft: #e3f4f8; }
+  .hub-k-resource { --kind: #475569; --kind-soft: #eef1f5; }
+
+  .hub-hero { @apply relative overflow-hidden text-white; background-color: var(--ds-colour-hero-bg);
+    background-image:
+      radial-gradient(circle at 85% 20%, rgb(249 199 79 / 0.22) 0, transparent 38%),
+      radial-gradient(circle at 10% 90%, rgb(0 166 81 / 0.35) 0, transparent 45%),
+      radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: auto, auto, 22px 22px; }
+  .hub-hero-inner { @apply mx-auto grid w-full gap-10 py-14 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:py-20; max-width: var(--ds-content-max); padding-inline: var(--ds-gutter); }
+  .hub-hero h1 { @apply m-0 text-white; font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.02; }
+  .hub-hero-eyebrow { @apply inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-highlight ring-1 ring-white/15; }
+  .hub-hero-lede { @apply mt-5 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl; }
+  .hub-stats { @apply grid grid-cols-2 gap-3; }
+  .hub-stat { @apply rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/15 backdrop-blur-sm; }
+  .hub-stat b { @apply block font-display text-4xl font-normal leading-none text-white sm:text-5xl; }
+  .hub-stat span { @apply mt-2 block text-sm text-white/75; }
+  .hub-stat--wide { @apply col-span-2 flex items-center gap-4; }
+  .hub-stat--wide b { @apply text-3xl; }
+  .hub-orbit { @apply flex -space-x-2; }
+  .hub-orbit > span { @apply grid size-10 place-items-center rounded-full bg-[var(--kind-soft)] text-[var(--kind)] ring-2 ring-[#154229]; }
+  .hub-orbit > span > svg { width: 1.15rem; height: 1.15rem; }
+  .hub-join { @apply inline-flex min-h-12 items-center gap-2 rounded-full bg-highlight px-6 font-semibold text-on-highlight no-underline shadow-sm transition hover:-translate-y-0.5 hover:no-underline hover:shadow-md; }
+  .hub-ghost { @apply inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold text-white no-underline ring-1 ring-white/30 transition hover:bg-white/10 hover:no-underline; }
+
+  .hub-toolbar { @apply sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4; }
+  .hub-search { @apply flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 focus-within:border-brand-700 focus-within:ring-2 focus-within:ring-brand-200; }
+  .hub-search input { @apply min-h-11 w-full border-0 bg-transparent p-0 text-base shadow-none focus:ring-0; outline: none; }
+  .hub-chips { @apply mt-3 flex gap-2 overflow-x-auto pb-1; scrollbar-width: thin; }
+  .hub-chip { @apply inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-sm font-medium text-ink no-underline transition hover:border-[var(--kind,#0a8f45)] hover:no-underline; }
+  .hub-chip svg { width: 1rem; height: 1rem; color: var(--kind, #0a8f45); }
+  .hub-chip small { @apply rounded-full bg-slate-100 px-1.5 text-xs tabular-nums text-slate-600; }
+  .hub-chip[aria-current="page"] { @apply border-transparent text-white; background: var(--kind, #154229); }
+  .hub-chip[aria-current="page"] svg { color: #fff; }
+  .hub-chip[aria-current="page"] small { @apply bg-white/20 text-white; }
+
+  .hub-section-title { @apply flex items-baseline justify-between gap-3; }
+  .hub-section-title h2 { @apply m-0 font-display text-2xl text-ink sm:text-3xl; }
+
+  .hub-grid { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3; }
+  .hub-card { @apply relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10; }
+  .hub-card::before { content: ""; @apply block h-1.5; background: var(--kind); }
+  .hub-card-body { @apply flex flex-1 flex-col p-5 sm:p-6; }
+  .hub-card h3 { @apply m-0 mt-3 font-sans text-xl font-semibold leading-snug text-ink; }
+  .hub-card h3 a { @apply text-ink no-underline after:absolute after:inset-0 hover:underline; }
+  .hub-card-org { @apply mt-1 text-sm font-medium text-slate-600; }
+  .hub-card-summary { @apply mt-3 line-clamp-3 text-base leading-relaxed text-slate-700; }
+  .hub-meta { @apply mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm text-slate-600; }
+  .hub-meta > span { @apply inline-flex items-center gap-1.5; }
+  .hub-meta svg { width: 1rem; height: 1rem; }
+  .hub-kind { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide; background: var(--kind-soft); color: var(--kind); }
+  .hub-kind svg { width: 0.95rem; height: 0.95rem; }
+  .hub-due { @apply ml-auto inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700; }
+  .hub-due--soon { @apply bg-amber-100 text-amber-900; }
+  .hub-due--closed { @apply bg-slate-200 text-slate-600; }
+  .hub-card--closed { @apply opacity-75; }
+
+  .hub-featured { @apply relative grid overflow-hidden rounded-3xl bg-ink text-white shadow-xl shadow-slate-900/15 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]; }
+  .hub-featured-media { @apply relative min-h-56 bg-[var(--kind)]; }
+  .hub-featured-media .hub-featured-glyph { @apply absolute inset-0 grid place-items-center text-white/25; }
+  .hub-featured-media .hub-featured-glyph svg { width: 9rem; height: 9rem; }
+  .hub-featured-body { @apply flex flex-col p-7 sm:p-10; }
+  .hub-featured h2 { @apply m-0 mt-4 font-display text-3xl leading-tight text-white sm:text-4xl; }
+  .hub-featured h2 a { @apply text-white no-underline after:absolute after:inset-0 hover:underline; }
+  .hub-featured .hub-kind { @apply bg-white/15 text-white; }
+  .hub-featured-ribbon { @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-highlight; }
+
+  .hub-soon { @apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4; }
+  .hub-soon-item { @apply relative flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 transition hover:border-amber-400; }
+  .hub-soon-days { @apply grid size-14 shrink-0 place-items-center rounded-xl bg-white text-center leading-none text-amber-900 shadow-sm; }
+  .hub-soon-days b { @apply block text-2xl; }
+  .hub-soon-days small { @apply block text-[0.65rem] uppercase tracking-wide; }
+  .hub-soon-item a { @apply font-semibold text-ink no-underline after:absolute after:inset-0 hover:underline; }
+
+  .hub-empty { @apply rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center; }
+  .hub-empty-icon { @apply mx-auto grid size-14 place-items-center rounded-full bg-white text-brand-700 shadow-sm; }
+  .hub-empty-icon svg { width: 1.6rem; height: 1.6rem; }
+
+  /* Detail page */
+  .hub-detail-hero { @apply text-white; background: linear-gradient(135deg, var(--kind) 0%, #154229 85%); }
+  .hub-detail-hero-inner { @apply mx-auto w-full py-10 sm:py-14; max-width: var(--ds-content-max); padding-inline: var(--ds-gutter); }
+  .hub-detail-hero h1 { @apply m-0 mt-4 max-w-4xl text-white; font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.08; }
+  .hub-detail-hero .hub-kind { @apply bg-white/15 text-white; }
+  .hub-crumb { @apply text-sm text-white/80; }
+  .hub-crumb a { @apply text-white; }
+  .hub-action { @apply rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-900/5 lg:sticky lg:top-24; }
+  .hub-action dl { @apply mt-4 space-y-4; }
+  .hub-action dt { @apply flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .hub-action dt svg { width: 1rem; height: 1rem; }
+  .hub-action dd { @apply mt-1 text-base font-medium text-ink; }
+  .hub-countdown { @apply rounded-2xl p-4 text-center; background: var(--kind-soft); color: var(--kind); }
+  .hub-countdown b { @apply block font-display text-4xl font-normal leading-none; }
+  .hub-countdown span { @apply mt-1 block text-sm font-medium; }
+  .hub-apply { @apply mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 font-semibold text-white no-underline transition hover:no-underline hover:brightness-110; background: var(--kind); }
+  .hub-prose p { @apply mt-5 text-lg leading-relaxed text-slate-700 first:mt-0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-card, .hub-join, .hub-chip { transition: none; }
+  .hub-card:hover { transform: none; }
+}

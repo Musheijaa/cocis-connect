@@ -1,0 +1,32 @@
+{% extends "core/manage/base.html" %}
+{% load static %}
+{% block title %}{% if post %}Edit post{% else %}New post{% endif %} · Student Hub{% endblock %}
+{% block page_hero %}{% if post %}{% include "hub/manage/_hero.html" with heading="Edit post" lede=post.title %}{% else %}{% include "hub/manage/_hero.html" with heading="New post" lede="It appears on the Student Hub as soon as you publish it." %}{% endif %}{% endblock %}
+{% block content %}
+<div class="container-page mt-2">
+  <form method="post" enctype="multipart/form-data" class="card grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" novalidate>
+    {% csrf_token %}
+    <div>{% include "core/partials/form.html" %}</div>
+    <div>
+      <p class="mb-2 text-sm font-medium text-slate-600">Picture preview (optional)</p>
+      <div class="img-preview">
+        <img id="img-preview" src="{% if post.image %}{{ post.image.url }}{% endif %}" alt="" {% if not post.image %}hidden{% endif %}>
+        <p id="img-empty" class="text-sm text-slate-500" {% if post.image %}hidden{% endif %}>Choose a picture to see it here. Without one, the card shows the kind's icon.</p>
+      </div>
+      <div class="mt-6 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
+        <p class="font-semibold text-ink">Good to know</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li>Share only real opportunities from a source you trust, and link to the organiser's own page.</li>
+          <li>After the deadline the post moves to "Closed" by itself.</li>
+          <li>Tick "Feature at the top" for the one that matters most this week.</li>
+        </ul>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-secondary" href="{% url 'hub_manage:list' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/image-preview.js' %}" defer></script>{% endblock %}

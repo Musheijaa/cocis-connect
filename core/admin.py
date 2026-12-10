@@ -37,7 +37,16 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ),
         (
             "Social links",
-            {"fields": ("facebook_url", "x_url", "instagram_url", "linkedin_url", "whatsapp_url")},
+            {
+                "fields": (
+                    "facebook_url",
+                    "x_url",
+                    "instagram_url",
+                    "linkedin_url",
+                    "whatsapp_url",
+                    "hub_group_url",
+                )
+            },
         ),
         (
             "Switches",

@@ -19,6 +19,7 @@ from core.validators import validate_image_upload
 
 # Top-level paths used by the site; a series slug can't take one (series live at /<slug>/).
 RESERVED_SERIES_SLUGS = {
+    "hub",
     "admin",
     "accounts",
     "events",

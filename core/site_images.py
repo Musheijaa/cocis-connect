@@ -76,6 +76,8 @@ SLOTS: list[Slot] = [
          standalone=False, owner="team"),
     Slot("projects", "Project photos", "Career Fair project pictures.", "programme.Project",
          "image", "image_alt", standalone=False, owner="project"),
+    Slot("hub", "Student Hub pictures", "Pictures on Student Hub posts.", "hub.Post", "image",
+         "image_alt", standalone=False, owner="post"),
 ]  # fmt: skip
 BY_KEY = {s.key: s for s in SLOTS}
 

@@ -181,6 +181,16 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     if events.items:
         sections.append(events)
 
+    from hub.permissions import can_post
+
+    if can_post(user) and not dinner_only:
+        sections.append(
+            NavSection(
+                "Student Hub",
+                [NavItem("Posts", reverse("hub_manage:list"), "rocket", ("hub_manage:",))],
+            )
+        )
+
     for series in EventSeries.objects.filter(kind=EventSeries.Kind.CAREER_WEEK).select_related(
         "fair_event", "dinner_event"
     ):

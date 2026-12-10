@@ -47,7 +47,7 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | FR-15 Impact report | ✅ ⇄ | Per event and per series, print-friendly; access for Super-admin and Approvers ("admins only", PLAN 8 Dec) |
 | FR-16 Organiser area | ✅ | `/manage/`: own events, drafts, approvals queue, payments; Ticketing (connect the partner) for the Treasurer and Super-admin (PLAN 10 Dec) |
 | FR-17 Approval flow | ✅ | draft → pending → published / rejected with reason; emails on each change; published edits audited |
-| FR-18 Search | ✅ | Events, accepted projects, publicly shown sponsors; every word must match |
+| FR-18 Search | ✅ | Events, accepted projects, publicly shown sponsors, Student Hub posts; every word must match |
 
 ## Career Week (CW)
 

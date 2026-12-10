@@ -92,6 +92,12 @@ class SiteSettings(TimeStampedModel):
     instagram_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
     whatsapp_url = models.URLField("WhatsApp channel URL", blank=True)
+    hub_group_url = models.URLField(
+        "Student Hub group link",
+        blank=True,
+        help_text="Invite link to the Student Hub group (e.g. WhatsApp). Shown as 'Join the "
+        "group' on the Student Hub page.",
+    )
     featured_series = models.ForeignKey(
         "events.EventSeries",
         null=True,

@@ -33,6 +33,8 @@ urlpatterns = [
     path("decides/", include("elections.urls")),
     path("partners/", include("sponsors.urls")),
     path("archive/", include("archive.urls")),
+    path("hub/", include("hub.urls")),
+    path("manage/", include("hub.manage_urls")),
     path("manage/", include("archive.manage_urls")),
     path("", include("core.urls")),
     # Catch-all series routes (/<series-slug>/...) must stay last.

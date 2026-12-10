@@ -84,7 +84,7 @@ Roles are Django groups, which the Super-admin assigns under People and roles. E
 |---|---|
 | Visitor (no login) | Browse, donate, RSVP to free events, send sponsor enquiries; buy tickets through the ticketing partner's module on event pages |
 | Student (any signed-in user) | Also submit a Fair project, register a football team as captain |
-| Organiser | Own events (including elections pages), announcements, galleries, attendees (RSVPs and the partner's ticket buyers), ticket sales, CSV exports; football tournaments they are named on |
+| Organiser | Student Hub posts; own events (including elections pages), announcements, galleries, attendees (RSVPs and the partner's ticket buyers), ticket sales, CSV exports; football tournaments they are named on |
 | Treasurer | Organiser rights, plus donations, sponsorships, offline payments and exports; ticket sales and the class contribution from the ticketing partner; connecting the partner's module (see the Treasurer guide below) |
 | Approver | Publish or reject submitted events; impact reports |
 | Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); second approval of large payments; **Ticketing** (connect the partner's module to an event); tiers and site settings in the Django admin |
@@ -155,6 +155,7 @@ events/     series, events, programme, announcements, calendar, .ics, approval f
 events/     … plus RSVP, reminders, attendees and CSV exports
 programme/  Career Week: series pages, Up next, Fair projects and pitching, Dinner awards, recap
 sponsors/   tiers (data), sponsors, sponsorships, logo placement, exhibitors, enquiries, /manage/sponsors
+hub/        Student Hub: opportunities and resources for students, /manage/hub/
 ticketing/  the ticketing partner: embed slot, signed sales webhook, events feed, Ticket sales pages
 tickets/    retired (Dec 2026): kept only for the migrations that drop its tables
 payments/   payment providers (manual, Flutterwave), webhooks, donations, offline payments, Treasurer area

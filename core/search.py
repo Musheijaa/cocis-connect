@@ -1,4 +1,5 @@
-"""FR-18: one box across published events, accepted projects and publicly shown sponsors."""
+"""FR-18: one box across published events, accepted projects, publicly shown sponsors and
+Student Hub posts."""
 
 from __future__ import annotations
 
@@ -16,10 +17,11 @@ class SearchResults:
     events: list = field(default_factory=list)
     projects: list = field(default_factory=list)
     sponsors: list = field(default_factory=list)
+    hub: list = field(default_factory=list)
 
     @property
     def total(self) -> int:
-        return len(self.events) + len(self.projects) + len(self.sponsors)
+        return len(self.events) + len(self.projects) + len(self.sponsors) + len(self.hub)
 
 
 def _terms_q(terms: list[str], fields: list[str]) -> Q:
@@ -67,4 +69,11 @@ def search(query: str) -> SearchResults:
         .values_list("sponsor", flat=True)
     )
     results.sponsors = [(s, s.pk in profile_ids) for s in sponsors]
+    from hub.models import Post
+
+    results.hub = list(
+        Post.objects.published()
+        .filter(_terms_q(terms, ["title", "organisation", "summary", "location"]))
+        .order_by("-published_at")[:LIMIT]
+    )
     return results

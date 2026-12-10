@@ -70,6 +70,11 @@ Do this when the new committee takes over, in this order.
 4. Organisers then use the buttons on their event: Announcements (pin one to put it on the Home page), Attendees (RSVPs and the partner's ticket buyers, with a CSV download) and Gallery.
 5. Free events (not paid and not connected to the ticketing partner) get an RSVP form automatically. Reminders go out 48 hours and 3 hours before the start.
 
+**Student Hub**
+- Organisers post at Manage → Student Hub → New post. The post is live straight away; untick "Publish now" to keep a draft.
+- After its deadline a post moves to "Closed" by itself. Feature one post at a time with "Feature at the top".
+- Set the group invite link once in Site settings (Student Hub group link) to show "Join the group".
+
 **Football tournament**
 - The Super-admin creates the tournament in the admin and names its organisers.
 - From then on, the organisers run teams, fixtures, live scores and the gallery from Manage → the tournament.

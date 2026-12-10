@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% load media %}
+{% block title %}{{ post.title }} · Student Hub{% endblock %}
+{% block meta_description %}{{ post.summary }}{% endblock %}
+{% block page_hero %}
+<section class="hub-detail-hero hub-k-{{ post.kind }}" aria-labelledby="post-h">
+  <div class="hub-detail-hero-inner">
+    <p class="hub-crumb"><a href="{% url 'hub:index' %}">Student Hub</a> · <a href="{% url 'hub:index' %}?kind={{ post.kind }}">{{ post.get_kind_display }}</a></p>
+    {% if preview %}<p class="mt-4 inline-block rounded-full bg-highlight px-3 py-1 text-sm font-semibold text-on-highlight">Draft: only you can see this</p>{% endif %}
+    <p class="mt-5"><span class="hub-kind">{% include "core/partials/icon.html" with name=post.icon %}{{ post.get_kind_display }}</span></p>
+    <h1 id="post-h">{{ post.title }}</h1>
+    {% if post.organisation %}<p class="mt-3 text-lg text-white/85">{{ post.organisation }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="container-page hub-k-{{ post.kind }} mt-6 grid grid-cols-1 gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+  <article>
+    <p class="text-xl leading-relaxed text-ink">{{ post.summary }}</p>
+    {% if post.image %}<figure class="mt-8 overflow-hidden rounded-2xl bg-slate-100">{% picture post.image post.renditions post.image_alt sizes="(min-width: 1024px) 760px, 100vw" css="h-auto w-full" %}</figure>{% endif %}
+    {% if paragraphs %}<div class="hub-prose mt-8">{% for p in paragraphs %}<p>{{ p|linebreaksbr }}</p>{% endfor %}</div>{% endif %}
+    <div class="mt-10 border-t border-slate-200 pt-6">{% include "core/partials/share_buttons.html" %}</div>
+    <p class="mt-6 text-sm text-slate-500">Shared {{ post.published_at|default:post.created_at|date:"j F Y" }}. Always check the details on the organiser's own page before you apply.</p>
+  </article>
+
+  <aside class="hub-action" aria-label="How to take part">
+    <div class="hub-countdown">
+      {% with left=post.days_left %}
+      {% if left is None %}<b>Open</b><span>No closing date</span>
+      {% elif left < 0 %}<b>Closed</b><span>Closed on {{ post.deadline|date:"j F Y" }}</span>
+      {% elif left == 0 %}<b>Today</b><span>Last day to apply</span>
+      {% else %}<b>{{ left }}</b><span>day{{ left|pluralize }} left · closes {{ post.deadline|date:"j M" }}</span>{% endif %}
+      {% endwith %}
+    </div>
+    <dl>
+      {% if post.deadline %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span>Deadline</dt><dd>{{ post.deadline|date:"l j F Y" }}</dd></div>{% endif %}
+      {% if post.location %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>Where</dt><dd>{{ post.location }}</dd></div>{% endif %}
+      {% if post.who_for %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Who it's for</dt><dd>{{ post.who_for }}</dd></div>{% endif %}
+      {% if post.organisation %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="briefcase" %}</span>Offered by</dt><dd>{{ post.organisation }}</dd></div>{% endif %}
+    </dl>
+    {% if post.link_url and not post.is_closed %}<a class="hub-apply" href="{{ post.link_url }}" rel="noopener" target="_blank">{% if post.kind == "resource" or post.kind == "training" %}Open{% else %}Apply or register{% endif %} <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow-up-right" %}</span><span class="sr-only"> (opens in a new tab)</span></a>
+    {% elif post.link_url %}<a class="mt-5 block text-center text-sm" href="{{ post.link_url }}" rel="noopener" target="_blank">See the original page</a>{% endif %}
+    {% if site_settings.hub_group_url %}<a class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-slate-300 no-underline hover:bg-slate-50 hover:no-underline" href="{{ site_settings.hub_group_url }}" rel="noopener" target="_blank"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="whatsapp" %}</span>Join the Student Hub group<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+  </aside>
+</div>
+
+{% if related %}
+<section class="container-page mt-16" aria-labelledby="more-h">
+  <div class="hub-section-title"><h2 id="more-h">More like this</h2><a class="text-sm font-medium" href="{% url 'hub:index' %}?kind={{ post.kind }}">See all</a></div>
+  <ul class="hub-grid mt-5">{% for p in related %}<li class="flex">{% include "hub/partials/card.html" with post=p %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

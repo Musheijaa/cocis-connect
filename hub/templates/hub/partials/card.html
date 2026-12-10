@@ -1,0 +1,18 @@
+{% comment %}One Student Hub post as a card. Usage: include with post=...{% endcomment %}
+<article class="hub-card hub-k-{{ post.kind }}{% if post.is_closed %} hub-card--closed{% endif %}">
+  <div class="hub-card-body">
+    <div class="flex items-center gap-2">
+      <span class="hub-kind">{% include "core/partials/icon.html" with name=post.icon %}{{ post.get_kind_display }}</span>
+      <span class="hub-due{% if post.closing_soon %} hub-due--soon{% elif post.is_closed %} hub-due--closed{% endif %}">{% if post.deadline %}<span class="size-3.5" aria-hidden="true">{% include "core/partials/icon.html" with name="clock" %}</span>{% endif %}{{ post.deadline_label }}</span>
+    </div>
+    <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+    {% if post.organisation %}<p class="hub-card-org">{{ post.organisation }}</p>{% endif %}
+    <p class="hub-card-summary">{{ post.summary }}</p>
+    {% if post.location or post.who_for %}
+    <p class="hub-meta">
+      {% if post.location %}<span><span aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>{{ post.location }}</span>{% endif %}
+      {% if post.who_for %}<span><span aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>{{ post.who_for }}</span>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</article>
