@@ -109,7 +109,9 @@ def event_detail(
 
     logos = event_sponsors(event)
     context = {
-        "flyers": list(event.flyers.all()),
+        # The event page shows the main flyer only; the Dinner page also shows the instalments
+        # flyer beside its tickets (user, 10 Dec).
+        "flyers": list(event.flyers.all())[:1],
         "event": event,
         "sponsor_logos": logos,
         "is_preview": not event.is_public,

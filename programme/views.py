@@ -140,12 +140,17 @@ def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
     event = ctx["dinner"]
     if event is None:
         raise Http404
+    flyers = list(event.flyers.all())
+    # The first flyer is the poster; any flyer labelled for instalments sits with the tickets.
+    instalments = next((f for f in flyers if "instal" in f.label.lower()), None)
+    poster = next((f for f in flyers if f is not instalments), None)
     ctx.update(
         event=event,
         categories=list(event.award_categories.prefetch_related("nominees__project")),
-        flyers=list(event.flyers.all()),
+        poster=poster,
+        instalments_flyer=instalments,
         evening=list(event.programme_items.all()),
-        countdown_parts=countdown_parts(event.starts_at, timezone.now()),
+        days_to_go=(countdown_parts(event.starts_at, timezone.now()) or (0,))[0],
         share=share_links(request.path, event.title),
         **og_context(
             event.title, event.summary, event.cover_image.url if event.cover_image else ""

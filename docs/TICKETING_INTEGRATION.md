@@ -1,6 +1,6 @@
 # Ticketing partner integration
 
-From December 2026 our partner sells all tickets, starting with the Finalists' Dinner. Their
+From December 2026 our partner sells all tickets, starting with the CoCIS Dinner. Their
 ticketing module is already built. This site does three things:
 
 1. It **shows their module** on our event pages (an iframe or their script) in a space kept for it.

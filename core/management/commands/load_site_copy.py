@@ -42,8 +42,8 @@ SERIES_ABOUT = {
     "career-week-2027": """\
 Career Week is where four years at CoCIS meet the world of work. It brings the Class of \
 2027's two biggest moments into one programme: the Career Fair on Thursday 18 March, where \
-finalists show what they have built, and the Finalists' Dinner and Industry Connect on \
-Saturday 20 March, where the class celebrates and meets the people it will work with.
+finalists show what they have built, and the CoCIS Dinner on Saturday 20 \
+March, where the class celebrates and meets the people it will work with.
 
 At the Fair, final-year teams from every programme set up their projects for anyone to see \
 and try, and selected teams pitch to a panel from industry. Employers exhibit, talk to \
@@ -92,7 +92,7 @@ their final year building and set them up for anyone to see and try.
 
 During the day, selected teams pitch to a panel from industry: a few minutes to explain the \
 problem, show the solution and answer hard questions. The strongest projects and pitches are \
-in the running for the awards at the Finalists' Dinner two days later.
+in the running for the awards at the CoCIS Dinner two days later.
 
 Employers and organisations exhibit alongside the students. It is a chance to meet the people \
 behind the projects, talk about internships and graduate roles, and spot talent early.
@@ -100,7 +100,7 @@ behind the projects, talk about internships and graduate roles, and spot talent 
 Entry is free and open to all CoCIS students, lecturers, sponsors and industry guests. Come for \
 an hour or stay all day.""",
     "finalists-dinner-2027": """\
-The Finalists' Dinner is the Class of 2027's night. After years of lectures, labs, deadlines \
+The CoCIS Dinner is the Class of 2027's night. After years of lectures, labs, deadlines \
 and group projects, the class comes together at Arirang Hotel in Kampala to celebrate how far \
 it has come.
 
@@ -108,7 +108,7 @@ The evening opens with the red carpet and photos, followed by cocktails, dinner 
 awards. The awards honour the best final-year project and the best pitch from the Career Fair, \
 the boldest new idea, and the classmate who did most to lead and serve the class.
 
-It is also Industry Connect: guests from companies and organisations join the class at the \
+It is also a night to connect with industry: guests from companies and organisations join the class at the \
 tables, so the conversations started at the Fair can carry on over dinner. The night ends with \
 music and dancing.
 
@@ -159,7 +159,7 @@ QUESTIONS: list[tuple[str | None, str, str]] = [
     ("career-week-2027", "Who can come to the Career Fair?",
      "Everyone. The Fair is free and open to all CoCIS students, lecturers, sponsors and "
      "industry guests."),
-    ("career-week-2027", "Who can come to the Finalists' Dinner?",
+    ("career-week-2027", "Who can come to the CoCIS Dinner?",
      "The Dinner is for the Class of 2027 and their guests, with invited guests from industry. "
      "Everyone needs a ticket, sold on the Dinner page once sales open."),
     ("career-week-2027", "How do I get my project into the Fair?",
@@ -205,7 +205,7 @@ REWORDED = [
 NOTICES: list[tuple[str, str, str, bool]] = [
     ("career-fair-2027", "Career Week 2027 dates are set",
      "The Career Fair is on Thursday 18 March 2027 at CoCIS, Makerere University, and the "
-     "Finalists' Dinner and Industry Connect follows on Saturday 20 March at Arirang Hotel, "
+     "CoCIS Dinner follows on Saturday 20 March at Arirang Hotel, "
      "Kampala. Save both dates.", True),
     ("career-fair-2027", "Organisations: exhibit at the Career Fair",
      "Meet the Class of 2027, see their projects and talk to them about internships and "
@@ -213,14 +213,14 @@ NOTICES: list[tuple[str, str, str, bool]] = [
     ("career-fair-2027", "Finalists: add your project to the Fair",
      "Project submissions open on the Career Fair page: a summary, a photo and links to a demo "
      "or code. The organisers review every entry before it appears on the site.", True),
-    ("finalists-dinner-2027", "The Finalists' Dinner is on 20 March 2027",
+    ("finalists-dinner-2027", "The CoCIS Dinner is on 20 March 2027",
      "An awards night for the Class of 2027 at Arirang Hotel, Kampala, with guests from "
      "industry. Tickets will be sold on the Dinner page through our ticketing partner.", True),
     ("finalists-dinner-2027", "Support the Class of 2027",
      "Alumni, parents and friends can give any amount from UGX 5,000 towards Career Week by "
      "Mobile Money or card, from the Donate page. Every gift gets an emailed receipt.", True),
     ("career-fair-2027", "Partner with Career Week 2027",
-     "Organisations can support the Career Fair and the Finalists' Dinner as a partner. The "
+     "Organisations can support the Career Fair and the CoCIS Dinner as a partner. The "
      "partnership levels and what each includes are on the Partners page.", True),
     ("ict-symposium-2025", "Photos from the ICT Symposium 2025",
      "The photo gallery from the ICT Symposium is now on the event page.", True),
@@ -239,6 +239,23 @@ NOTICE_REWORDED = [
 ]  # fmt: skip
 
 
+# The Dinner was renamed "CoCIS Dinner" (user, 10 Dec 2026). Old texts are renamed in place so
+# re-running never duplicates them; a committee's own edits are left alone.
+RENAMED_QUESTIONS = [
+    ("Who can come to the Finalists' Dinner?", "Who can come to the CoCIS Dinner?")
+]
+RENAMED_NOTICES = [
+    ("The Finalists' Dinner is on 20 March 2027", "The CoCIS Dinner is on 20 March 2027")
+]
+OLD_DINNER_TITLE = "Finalists' Dinner and Industry Connect 2027"
+DINNER_TITLE = "CoCIS Dinner 2027"
+DINNER_NOTICE_BODY = (
+    "The Career Fair is on Thursday 18 March 2027 at CoCIS, Makerere University, and the "
+    "Finalists' Dinner and Industry Connect follows on Saturday 20 March at Arirang Hotel, "
+    "Kampala. Save both dates."
+)
+
+
 class Command(BaseCommand):
     help = "Load the site's written copy (About, write-ups, FAQs, notices)."
 
@@ -254,6 +271,15 @@ class Command(BaseCommand):
             EventSeries.objects.filter(slug=slug).update(about=text)
         for slug, text in EVENT_BODY.items():
             Event.objects.filter(slug=slug).update(body=text)
+        Event.objects.filter(slug="finalists-dinner-2027", title=OLD_DINNER_TITLE).update(
+            title=DINNER_TITLE
+        )
+        for old, new in RENAMED_QUESTIONS:
+            Question.objects.filter(question=old).update(question=new)
+        for old, new in RENAMED_NOTICES:
+            Announcement.objects.filter(title=old).update(title=new)
+        dates = next(n for n in NOTICES if n[1] == "Career Week 2027 dates are set")
+        Announcement.objects.filter(title=dates[1], body=DINNER_NOTICE_BODY).update(body=dates[2])
         Question.objects.filter(question__in=RETIRED_QUESTIONS).delete()
         for question, old, new in REWORDED:
             Question.objects.filter(question=question, answer=old).update(answer=new)

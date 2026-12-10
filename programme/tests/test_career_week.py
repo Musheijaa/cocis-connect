@@ -212,3 +212,26 @@ def test_reserved_slug_rejected(db):
 
     with pytest.raises(ValidationError):
         EventSeries(name="Events", slug="events", year=2027).full_clean()
+
+
+def test_dinner_page_puts_the_instalments_flyer_with_the_tickets(
+    client, career_week, settings, tmp_path
+):
+    from django.core.files.base import ContentFile
+
+    from core.tests.test_local_photos import jpeg
+    from events.models import Flyer
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    dinner = career_week.dinner_event
+    for order, label in ((1, "Tickets"), (2, "Installments")):
+        Flyer.objects.create(
+            event=dinner, image=ContentFile(jpeg(), name=f"{label}.jpg"),
+            alt_text=f"{label} flyer text", label=label, order=order,
+        )  # fmt: skip
+    page = client.get(reverse("programme:dinner", args=[career_week.slug])).content.decode()
+    tickets = page.index('id="tickets"')
+    assert page.index('alt="Tickets flyer text"') < tickets  # the poster in the hero
+    assert page.index('alt="Installments flyer text"') > tickets
+    assert "Pay in instalments" in page
+    assert "gala" not in page  # the old oxblood-and-gold styling is gone

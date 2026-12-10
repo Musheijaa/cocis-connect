@@ -1,152 +1,139 @@
 {% extends "programme/series_base.html" %}
-{% load static media ugx %}
+{% load media %}
 {% block title %}{{ event.title }} · {{ site_settings.site_name }}{% endblock %}
 {% block meta_description %}{{ event.summary }}{% endblock %}
-{% block main_class %}pb-0{% endblock %}
 {% block content %}
-{# CW-04: the Dinner as one gala-night page in the look of its flyer: oxblood and gold. #}
-<div class="gala">
-  <div class="tri-stripe h-1" aria-hidden="true"></div>
+{# CW-04: the CoCIS Dinner. A quiet, editorial page; the flyers carry the colour. #}
+<div class="dinner">
 
   {# ---------- Hero ---------- #}
-  <section aria-labelledby="dinner-title" class="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:pb-24 lg:pt-20">
-    <div>
-      <p class="gala-kicker">Step 2 · {{ series.name|cut:"CoCIS " }}</p>
-      <h1 id="dinner-title" class="font-gala gold-text mt-5 text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl">{{ event.title }}</h1>
-      {% if event.summary %}<p class="mt-6 max-w-xl text-lg text-[#f6ead2]/85">{{ event.summary }}</p>{% endif %}
-      <ul class="mt-8 flex flex-wrap gap-2.5">
-        <li class="gala-chip"><span class="size-4 text-[#e9c77a]" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y" }}</time></li>
-        <li class="gala-chip"><span class="size-2 rounded-full bg-[#c4161c] shadow-[0_0_10px_#c4161c]" aria-hidden="true"></span>{% if evening %}{{ evening.0.title }} from {{ evening.0.starts_at|date:"g A" }}{% else %}From {{ event.starts_at|date:"g A" }}{% endif %}</li>
-        <li class="gala-chip"><span class="size-4 text-[#e9c77a]" aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>{% if event.map_url %}<a class="text-inherit underline decoration-[#d4a64a]/60 underline-offset-4 hover:decoration-[#d4a64a]" href="{{ event.map_url }}" rel="noopener" target="_blank">{{ event.venue }}</a>{% else %}{{ event.venue }}{% endif %}</li>
-      </ul>
-      {% if countdown_parts %}
-      <ol class="mt-8 flex gap-2" aria-label="Time until the Dinner" data-countdown-tiles="{{ event.starts_at|date:'c' }}">
-        <li class="gala-tile min-w-16"><b data-part="d">{{ countdown_parts.0 }}</b><span>days</span></li>
-        <li class="gala-tile min-w-16"><b data-part="h">{{ countdown_parts.1 }}</b><span>hours</span></li>
-        <li class="gala-tile min-w-16"><b data-part="m">{{ countdown_parts.2 }}</b><span>min</span></li>
-      </ol>
-      {% endif %}
-      <p class="mt-9 flex flex-wrap gap-3">
-        {% if not event.is_past %}<a class="btn btn-gold min-h-12 px-7" href="#tickets">Get your seat <span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
-        <a class="btn btn-ghost-gold min-h-12 px-7" href="#awards">The awards</a>
-      </p>
-    </div>
-    {% if flyers %}
-    {% with f=flyers.0 %}
-    <div class="relative mx-auto w-full max-w-sm lg:max-w-none">
-      <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-[#d4a64a]/20 blur-3xl" aria-hidden="true"></div>
-      <a href="{{ f.image.url }}" target="_blank" rel="noopener" class="group block rotate-2 overflow-hidden rounded-2xl no-underline shadow-2xl shadow-black/60 ring-1 ring-[#d4a64a]/50 transition duration-500 hover:rotate-0 motion-reduce:rotate-0">
-        {% picture f.image f.renditions f.alt_text sizes="(min-width: 1024px) 420px, 90vw" css="h-auto w-full" eager=True %}
+  <section aria-labelledby="dinner-title" class="dn-hero">
+    <div class="container-page grid items-center gap-12 py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-20">
+      <div>
+        <p class="dinner-label">Class of {{ series.year }} · {{ series.name|cut:"CoCIS " }}</p>
+        <h1 id="dinner-title" class="dinner-title">{{ event.title }}</h1>
+        {% if event.summary %}<p class="mt-5 max-w-xl text-lg text-slate-700">{{ event.summary }}</p>{% endif %}
+        <dl class="dinner-facts">
+          <div><dt>Date</dt><dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y" }}</time></dd></div>
+          <div><dt>{% if evening %}{{ evening.0.title }}{% else %}Starts{% endif %}</dt><dd>From {% if evening %}{{ evening.0.starts_at|date:"g A" }}{% else %}{{ event.starts_at|date:"g A" }}{% endif %}</dd></div>
+          <div><dt>Venue</dt><dd>{% if event.map_url %}<a href="{{ event.map_url }}" rel="noopener" target="_blank">{{ event.venue }}<span class="sr-only"> (map, opens in a new tab)</span></a>{% else %}{{ event.venue }}{% endif %}</dd></div>
+        </dl>
+        {% if days_to_go %}<p class="mt-6 text-sm text-slate-600"><strong class="text-ink">{{ days_to_go }} day{{ days_to_go|pluralize }}</strong> to go</p>{% endif %}
+        <p class="mt-8 flex flex-wrap items-center gap-4">
+          {% if not event.is_past %}<a class="btn dinner-btn min-h-12 px-7" href="#tickets">Get your seat</a>{% endif %}
+          <a class="font-semibold" href="#awards">The awards</a>
+        </p>
+      </div>
+      {% if poster %}
+      <a href="{{ poster.image.url }}" target="_blank" rel="noopener" class="dinner-flyer mx-auto w-full max-w-sm lg:max-w-md">
+        {% picture poster.image poster.renditions poster.alt_text sizes="(min-width: 1024px) 440px, 90vw" css="h-auto w-full" eager=True %}
         <span class="sr-only"> (opens the full-size flyer)</span>
       </a>
+      {% endif %}
     </div>
-    {% endwith %}
-    {% endif %}
   </section>
 
-  {# ---------- Tickets: sold by the ticketing partner, whose module sits here ---------- #}
+  {# ---------- Tickets: the partner's module, and the instalments flyer beside it ---------- #}
   {% if not event.is_past %}
-  <section id="tickets" aria-labelledby="dinner-tickets" class="scroll-mt-28 border-t border-[#d4a64a]/15 py-16 lg:py-24">
-    <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
-      <div class="text-center">
-        <p class="gala-kicker">Tickets</p>
-        <h2 id="dinner-tickets" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">Get your seat</h2>
-        <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
+  <section id="tickets" aria-labelledby="dinner-tickets" class="dinner-section scroll-mt-28">
+    <div class="container-page grid gap-10 {% if instalments_flyer %}lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start{% endif %}">
+      <div>
+        <h2 id="dinner-tickets" class="dinner-h2">Tickets</h2>
+        <div class="mt-6">{% include "ticketing/partials/slot.html" with event=event %}</div>
+        {% if instalments_flyer %}
+        <div class="dinner-note mt-8">
+          <h3 class="text-lg font-semibold text-ink">Pay in instalments</h3>
+          <p class="mt-2 text-slate-700">You don't have to pay for your seat all at once. Single, couple and alumni tickets can be paid in parts: the flyer shows the amounts.</p>
+        </div>
+        {% endif %}
       </div>
-      <div class="mt-12">{% include "ticketing/partials/slot.html" with event=event dark=True %}</div>
+      {% if instalments_flyer %}
+      <figure class="mx-auto w-full max-w-sm">
+        <a href="{{ instalments_flyer.image.url }}" target="_blank" rel="noopener" class="dinner-flyer block">
+          {% picture instalments_flyer.image instalments_flyer.renditions instalments_flyer.alt_text sizes="(min-width: 1024px) 380px, 90vw" css="h-auto w-full" %}
+          <span class="sr-only"> (opens the full-size flyer)</span>
+        </a>
+        <figcaption class="mt-3 text-center text-sm text-slate-600">The instalments flyer. Select it to see it full size.</figcaption>
+      </figure>
+      {% endif %}
     </div>
   </section>
   {% endif %}
 
   {# ---------- About the night ---------- #}
   {% if event.body %}
-  <section aria-labelledby="night-heading" class="border-t border-[#d4a64a]/15 py-16 lg:py-24">
-    <div class="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
-      <p class="gala-kicker">Class of {{ event.starts_at|date:"Y" }}</p>
-      <h2 id="night-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">About the night</h2>
-      <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
-      <div class="gala-prose mt-8">{{ event.body|linebreaks }}</div>
+  <section aria-labelledby="night-heading" class="dinner-section">
+    <div class="container-page">
+      <h2 id="night-heading" class="dinner-h2">About the night</h2>
+      <div class="dinner-prose mt-6">{{ event.body|linebreaks }}</div>
     </div>
   </section>
   {% endif %}
 
   {# ---------- The evening ---------- #}
   {% if evening %}
-  <section aria-labelledby="evening-heading" class="border-t border-[#d4a64a]/15 py-16 lg:py-24">
+  <section aria-labelledby="evening-heading" class="dinner-section">
     <div class="container-page">
-      <div class="text-center">
-        <p class="gala-kicker">{{ event.starts_at|date:"l j F" }}</p>
-        <h2 id="evening-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">The evening</h2>
-        <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
-      </div>
-      <ol class="relative mt-12 grid grid-cols-1 gap-8 lg:grid-cols-{{ evening|length }} lg:gap-6">
-        <li class="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-[#d4a64a] to-[#d4a64a]/10 lg:left-0 lg:right-0 lg:top-[7px] lg:bottom-auto lg:h-px lg:w-auto lg:bg-gradient-to-r" aria-hidden="true"></li>
+      <h2 id="evening-heading" class="dinner-h2">The evening</h2>
+      <ol class="dinner-timeline mt-6">
         {% for item in evening %}
-        <li class="relative pl-10 lg:pl-0 lg:pt-10">
-          <span class="absolute left-0 top-1 size-[15px] rounded-full bg-[#d4a64a] shadow-[0_0_14px_#d4a64a] ring-4 ring-[#1a0405] lg:top-0" aria-hidden="true"></span>
-          <p class="font-gala gold-text text-3xl font-bold"><time datetime="{{ item.starts_at|date:'c' }}">{{ item.starts_at|date:"H:i" }}</time></p>
-          <p class="mt-1 text-lg font-semibold text-[#f6ead2]">{{ item.title }}</p>
-          {% if item.location or item.speaker %}<p class="mt-0.5 text-sm text-[#f6ead2]/65">{{ item.location }}{% if item.location and item.speaker %} · {% endif %}{{ item.speaker }}</p>{% endif %}
+        <li>
+          <time datetime="{{ item.starts_at|date:'c' }}">{{ item.starts_at|date:"H:i" }}</time>
+          <div><p class="font-semibold text-ink">{{ item.title }}</p>{% if item.location or item.speaker %}<p class="text-sm text-slate-600">{{ item.location }}{% if item.location and item.speaker %} · {% endif %}{{ item.speaker }}</p>{% endif %}</div>
         </li>
         {% endfor %}
       </ol>
     </div>
   </section>
-  {% endif %}{# Tailwind: lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 lg:grid-cols-6 #}
+  {% endif %}
 
   {# ---------- Awards (CW-04) ---------- #}
-  <section id="awards" aria-labelledby="awards-heading" class="scroll-mt-28 border-t border-[#d4a64a]/15 py-16 lg:py-24">
+  <section id="awards" aria-labelledby="awards-heading" class="dinner-section scroll-mt-28">
     <div class="container-page">
-      <div class="text-center">
-        <p class="gala-kicker">Class of {{ series.year }}</p>
-        <h2 id="awards-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">Awards</h2>
-        <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
-      </div>
-      <ul class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <h2 id="awards-heading" class="dinner-h2">Awards</h2>
+      <ul class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         {% for category in categories %}
-        <li class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 ring-1 ring-[#d4a64a]/25 sm:p-7">
-          <span class="font-gala pointer-events-none absolute -right-2 -top-6 text-[7rem] font-bold leading-none text-[#d4a64a]/10" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
-          <h3 class="font-gala text-2xl font-semibold text-[#f7e7b4]">{{ category.name }}</h3>
-          {% if category.description %}<p class="mt-1.5 text-sm text-[#f6ead2]/75">{{ category.description }}</p>{% endif %}
+        <li class="dinner-award">
+          <h3 class="text-lg font-semibold text-ink">{{ category.name }}</h3>
+          {% if category.description %}<p class="mt-1 text-sm text-slate-600">{{ category.description }}</p>{% endif %}
           {% if category.winners %}
-            <p class="mt-5 gala-kicker">Winner{{ category.winners|length|pluralize }}</p>
+            <p class="dinner-label mt-4">Winner{{ category.winners|length|pluralize }}</p>
             {% for n in category.winners %}
-            <div class="mt-2 rounded-xl bg-[#d4a64a]/15 px-4 py-3 ring-1 ring-[#d4a64a]/50">
-              <p class="font-semibold text-[#f7e7b4]">{{ n.name }}</p>
-              {% if n.project %}<p class="text-sm text-[#f6ead2]/80">Pitched at the Career Fair: <a class="text-[#e9c77a]" href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a></p>{% endif %}
-              {% if n.citation %}<p class="text-sm text-[#f6ead2]/80">{{ n.citation }}</p>{% endif %}
+            <div class="mt-2 rounded-lg bg-amber-50 px-4 py-3 ring-1 ring-amber-200">
+              <p class="font-semibold text-ink">{{ n.name }}</p>
+              {% if n.project %}<p class="text-sm text-slate-700">Pitched at the Career Fair: <a href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a></p>{% endif %}
+              {% if n.citation %}<p class="text-sm text-slate-700">{{ n.citation }}</p>{% endif %}
             </div>
             {% endfor %}
           {% endif %}
           {% if category.nominees_published %}
-            <p class="mt-5 font-mono text-[0.65rem] uppercase tracking-[0.3em] text-[#f6ead2]/60">Nominees</p>
-            <ul class="mt-2 divide-y divide-white/10">
+            <p class="dinner-label mt-4">Nominees</p>
+            <ul class="mt-1 divide-y divide-slate-200">
               {% for n in category.nominees.all %}
-              <li class="py-2.5">
-                <p class="font-semibold text-[#f6ead2]">{{ n.name }}</p>
-                {% if n.project %}<p class="text-sm text-[#f6ead2]/70">Pitched at the Career Fair: <a class="text-[#e9c77a]" href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a></p>{% endif %}
-                {% if n.citation %}<p class="text-sm text-[#f6ead2]/70">{{ n.citation }}</p>{% endif %}
+              <li class="py-2">
+                <p class="font-medium text-ink">{{ n.name }}</p>
+                {% if n.project %}<p class="text-sm text-slate-600">Pitched at the Career Fair: <a href="{{ n.project.get_absolute_url }}">{{ n.project.title }}</a></p>{% endif %}
+                {% if n.citation %}<p class="text-sm text-slate-600">{{ n.citation }}</p>{% endif %}
               </li>
-              {% empty %}<li class="py-2.5 text-[#f6ead2]/70">To be announced.</li>{% endfor %}
+              {% empty %}<li class="py-2 text-slate-600">To be announced.</li>{% endfor %}
             </ul>
           {% elif not category.winners %}
-            <p class="mt-5 text-[#f6ead2]/70">Nominees will be announced soon.</p>
+            <p class="mt-4 text-sm text-slate-600">Nominees will be announced soon.</p>
           {% endif %}
         </li>
         {% empty %}
-        <li class="rounded-2xl p-6 text-center text-[#f6ead2]/75 ring-1 ring-[#d4a64a]/25 md:col-span-2">Award categories will be announced soon.</li>
+        <li class="dinner-award md:col-span-2 text-slate-600">Award categories will be announced soon.</li>
         {% endfor %}
       </ul>
     </div>
   </section>
 
   {# ---------- Partners and sharing ---------- #}
-  <section class="border-t border-[#d4a64a]/15 py-14">
-    <div class="mx-auto w-full max-w-6xl space-y-8 px-4 sm:px-6 [&_h2]:text-[#f7e7b4] [&_p]:text-[#f6ead2]/80 [&_span.text-slate-700]:text-[#f6ead2]/80">
+  <section class="dinner-section">
+    <div class="container-page space-y-8">
       {% include "sponsors/partials/logo_strip.html" %}
       {% include "core/partials/share_buttons.html" %}
     </div>
   </section>
 </div>
 {% endblock %}
-{% block scripts %}{{ block.super }}{% if countdown_parts %}<script src="{% static 'events/countdown.js' %}" defer></script>{% endif %}{% endblock %}

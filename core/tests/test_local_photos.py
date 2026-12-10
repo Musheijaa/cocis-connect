@@ -108,7 +108,8 @@ def test_a_better_file_replaces_the_stored_copy(settings, tmp_path, organiser, a
     assert HeroSlide.objects.get().image.name == slide.image.name
 
 
-def test_only_the_first_flyer_shows_the_rest_open_on_request(client, organiser):
+def test_event_page_shows_only_the_main_flyer(client, organiser):
+    """The instalments flyer moved to the Dinner page's tickets section (user, 10 Dec)."""
     from django.core.files.base import ContentFile
 
     from events.models import Flyer
@@ -124,11 +125,8 @@ def test_only_the_first_flyer_shows_the_rest_open_on_request(client, organiser):
             order=order,
         )
     page = client.get(event.get_absolute_url()).content.decode()
-    button = page.index("See the installments flyer")  # inside <details>, closed by default
-    folded = page.rindex("<details", 0, button)
-    assert page.index('alt="Tickets flyer text"') < folded
-    assert "<details open" not in page[folded : folded + 20]
-    assert page.index('alt="Installments flyer text"') > button
+    assert 'alt="Tickets flyer text"' in page
+    assert "Installments flyer text" not in page and "See the installments flyer" not in page
 
 
 def test_with_own_photos_the_commons_photos_are_not_used(settings, tmp_path, career_week):

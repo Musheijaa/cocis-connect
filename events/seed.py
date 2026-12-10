@@ -132,7 +132,7 @@ def seed_events(stdout=None) -> None:
         "finalists-dinner-2027",
         series=series,
         order_in_series=2,
-        title="Finalists' Dinner and Industry Connect 2027",
+        title="CoCIS Dinner 2027",
         type=Event.Type.AWARDS,
         # Open to anyone; tickets are sold by the ticketing partner (Dec 2026).
         audience=Event.Audience.ALL,

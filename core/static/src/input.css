@@ -320,7 +320,6 @@
   .story { @apply max-w-3xl; }
   .story-body { @apply mt-4 space-y-4 text-lg leading-relaxed text-slate-700; }
   .story-body p:first-child { @apply text-xl text-ink; }
-  .gala-prose { @apply space-y-4 text-lg leading-relaxed text-[#f6ead2]/85; }
   .faq { @apply max-w-3xl divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200; }
   .faq-item summary { @apply flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink hover:bg-slate-50; }
   .faq-item summary::-webkit-details-marker { display: none; }
@@ -371,45 +370,23 @@
 
   /* Gala theme (the Dinner): oxblood velvet, gold foil, a serif display face. System serif
      fonts only, so no web-font download (NFR-02). */
-  .gala {
-    @apply relative isolate overflow-hidden text-[#f6ead2];
-    background:
-      radial-gradient(60rem 30rem at 85% -5%, rgb(176 22 34 / 0.45), transparent 60%),
-      radial-gradient(50rem 30rem at -10% 35%, rgb(120 10 18 / 0.5), transparent 60%),
-      radial-gradient(40rem 25rem at 50% 105%, rgb(212 166 74 / 0.12), transparent 60%),
-      linear-gradient(180deg, #1a0405 0%, #120203 55%, #0c0102 100%);
-  }
-  .font-gala { font-family: "Cormorant Garamond", "Playfair Display", "Didot", "Bodoni 72", Georgia, "Times New Roman", serif; }
-  .gold-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(100deg, #9c7428 0%, #f7e7b4 28%, #d4a64a 50%, #fff3cf 70%, #a9802f 100%);
-  }
-  .gold-fill { background-image: linear-gradient(120deg, #a9802f 0%, #f3dc9b 35%, #d4a64a 60%, #f7e7b4 85%, #b48a36 100%); }
-  .gold-rule { @apply h-px w-full; background: linear-gradient(90deg, transparent, #d4a64a, transparent); }
-  .gala-kicker { @apply font-mono text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-[#e9c77a]; }
-  .gala-chip { @apply inline-flex items-center gap-2 rounded-full bg-white/5 px-3.5 py-1.5 text-sm ring-1 ring-[#d4a64a]/35 backdrop-blur-sm; }
-  .btn-gold { @apply text-[#2a1503] shadow-lg shadow-black/30 hover:brightness-110 hover:no-underline; background-image: linear-gradient(120deg, #a9802f 0%, #f3dc9b 35%, #d4a64a 60%, #f7e7b4 85%, #b48a36 100%); }
-  .btn-ghost-gold { @apply text-[#f6ead2] ring-1 ring-[#d4a64a]/60 hover:bg-white/5 hover:no-underline; }
-  .gala-tile { @apply flex flex-col items-center rounded-xl bg-white/5 px-3 py-2 ring-1 ring-[#d4a64a]/30; }
-  .gala-tile b { font-family: "Cormorant Garamond", "Playfair Display", "Didot", "Bodoni 72", Georgia, "Times New Roman", serif; @apply text-3xl leading-none text-[#f7e7b4]; }
-  .gala-tile span { @apply mt-1 font-mono text-[0.6rem] uppercase tracking-[0.25em] text-[#f6ead2]/70; }
-
-  /* Admission ticket: dark body with a gold edge, perforation, gold price stub on the right.
-     Notches are cut at the perforation (--tear-x) top and bottom. */
-  .gala-ticket {
-    @apply relative flex rounded-2xl text-[#f6ead2];
-    --r: 12px;
-    --stub: 8.5rem;
-    --tear-x: calc(100% - var(--stub));
-    background: linear-gradient(135deg, #2a0709 0%, #1a0405 60%, #230607 100%);
-    box-shadow: inset 0 0 0 1px rgb(212 166 74 / 0.45);
-    mask:
-      radial-gradient(circle var(--r) at var(--tear-x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--r) at var(--tear-x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-  }
-  @media (min-width: 640px) { .gala-ticket { --stub: 10rem; } }
-  .gala-ticket .stub { background-image: linear-gradient(120deg, #a9802f 0%, #f3dc9b 35%, #d4a64a 60%, #f7e7b4 85%, #b48a36 100%); @apply flex w-[var(--stub)] shrink-0 flex-col items-center justify-center rounded-r-2xl px-2 text-center text-[#2a1503]; }
-  .gala-ticket .perf { @apply my-4 w-0 border-l-2 border-dashed border-[#d4a64a]/50; }
+  /* CoCIS Dinner (CW-04): quiet and editorial; the flyers bring the colour. */
+  .dn-hero { @apply border-b border-stone-200 bg-[#f7f4ee]; }
+  .dinner-label { @apply font-mono text-xs font-semibold uppercase tracking-[0.2em] text-stone-600; }
+  .dinner-title { @apply mt-4 font-display leading-[1.02] text-ink; font-size: clamp(2.75rem, 7vw, 5rem); }
+  .dinner-facts { @apply mt-8 grid max-w-xl grid-cols-1 gap-4 border-t border-stone-300 pt-6 sm:grid-cols-3; }
+  .dinner-facts dt { @apply text-xs font-semibold uppercase tracking-wider text-stone-500; }
+  .dinner-facts dd { @apply mt-1 font-medium text-ink; }
+  .dinner-btn { @apply bg-ink text-white hover:bg-slate-800 hover:no-underline; }
+  .dinner-flyer { @apply block overflow-hidden rounded-xl no-underline shadow-xl ring-1 ring-black/10; }
+  .dinner-section { @apply border-b border-stone-200 py-14 lg:py-20; }
+  .dinner-h2 { @apply font-display text-3xl text-ink sm:text-4xl; }
+  .dinner-note { @apply rounded-xl bg-[#f7f4ee] p-5 ring-1 ring-stone-200; }
+  .dinner-prose { @apply max-w-2xl space-y-4 text-lg leading-relaxed text-slate-700; }
+  .dinner-timeline { @apply max-w-2xl divide-y divide-stone-200 border-y border-stone-200; }
+  .dinner-timeline li { @apply grid grid-cols-[5rem_minmax(0,1fr)] gap-4 py-4; }
+  .dinner-timeline time { @apply font-display text-2xl text-ink tabular-nums; }
+  .dinner-award { @apply rounded-xl bg-white p-6 ring-1 ring-stone-200; }
 
   .bento { @apply relative isolate flex flex-col overflow-hidden rounded-3xl p-6 no-underline shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:no-underline hover:shadow-xl motion-reduce:hover:translate-y-0 sm:p-7; }
   .bento-kicker { @apply font-mono text-[0.7rem] font-semibold uppercase tracking-[0.22em]; }

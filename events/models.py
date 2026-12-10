@@ -116,7 +116,7 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Career Week only: the Finalists' Dinner event.",
+        help_text="Career Week only: the CoCIS Dinner event.",
     )
 
     class Meta:
@@ -364,8 +364,8 @@ class Flyer(ImageRenditionsMixin, TimeStampedModel):
     label = models.CharField(
         max_length=40,
         blank=True,
-        help_text="Short name, e.g. 'Installments'. Only the first flyer is shown; the others "
-        "open from a 'See the … flyer' button.",
+        help_text="Short name, e.g. 'Tickets' or 'Instalments'. The event page shows the first "
+        "flyer; on the Dinner page a flyer labelled 'Instalments' sits beside the tickets.",
     )
     order = models.PositiveSmallIntegerField(default=0)
     renditions = models.JSONField(default=dict, blank=True, editable=False)
