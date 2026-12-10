@@ -14,3 +14,7 @@ class Command(BaseCommand):
         count = send_reminders()
         installments = send_installment_reminders()
         self.stdout.write(f"Queued {count} reminder(s) and {installments} installment reminder(s).")
+        from payments.finance import send_finance_digest
+
+        if send_finance_digest():
+            self.stdout.write("Queued the Treasurers' daily money summary.")

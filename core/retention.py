@@ -62,7 +62,7 @@ def _querysets(cutoff_dt: datetime, enquiry_dt: datetime) -> dict:
     from events.models import RSVP, ReminderSent
     from payments.models import Donation, Payment
     from sponsors.models import SponsorEnquiry
-    from tickets.models import ContributionRoster, InstallmentReminder, Order, Ticket
+    from tickets.models import ContributionRoster, Order, ReminderLog, Ticket
 
     anon = f"@{ANON_DOMAIN}"
     return {
@@ -81,7 +81,7 @@ def _querysets(cutoff_dt: datetime, enquiry_dt: datetime) -> dict:
             raw_payload={}
         ),
         "reminder_log": ReminderSent.objects.filter(event__ends_at__lte=cutoff_dt),
-        "installment_reminder_log": InstallmentReminder.objects.filter(
+        "installment_reminder_log": ReminderLog.objects.filter(
             order__event__ends_at__lte=cutoff_dt
         ),
         "enquiries": SponsorEnquiry.objects.filter(created_at__lte=enquiry_dt),

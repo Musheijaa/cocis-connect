@@ -260,7 +260,7 @@ def refund_order(order: Order, actor: Any, note: str = "") -> None:
     part_paid = (
         order.status == Order.Status.PENDING
         and order.pay_in_installments
-        and order.offline_payments.exists()
+        and order.offline_payments.counted().exists()
     )
     if order.status != Order.Status.PAID and not part_paid:
         raise PurchaseError("Only paid orders, or part-paid installment orders, can be refunded.")

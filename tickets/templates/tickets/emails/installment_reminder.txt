@@ -1,4 +1,6 @@
-{% load ugx %}Hello {{ order.buyer_name }},
+{% load ugx %}{% if treasurer_copy %}[Copy for the Treasurers] This overdue notice went to {{ order.buyer_name }} ({{ order.email }}, {{ order.phone }}) for order {{ order.reference }}.
+
+{% endif %}Hello {{ order.buyer_name }},
 {% if kind == "deposit" %}
 Your place at {{ order.event.title }} isn't held yet. Pay the deposit of {{ order.deposit_outstanding_ugx|ugx }} by {{ order.expires_at|date:"D j M, H:i" }} EAT to hold it.
 {% elif kind == "overdue" %}

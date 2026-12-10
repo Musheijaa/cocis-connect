@@ -1,0 +1,24 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Record a payment · {{ series.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Finance · {{ series.name }}</p><h1>Record a payment</h1></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-2 space-y-6">
+  {% include "payments/finance/_tabs.html" with active="record" %}
+  <form method="post" class="card max-w-2xl space-y-5" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <p class="text-sm text-slate-700">Cash, bank or Mobile Money you received by hand. It counts exactly like an online payment: the balance, the ticket reveal and the receipt update, and the full ticket with QR is sent when nothing is left to pay.</p>
+    {% if form.non_field_errors %}<div class="rounded-lg border border-feature/40 bg-[#fff5f6] p-3 text-sm text-ink" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <fieldset><legend class="mb-2 font-medium">{{ form.paid_for.label }}</legend><div class="flex flex-wrap gap-x-6 gap-y-2">{% for radio in form.paid_for %}<label class="flex items-center gap-2">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div></fieldset>
+    {% for field in form %}{% if field.name != "paid_for" %}
+    <div class="field" data-field="{{ field.name }}">
+      <label for="{{ field.id_for_label }}" class="mb-1 block font-medium">{{ field.label }}{% if field.name == "order_ref" or field.name == "donation_ref" or field.name == "sponsorship" %}<span class="font-normal text-slate-600"> (if paying for one)</span>{% endif %}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="mt-1 text-sm text-slate-600">{{ field.help_text }}</p>{% endif %}
+      {% for e in field.errors %}<p class="mt-1 text-sm font-medium text-feature">{{ e }}</p>{% endfor %}
+    </div>
+    {% endif %}{% endfor %}
+    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Record payment</button><a class="btn btn-secondary" href="{% url 'finance:payments' series.slug %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -46,7 +46,7 @@ def money_in_by_day(now: datetime, event: Any = None, days: int = CHART_DAYS) ->
     orders = Order.objects.filter(status=Order.Status.PAID, paid_at__gte=since).exclude(
         provider__in=("manual", "free")
     )
-    offline = OfflinePayment.objects.filter(created_at__gte=since)
+    offline = OfflinePayment.objects.counted().filter(created_at__gte=since)
     rows: list[tuple[datetime, int]] = []
     if event is not None:
         orders = orders.filter(event=event)
@@ -98,7 +98,7 @@ def dinner_block(now: datetime) -> dict[str, Any] | None:
     installments = orders.filter(
         pay_in_installments=True, status=Order.Status.PENDING, deposit_paid_at__isnull=False
     )
-    received = _sum(OfflinePayment.objects.filter(order__in=installments), "amount_ugx")
+    received = OfflinePayment.objects.counted().filter(order__in=installments).total()
     tickets = Ticket.objects.filter(ticket_type__event=event, is_void=False, order__status="paid")
     types = []
     for tt in TicketType.objects.filter(event=event).order_by("price_ugx"):

@@ -77,6 +77,12 @@ class SiteSettings(TimeStampedModel):
     """Singleton (pk=1) for values the committee changes without a code release."""
 
     site_name = models.CharField(max_length=100, default="CoCIS Connect")
+    second_approval_threshold_ugx = models.PositiveBigIntegerField(
+        "second approval above (UGX)",
+        default=500_000,
+        help_text="Offline payments above this amount count only after a second Treasurer or "
+        "the Super-admin confirms them.",
+    )
     tagline = models.CharField(
         max_length=200, default="Every CoCIS student event, in one place.", blank=True
     )

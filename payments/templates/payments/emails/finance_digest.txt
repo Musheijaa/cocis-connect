@@ -1,0 +1,16 @@
+{% load ugx %}Good morning,
+
+Money summary for {{ day|date:"l j F Y" }} (EAT):
+
+  Received:            {{ collected|ugx }}
+    online:            {{ online|ugx }}
+    offline:           {{ offline|ugx }} ({{ offline_count }} payment{{ offline_count|pluralize }})
+  Still owed on installment tickets: {{ outstanding|ugx }}
+
+{% if newly_overdue %}Became overdue yesterday ({{ newly_overdue|length }}):
+{% for o in newly_overdue %}  {{ o.reference }} · {{ o.buyer_name }} · {{ o.phone }} · {{ o.balance_ugx|ugx }} owed · {{ o.event.title }}
+{% endfor %}{% else %}Nothing became overdue yesterday.
+{% endif %}
+Finance pages: {{ admin_url }}/manage/finance/
+
+{{ site_settings.site_name }}

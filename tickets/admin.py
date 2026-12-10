@@ -5,10 +5,10 @@ from django.contrib import admin
 
 from .models import (
     ContributionRoster,
-    InstallmentReminder,
     Order,
     OrderLine,
     PaymentNotice,
+    ReminderLog,
     Ticket,
     TicketType,
 )
@@ -82,7 +82,7 @@ class PaymentNoticeAdmin(ReadOnlyAdmin):
     search_fields = ("order__reference", "transaction_ref")
 
 
-@admin.register(InstallmentReminder)
-class InstallmentReminderAdmin(ReadOnlyAdmin):
+@admin.register(ReminderLog)
+class ReminderLogAdmin(ReadOnlyAdmin):
     list_display = ("order", "kind", "created_at")
     list_filter = ("kind",)

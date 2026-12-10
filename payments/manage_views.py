@@ -310,7 +310,7 @@ def export_payments(request: HttpRequest) -> HttpResponse:
                 name,
                 "",
                 p.amount_ugx,
-                "Received",
+                p.get_status_display(),
                 p.get_method_display(),
                 "",
                 p.created_at,

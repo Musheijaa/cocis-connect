@@ -74,7 +74,9 @@ def offline_roster_total(event: Event) -> int:
     from payments.models import OfflinePayment
 
     return (
-        OfflinePayment.objects.filter(roster_entry__event=event).aggregate(t=Sum("amount_ugx"))["t"]
+        OfflinePayment.objects.counted()
+        .filter(roster_entry__event=event)
+        .aggregate(t=Sum("amount_ugx"))["t"]
         or 0
     )
 
@@ -92,7 +94,7 @@ def installments_in_progress(event: Event) -> int:
         pay_in_installments=True,
         lines__ticket_type__counts_toward_contribution=True,
     ).values("pk")
-    return OfflinePayment.objects.filter(order__in=orders).aggregate(t=Sum("amount_ugx"))["t"] or 0
+    return OfflinePayment.objects.counted().filter(order__in=orders).total()
 
 
 def collected(event: Event) -> int:
@@ -110,8 +112,10 @@ def summary(event: Event) -> ContributionSummary:
     for reg, price in paid_contribution_lines(event).values_list("reg_number", "unit_price_ugx"):
         tickets_by_reg[reg.upper()] = tickets_by_reg.get(reg.upper(), 0) + price
     offline_by_entry: dict[int, int] = {}
-    for entry_id, amount in OfflinePayment.objects.filter(roster_entry__event=event).values_list(
-        "roster_entry_id", "amount_ugx"
+    for entry_id, amount in (
+        OfflinePayment.objects.counted()
+        .filter(roster_entry__event=event)
+        .values_list("roster_entry_id", "amount_ugx")
     ):
         offline_by_entry[entry_id] = offline_by_entry.get(entry_id, 0) + amount
     rows = [

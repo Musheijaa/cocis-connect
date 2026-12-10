@@ -61,6 +61,58 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     sections: list[NavSection] = [
         NavSection("", [NavItem("Overview", reverse("core:manage"), "grid", ("core:manage",))])
     ]
+    if treasurer:
+        from payments.finance_views import default_series
+        from payments.models import OfflinePayment
+
+        fs = default_series()
+        if fs is not None:
+            sections.append(
+                NavSection(
+                    "Finance",
+                    [
+                        NavItem(
+                            "Dashboard",
+                            reverse("finance:dashboard", args=[fs.slug]),
+                            "wallet",
+                            ("finance:dashboard",),
+                        ),
+                        NavItem(
+                            "Payments",
+                            reverse("finance:payments", args=[fs.slug]),
+                            "ticket",
+                            ("finance:payments", "finance:reverse"),
+                        ),
+                        NavItem(
+                            "Record payment",
+                            reverse("finance:record", args=[fs.slug]),
+                            "plus",
+                            ("finance:record",),
+                        ),
+                        NavItem(
+                            "Installments",
+                            reverse("finance:instalments", args=[fs.slug]),
+                            "clock",
+                            ("finance:instalments",),
+                        ),
+                        NavItem(
+                            "Sponsorships",
+                            reverse("finance:sponsorships", args=[fs.slug]),
+                            "handshake",
+                            ("finance:sponsorships", "sponsors_manage:"),
+                        ),
+                        NavItem(
+                            "Second approvals",
+                            reverse("finance:approvals"),
+                            "shield",
+                            ("finance:approvals",),
+                            badge=OfflinePayment.objects.filter(
+                                status=OfflinePayment.Status.PENDING_APPROVAL
+                            ).count(),
+                        ),
+                    ],
+                )
+            )
     if dinner_only:
         from core.manage_stats import the_dinner
 
@@ -68,7 +120,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
         if d is not None:
             items = [
                 NavItem(
-                    "Payments",
+                    "Orders & notices",
                     reverse("payments_manage:dashboard"),
                     "ticket",
                     ("payments_manage:dashboard", "payments_manage:order"),
@@ -151,6 +203,20 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                 "shield",
                 ("events_manage:approvals", "events_manage:reject"),
                 badge=Event.objects.filter(status=Event.Status.PENDING).count(),
+            )
+        )
+    if admin and not treasurer:
+        from payments.models import OfflinePayment
+
+        events.items.append(
+            NavItem(
+                "Payment approvals",
+                reverse("finance:approvals"),
+                "wallet",
+                ("finance:approvals",),
+                badge=OfflinePayment.objects.filter(
+                    status=OfflinePayment.Status.PENDING_APPROVAL
+                ).count(),
             )
         )
     if events.items:
@@ -250,13 +316,11 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                         ("payments_manage:donations",),
                     ),
                     NavItem(
-                        "Sponsorships",
+                        "Sponsors",
                         reverse("sponsors_manage:list"),
                         "handshake",
                         (
                             "sponsors_manage:list",
-                            "sponsors_manage:sponsorship_create",
-                            "sponsors_manage:sponsorship_edit",
                             "sponsors_manage:sponsor_create",
                             "sponsors_manage:sponsor_edit",
                         ),

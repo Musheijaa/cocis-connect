@@ -1,0 +1,17 @@
+{% extends "core/manage/base.html" %}
+{% load ugx %}
+{% block title %}Correct a payment{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Finance</p><h1>Correct a payment</h1></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-2">
+  <form method="post" class="card max-w-xl space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <p><strong class="text-ink">{{ payment.amount_ugx|ugx }}</strong> · {{ payment.get_method_display }} · {{ label }}<br><span class="text-sm text-slate-600">Recorded {{ payment.created_at|date:"j M Y, H:i" }} by {{ payment.recorded_by.full_name|default:payment.recorded_by.email }}{% if payment.reference %} · ref {{ payment.reference }}{% endif %}</span></p>
+    <p class="text-sm text-slate-700">Payments are never deleted. This adds a reversing entry, so the payment stops counting, and keeps both in the records with your reason. Then record the correct amount.</p>
+    {% if form.non_field_errors %}<div class="rounded-lg border border-feature/40 bg-[#fff5f6] p-3 text-sm" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div><label for="{{ form.reason.id_for_label }}" class="mb-1 block font-medium">Reason</label>{{ form.reason }}<p class="mt-1 text-sm text-slate-600">{{ form.reason.help_text }}</p>{% for e in form.reason.errors %}<p class="mt-1 text-sm font-medium text-feature">{{ e }}</p>{% endfor %}</div>
+    <div class="flex flex-wrap gap-2"><button class="btn btn-danger" type="submit">Reverse this payment</button><a class="btn btn-secondary" href="{{ next|default:'/manage/finance/' }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

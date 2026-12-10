@@ -53,6 +53,7 @@ def seed_tickets(stdout=None) -> None:
                 "price_ugx": price,
                 "admits": admits,
                 "installment_deposit_ugx": deposit,
+                "min_installment_ugx": deposit,  # TREASURER_PLAN.md Q4
                 "balance_due_at": balance_due,
                 "sales_start": start,
                 "sales_end": dinner.starts_at,

@@ -12,7 +12,7 @@ from core.models import EmailOutbox
 from payments.services import record_offline_payment
 from programme.tests.conftest import EAT
 from tickets import installments
-from tickets.models import InstallmentReminder, Order, PaymentNotice
+from tickets.models import Order, PaymentNotice, ReminderLog
 from tickets.services import LineRequest, create_order
 from tickets.tests.factories import BUYER, make_ticket_type, paid_event
 
@@ -171,7 +171,7 @@ def test_balance_reminders_count_down_and_never_repeat(order, treasurer, frozen)
     ]:
         frozen.move_to(moment)
         installments.send_installment_reminders()
-        sent = list(InstallmentReminder.objects.order_by("pk").values_list("kind", flat=True))
+        sent = list(ReminderLog.objects.order_by("pk").values_list("kind", flat=True))
     assert sent == ["nudge-1", "due-14d", "due-7d", "due-1d", "overdue"]
     body = EmailOutbox.objects.filter(subject__startswith="Reminder").first().body_text
     assert "16% revealed" in body and order.get_absolute_url() in body
@@ -191,7 +191,7 @@ def test_send_reminders_command_includes_installments(order, frozen):
 
     frozen.move_to(order.expires_at - timedelta(hours=1))
     call_command("send_reminders")
-    assert InstallmentReminder.objects.filter(kind="deposit").exists()
+    assert ReminderLog.objects.filter(kind="deposit").exists()
 
 
 def test_wrong_token_cannot_report(client, order):

@@ -120,7 +120,7 @@ def payments_csv(event: Event) -> HttpResponse:
             p.roster_entry.full_name if p.roster_entry_id else "",
             "",
             p.amount_ugx,
-            "Received",
+            p.get_status_display(),
             p.get_method_display(),
             "",
             p.created_at,

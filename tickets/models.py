@@ -49,6 +49,12 @@ class TicketType(TimeStampedModel):
         choices=[(1, "1 person"), (2, "2 people (e.g. Couple)")],
         help_text="People one ticket lets in. For 2, the buyer gives both names; one QR code.",
     )
+    min_installment_ugx = models.PositiveBigIntegerField(
+        "minimum installment (UGX)",
+        default=0,
+        help_text="Smallest part-payment the Treasurer may record, per ticket, unless the payment "
+        "clears the balance. 0 = no minimum.",
+    )
     installment_deposit_ugx = models.PositiveBigIntegerField(
         "installment deposit (UGX)",
         null=True,
@@ -157,7 +163,7 @@ class Order(TimeStampedModel):
 
     @property
     def amount_received_ugx(self) -> int:
-        return sum(self.offline_payments.values_list("amount_ugx", flat=True))
+        return self.offline_payments.counted().total()
 
     @property
     def balance_ugx(self) -> int:
@@ -335,16 +341,43 @@ class PaymentNotice(TimeStampedModel):
         return f"{self.order.reference}: {self.amount_ugx} ({self.transaction_ref})"
 
 
-class InstallmentReminder(TimeStampedModel):
-    """One row per reminder sent, claimed before sending, so a reminder is never sent twice."""
+class ReminderLog(TimeStampedModel):
+    """One row per reminder sent, claimed before sending, so a reminder is never sent twice.
+    Automatic kinds (deposit, due-Nd, overdue, nudge-K) once per order; `manual` reminders from
+    the Treasurer at most once per order per day (EAT)."""
+
+    MANUAL = "manual"
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="reminders")
     kind = models.CharField(max_length=20)
+    sent_on = models.DateField(default=timezone.localdate)
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["order", "kind"], name="unique_installment_reminder")
+            models.UniqueConstraint(
+                fields=["order", "kind"],
+                condition=~models.Q(kind="manual"),
+                name="unique_installment_reminder",
+            ),
+            models.UniqueConstraint(
+                fields=["order", "kind", "sent_on"],
+                condition=models.Q(kind="manual"),
+                name="unique_manual_reminder_per_day",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.order.reference} {self.kind}"
+
+
+class FinanceDigest(models.Model):
+    """The Treasurers' daily summary email: one row per day, claimed before sending."""
+
+    day = models.DateField(unique=True)
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Finance digest {self.day}"

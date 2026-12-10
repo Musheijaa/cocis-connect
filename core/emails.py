@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import base64
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
@@ -33,6 +33,7 @@ def queue_email(
     attachments: list[tuple[str, bytes, str]] | None = None,
     *,
     send_now: bool = True,
+    send_after: datetime | None = None,
 ) -> EmailOutbox:
     recipients = [to] if isinstance(to, str) else list(to)
     ctx = {
@@ -47,7 +48,13 @@ def queue_email(
     except TemplateDoesNotExist:
         body_html = ""
     return queue_raw(
-        recipients, subject, body_text, body_html, attachments=attachments, send_now=send_now
+        recipients,
+        subject,
+        body_text,
+        body_html,
+        attachments=attachments,
+        send_now=send_now,
+        send_after=send_after,
     )
 
 
@@ -59,8 +66,10 @@ def queue_raw(
     *,
     attachments: list[tuple[str, bytes, str]] | None = None,
     send_now: bool = True,
+    send_after: datetime | None = None,
 ) -> EmailOutbox:
-    """Queue an already-rendered email."""
+    """Queue an already-rendered email. With send_after, it waits in the outbox until then
+    (send_outbox picks it up); used for reminder quiet hours."""
     message = EmailOutbox.objects.create(
         to=[to] if isinstance(to, str) else list(to),
         subject=subject,
@@ -74,8 +83,9 @@ def queue_raw(
             }
             for name, content, mimetype in (attachments or [])
         ],
+        next_attempt_at=send_after,
     )
-    if send_now:
+    if send_now and send_after is None:
         transaction.on_commit(lambda: deliver(message.pk))
     return message
 

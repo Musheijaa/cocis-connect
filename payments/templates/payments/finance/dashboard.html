@@ -1,0 +1,68 @@
+{% extends "core/manage/base.html" %}
+{% load ugx %}
+{% block title %}Finance · {{ series.name }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Finance</p><h1>{{ series.name }}</h1></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-2 space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    {% include "payments/finance/_tabs.html" with active="dashboard" %}
+    {% if all_series|length > 1 %}
+    <form method="get" action="{% url 'finance:index' %}" class="flex items-center gap-2 text-sm">
+      <label for="series-switch" class="text-slate-600">Series</label>
+      <select id="series-switch" name="series" class="min-h-10">{% for s in all_series %}<option value="{{ s.slug }}"{% if s.pk == series.pk %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+      <button class="btn btn-secondary min-h-10 text-sm" type="submit">Go</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if pending_approval or notices %}
+  <div class="flex flex-wrap gap-3">
+    {% if pending_approval %}<a class="stat stat-urgent flex-1 no-underline" href="{% url 'finance:approvals' %}"><span class="stat-label">Waiting for second approval</span><span class="stat-value">{{ pending_approval }}</span><span class="stat-note">Large payments count once someone else approves them</span></a>{% endif %}
+    {% if notices %}<a class="stat stat-urgent flex-1 no-underline" href="{% url 'payments_manage:dashboard' %}#notices-h"><span class="stat-label">Buyers say they've paid</span><span class="stat-value">{{ notices }}</span><span class="stat-note">Check the statement, then confirm or reject</span></a>{% endif %}
+  </div>
+  {% endif %}
+
+  <section aria-labelledby="totals-h">
+    <h2 id="totals-h" class="sr-only">Totals</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div class="stat"><span class="stat-label">Collected</span><span class="stat-value">{{ collected|ugx }}</span><span class="stat-note">{{ online|ugx }} online · {{ offline|ugx }} offline</span></div>
+      <div class="stat"><span class="stat-label">Tickets sold</span><span class="stat-value">{{ tickets_sold }}</span><span class="stat-note">paid in full, valid</span></div>
+      <a class="stat no-underline hover:border-brand-600" href="{% url 'finance:instalments' series.slug %}"><span class="stat-label">Outstanding balances</span><span class="stat-value">{{ outstanding|ugx }}</span><span class="stat-note">still owed on installment tickets</span></a>
+      <div class="stat"><span class="stat-label">Donations</span><span class="stat-value">{{ donations|ugx }}</span><span class="stat-note">received</span></div>
+      <a class="stat no-underline hover:border-brand-600" href="{% url 'finance:sponsorships' series.slug %}"><span class="stat-label">Sponsorship</span><span class="stat-value">{{ sp_paid|ugx }}</span><span class="stat-note">paid of {{ sp_pledged|ugx }} pledged</span></a>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    {% if contrib %}
+    <section class="card" aria-labelledby="contrib-h">
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="contrib-h">Dinner contributions</h2><a class="text-sm" href="{% url 'payments_manage:contributions' contrib.event.slug %}">Who has paid</a></div>
+      <p class="mt-3 text-3xl font-semibold tabular-nums text-ink">{{ contrib.collected|ugx }}</p>
+      <p class="text-sm text-slate-600">of {{ contrib.target|ugx }} · {{ contrib.percent }}%</p>
+      <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Dinner contributions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ contrib.percent }}"><div class="h-full rounded-full bg-brand-600" style="width: max({{ contrib.bar_percent }}%, 4px)"></div></div>
+      <p class="mt-3 text-sm text-slate-700">Every installment counts as soon as it is recorded. {{ contrib.paid_count }} paid · {{ contrib.partial_count }} part-paid · {{ contrib.unpaid_count }} not yet</p>
+    </section>
+    {% endif %}
+    <section class="card" aria-labelledby="sp-h">
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="sp-h">Sponsorship</h2><a class="text-sm" href="{% url 'finance:sponsorships' series.slug %}">Details</a></div>
+      <p class="mt-3 text-3xl font-semibold tabular-nums text-ink">{{ sp_paid|ugx }}</p>
+      <p class="text-sm text-slate-600">{% if sp_target %}of {{ sp_target|ugx }} · {{ sp_percent }}%{% else %}no target set{% endif %}</p>
+      {% if sp_target %}<div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Sponsorship" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ sp_percent }}"><div class="h-full rounded-full bg-highlight" style="width: max({{ sp_percent }}%, 4px)"></div></div>{% endif %}
+      <div class="mt-4 overflow-x-auto"><table class="w-full min-w-[20rem] text-sm"><caption class="sr-only">Sponsorship by tier</caption><thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Tier</th><th scope="col" class="py-1 text-right font-medium">Slots</th><th scope="col" class="py-1 text-right font-medium">Pledged</th><th scope="col" class="py-1 text-right font-medium">Paid</th></tr></thead>
+        <tbody class="divide-y divide-slate-200">{% for t in tiers %}<tr><td class="py-2">{{ t.name }}</td><td class="py-2 text-right tabular-nums">{{ t.slots }}</td><td class="py-2 text-right tabular-nums">{{ t.pledged|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.paid|ugx }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="exports-h">
+    <h2 id="exports-h">Exports (CSV)</h2>
+    <p class="mt-1 text-sm text-slate-600">Amounts in whole UGX, times in EAT.</p>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'payments' %}">Payments</a></li>
+      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'instalments' %}">Installments</a></li>
+      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'donations' %}">Donations</a></li>
+      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'sponsorships' %}">Sponsorships</a></li>
+      {% if contrib %}<li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'contributions' %}">Contribution summary</a></li>{% endif %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

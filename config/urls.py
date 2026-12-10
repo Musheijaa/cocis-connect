@@ -26,6 +26,7 @@ urlpatterns = [
     path("manage/", include("sponsors.manage_urls")),
     path("manage/", include("tickets.manage_urls")),
     path("manage/", include("payments.manage_urls")),
+    path("manage/finance/", include("payments.finance_urls")),
     path("manage/", include("football.manage_urls")),
     path("football/", include("football.urls")),
     path("manage/", include("elections.manage_urls")),

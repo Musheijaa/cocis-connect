@@ -24,7 +24,7 @@ from django.utils import timezone
 from core.audit import audit
 from core.emails import queue_email
 
-from .models import InstallmentReminder, Order, PaymentNotice
+from .models import Order, PaymentNotice, ReminderLog
 
 # (key, label, share of the total needed). The header needs the deposit instead.
 BANDS: list[tuple[str, str, int]] = [
@@ -218,6 +218,8 @@ def _reminder_kind(order: Order, now: datetime) -> str | None:
 
 
 def send_installment_reminders(now: datetime | None = None) -> int:
+    from payments.finance import next_allowed_send
+
     """Safe every 15 minutes: each (order, kind) is claimed before its email is queued."""
     now = now or timezone.now()
     orders = Order.objects.filter(
@@ -230,7 +232,7 @@ def send_installment_reminders(now: datetime | None = None) -> int:
             continue
         try:
             with transaction.atomic():
-                InstallmentReminder.objects.create(order=order, kind=kind)
+                ReminderLog.objects.create(order=order, kind=kind)
         except IntegrityError:
             continue
         days_left = max((order.balance_due_at - now).days, 0) if order.balance_due_at else None
@@ -249,6 +251,28 @@ def send_installment_reminders(now: datetime | None = None) -> int:
                 "reveal": reveal(order),
                 "balance": order.balance_ugx,
             },
+            # Quiet hours 21:00-07:00 EAT; the deposit reminder is time-critical (the hold
+            # lapses), so it is never held back.
+            send_after=None if kind == "deposit" else next_allowed_send(now),
         )
+        if kind == "overdue":
+            # The Treasurers get a copy of every overdue notice (TREASURER_PLAN.md).
+            from payments.services import treasurer_emails
+
+            if treasurers := treasurer_emails():
+                queue_email(
+                    treasurers,
+                    f"Copy: balance overdue for {order.reference} ({order.event.title})",
+                    "tickets/emails/installment_reminder",
+                    {
+                        "order": order,
+                        "kind": kind,
+                        "days_left": days_left,
+                        "reveal": reveal(order),
+                        "balance": order.balance_ugx,
+                        "treasurer_copy": True,
+                    },
+                    send_after=next_allowed_send(now),
+                )
         sent += 1
     return sent
