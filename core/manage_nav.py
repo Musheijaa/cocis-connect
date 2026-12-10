@@ -44,7 +44,6 @@ def _is_active(item: NavItem, view_name: str, path: str) -> bool:
 
 
 def build_nav(request: HttpRequest) -> list[NavSection]:
-    from archive.permissions import can_view_impact
     from events.models import Event, EventSeries
     from programme.permissions import can_manage_dinner, can_manage_fair
     from sponsors.models import SponsorEnquiry
@@ -322,68 +321,9 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             )
         )
 
-    if can_view_impact(user):
-        sections.append(
-            NavSection(
-                "Reports",
-                [
-                    NavItem(
-                        "Impact reports",
-                        reverse("archive_manage:impact_index"),
-                        "chart",
-                        (
-                            "archive_manage:impact_index",
-                            "archive_manage:impact_event",
-                            "archive_manage:impact_series",
-                        ),
-                    )
-                ],
-            )
-        )
-
-    if admin:
-        sections.append(_administration(treasurer))
-
     match = getattr(request, "resolver_match", None)
     view_name = match.view_name if match else ""
     for section in sections:
         for item in section.items:
             item.active = _is_active(item, view_name, request.path)
     return sections
-
-
-def _administration(treasurer: bool) -> NavSection:
-    """Super-admin: people, the activity log, failed emails, and (unless they are also a
-    Treasurer, who has it under Finance) the second approval of large payments."""
-    from core.superadmin import failed_emails
-    from payments.models import OfflinePayment
-
-    items = [
-        NavItem(
-            "People and roles",
-            reverse("core:people"),
-            "users",
-            ("core:people", "core:person", "core:invite"),
-        ),
-        NavItem("Activity log", reverse("core:activity"), "clock", ("core:activity",)),
-        NavItem(
-            "Emails not sent",
-            reverse("core:emails"),
-            "mail",
-            ("core:emails",),
-            badge=failed_emails().count(),
-        ),
-    ]
-    if not treasurer:
-        items.append(
-            NavItem(
-                "Payment approvals",
-                reverse("finance:approvals"),
-                "wallet",
-                ("finance:approvals",),
-                badge=OfflinePayment.objects.filter(
-                    status=OfflinePayment.Status.PENDING_APPROVAL
-                ).count(),
-            )
-        )
-    return NavSection("Administration", items)

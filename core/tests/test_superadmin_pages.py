@@ -51,8 +51,9 @@ def test_super_admin_opens_every_page(client, super_admin, organiser, failed_ema
         if method == "get":
             assert client.get(url).status_code == 200, url
     html = client.get(reverse("core:manage")).content.decode()
-    for label in ("People and roles", "Activity log", "Emails not sent", "Payment approvals"):
-        assert label in html
+    # The sidebar has no Administration or Reports section (user decision 2026-12-10).
+    for label in ("Administration", "People and roles", "Activity log", "Impact reports"):
+        assert label not in html
 
 
 def test_giving_and_removing_roles_is_audited(client, super_admin, student):
