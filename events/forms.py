@@ -27,7 +27,13 @@ class EventFilterForm(forms.Form):
     WHEN_CHOICES = [("upcoming", "Upcoming"), ("past", "Past")]
 
     view = forms.ChoiceField(choices=VIEW_CHOICES, required=False)
-    type = forms.ChoiceField(choices=[("", "All types"), *Event.Type.choices], required=False)
+    type = forms.ChoiceField(
+        choices=[
+            ("", "All types"),
+            *[c for c in Event.Type.choices if c[0] != Event.Type.ELECTIONS],
+        ],
+        required=False,
+    )
     audience = forms.ChoiceField(
         choices=[("", "All audiences"), *Event.Audience.choices], required=False
     )

@@ -22,7 +22,8 @@ from .rsvp import RSVPForm, create_rsvp, rsvp_open
 
 
 def _listing_queryset(filters: dict[str, str]):
-    qs = Event.objects.published().select_related("series")
+    # Elections live on CoCIS Decides (/decides/), not in the events calendar (user, 10 Dec).
+    qs = Event.objects.published().exclude(type=Event.Type.ELECTIONS).select_related("series")
     if filters["type"]:
         qs = qs.filter(type=filters["type"])
     if filters["audience"]:
