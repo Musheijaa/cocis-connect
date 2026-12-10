@@ -5,7 +5,9 @@
     "dockerfilePath": "Dockerfile"
   },
   "deploy": {
-    "preDeployCommand": ["python manage.py migrate --noinput && python manage.py createcachetable"],
+    "preDeployCommand": [
+      "sh scripts/release.sh"
+    ],
     "startCommand": "sh scripts/start.sh",
     "healthcheckPath": "/healthz/",
     "healthcheckTimeout": 120,
