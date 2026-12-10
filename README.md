@@ -139,6 +139,8 @@ The Treasurer cannot publish or approve events, change roles or settings, or tou
 
 ## Deployment (summary; the full runbook is in [docs/HANDOVER.md](docs/HANDOVER.md))
 
+The live site runs on **Railway**, deployed by GitHub Actions after every check passes. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the pipeline, the Railway services and variables, first launch, rollbacks and backups. The steps below are for any other server.
+
 1. Set `DJANGO_SETTINGS_MODULE=config.settings.prod`, plus `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `EMAIL_URL`, `SITE_URL` and `ADMIN_SITE_URL` (point both hosts' DNS at the server).
 2. Build with `docker build --build-arg REQUIREMENTS=requirements.txt .`.
 3. On each deploy: `python manage.py migrate && python manage.py createcachetable && python manage.py collectstatic --noinput`.

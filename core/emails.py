@@ -92,6 +92,8 @@ def queue_raw(
 
 def deliver(message_id: int) -> bool:
     """Try to send one queued email. Returns True if it is (now or already) sent."""
+    if not settings.EMAIL_ENABLED:
+        return False  # waits in the outbox; not counted as a failed attempt
     with transaction.atomic():
         message = EmailOutbox.objects.select_for_update().filter(pk=message_id).first()
         if message is None or message.sent_at is not None:

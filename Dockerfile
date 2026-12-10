@@ -7,15 +7,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Production by default; compose.yaml builds with requirements-dev.txt for local work.
 COPY requirements.txt requirements-dev.txt ./
-ARG REQUIREMENTS=requirements-dev.txt
+ARG REQUIREMENTS=requirements.txt
 RUN pip install -r ${REQUIREMENTS}
 
 COPY . .
 
-RUN useradd --create-home app && mkdir -p /app/staticfiles /app/media && chown -R app /app
+# Static files are collected into the image, so a deploy never depends on a writable disk.
+# The values below exist only for this build step; the real ones come from the host.
+RUN DJANGO_SETTINGS_MODULE=config.settings.prod SECRET_KEY=build-only ALLOWED_HOSTS=build \
+    python manage.py collectstatic --noinput
+
+RUN useradd --create-home app && mkdir -p /app/media && chown -R app /app
 USER app
 
 EXPOSE 8000
-# Production: run collectstatic and migrate on deploy, then serve with gunicorn.
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+# Migrations run before each deploy (railway.json preDeployCommand); this only serves.
+CMD ["sh", "scripts/start.sh"]

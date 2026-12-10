@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Scan every app's templates for class names. */
-@source "../../../*/templates";
+@source "../../*/templates";
 @source inline("object-top object-center");
 
 /* ==========================================================================

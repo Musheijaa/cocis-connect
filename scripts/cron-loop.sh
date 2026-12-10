@@ -1,5 +1,6 @@
 #!/bin/sh
 # Runs the scheduled management commands every 15 minutes. Each command is idempotent.
+# Used by `docker compose --profile cron` locally and by scripts/start.sh in production.
 # On a plain server, use crontab instead (see docs/HANDOVER.md).
 while true; do
   python manage.py send_outbox || true

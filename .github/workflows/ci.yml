@@ -1,11 +1,38 @@
-name: CI
+name: CI/CD
+
+# Every push and pull request is checked. A push to main that passes every check is deployed
+# to Railway, and the live site's health is confirmed afterwards.
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: black --check .
+
   test:
+    name: Tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -29,17 +56,88 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Lint
-        run: |
-          ruff check .
-          black --check .
       - name: Migrations are up to date
         run: python manage.py makemigrations --check --dry-run
       - name: Tests
-        run: pytest
-      - name: Deploy checks
+        run: pytest -q
+      - name: Production settings pass Django's deploy checks
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only-${{ github.run_id }}-not-a-real-secret-key-0123456789abcdefghij
           ALLOWED_HOSTS: example.com
         run: python manage.py check --deploy --fail-level WARNING
+
+  image:
+    name: Production image
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: cocis
+          POSTGRES_USER: cocis
+          POSTGRES_PASSWORD: cocis
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cocis" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (as Railway does)
+        run: docker build -t cocis:ci .
+      - name: Start it like production and check it answers
+        run: |
+          common="--network host -e DJANGO_SETTINGS_MODULE=config.settings.prod
+            -e SECRET_KEY=ci-only-not-a-real-secret-key-0123456789abcdefghijklmnop
+            -e RAILWAY_PUBLIC_DOMAIN=ci.example.up.railway.app -e RAILWAY_ENVIRONMENT_NAME=ci
+            -e EMAIL_ENABLED=false -e RUN_JOBS=false -e DATABASE_URL=postgres://cocis:cocis@localhost:5432/cocis"
+          docker run --rm $common cocis:ci sh -c \
+            "python manage.py migrate --noinput && python manage.py createcachetable"
+          docker run -d --name web -e PORT=8000 $common cocis:ci
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: healthcheck.railway.app" \
+              http://localhost:8000/healthz/ || true)
+            [ "$code" = "200" ] && break; sleep 2
+          done
+          [ "$code" = "200" ] || { docker logs web; exit 1; }
+          curl -fsS -o /dev/null -H "Host: ci.example.up.railway.app" \
+            -H "X-Forwarded-Proto: https" http://localhost:8000/
+          echo "Production image serves the site."
+
+  deploy:
+    name: Deploy to Railway
+    needs: [lint, test, image]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when Railway is not connected yet
+        id: ready
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "RAILWAY_TOKEN is not set: nothing deployed (see docs/DEPLOYMENT.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install the Railway CLI
+        if: steps.ready.outputs.go == 'true'
+        run: npm install --global @railway/cli
+      - name: Deploy (migrations run first; the site switches over once healthy)
+        if: steps.ready.outputs.go == 'true'
+        run: railway up --ci --service "${{ vars.RAILWAY_SERVICE || 'web' }}"
+      - name: The live site is healthy
+        if: steps.ready.outputs.go == 'true' && vars.PRODUCTION_URL != ''
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS "${{ vars.PRODUCTION_URL }}/healthz/" && exit 0; sleep 10
+          done
+          echo "The site did not answer /healthz/ after deploying." && exit 1

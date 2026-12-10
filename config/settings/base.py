@@ -139,6 +139,9 @@ vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="CoCIS Connect <no-reply@localhost>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_OUTBOX_MAX_ATTEMPTS = 6
+# Off: emails wait in the outbox (nothing is sent, printed or dropped) until email is set up;
+# switching it on later sends what is still due.
+EMAIL_ENABLED = env.bool("EMAIL_ENABLED", default=True)
 
 # Cache: the database cache is shared between worker processes, which rate limiting needs.
 CACHES = {

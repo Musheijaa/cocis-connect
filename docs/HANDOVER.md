@@ -215,6 +215,6 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 - `football/`: tournaments, fixtures, scores, table, bracket
 - `elections/`: the elections information on event pages
 - `archive/`: galleries, `/archive/`, impact reports
-- **Look and feel:** the design system (fonts, type scale, colours, widths, hero band, article list) is a block of `--ds-*` CSS variables at the top of `core/static/src/input.css`; change a value there and run `make css`. Fonts (Fraunces, Outfit) are self-hosted in `core/static/fonts/`. The Django admin's matching styles are in `templates/admin/base_site.html`. Page titles sit in the green band through `{% block page_hero %}`.
+- **Look and feel:** the design system (fonts, type scale, colours, widths, hero band, article list) is a block of `--ds-*` CSS variables at the top of `core/assets/input.css`; change a value there and run `make css`. Fonts (Fraunces, Outfit) are self-hosted in `core/static/fonts/`. The Django admin's matching styles are in `templates/admin/base_site.html`. Page titles sit in the green band through `{% block page_hero %}`.
 
 Every decision taken during the build, with its reason, is in `docs/PLAN.md` §8. Before changing behaviour, check there whether it was a deliberate choice.

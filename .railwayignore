@@ -1,0 +1,11 @@
+# What `railway up` never uploads (on top of .gitignore).
+.venv
+.git
+local
+media
+backups
+staticfiles
+.env
+*.sqlite3
+.pytest_cache
+.ruff_cache

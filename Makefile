@@ -48,10 +48,10 @@ shell: ## Django shell
 	$(MANAGE) shell
 
 css: ## Rebuild Tailwind CSS (commit the output)
-	$(VENV)/tailwindcss -i core/static/src/input.css -o core/static/css/app.css --minify
+	$(VENV)/tailwindcss -i core/assets/input.css -o core/static/css/app.css --minify
 
 css-watch: ## Rebuild CSS on template changes
-	$(VENV)/tailwindcss -i core/static/src/input.css -o core/static/css/app.css --watch
+	$(VENV)/tailwindcss -i core/assets/input.css -o core/static/css/app.css --watch
 
 backup: ## One-off database backup into ./backups
 	mkdir -p backups

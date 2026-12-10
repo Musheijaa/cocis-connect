@@ -208,4 +208,12 @@ def not_found(request: HttpRequest, exception: Exception | None = None) -> HttpR
 
 
 def health(request: HttpRequest) -> HttpResponse:
+    """For the host's health check: 200 once the app and its database answer."""
+    from django.db import connection
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:  # noqa: BLE001 - any database failure means "not ready"
+        return HttpResponse("database unavailable", status=503, content_type="text/plain")
     return HttpResponse("ok", content_type="text/plain")
