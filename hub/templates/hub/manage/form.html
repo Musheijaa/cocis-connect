@@ -24,8 +24,12 @@
       </div>
       <div class="mt-6 flex flex-wrap gap-2">
         <button class="btn btn-primary" type="submit">Save</button>
+        {% if not post %}<button class="btn btn-secondary" type="submit" name="then" value="another">Save and add another</button>{% endif %}
+        {% if post %}<a class="btn btn-secondary" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">View<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
         <a class="btn btn-secondary" href="{% url 'hub_manage:list' %}">Cancel</a>
+        {% if post %}<a class="btn text-red-700" href="{% url 'hub_manage:delete' post.pk %}">Remove</a>{% endif %}
       </div>
+      {% if post %}<p class="mt-4 text-xs text-slate-500">Posted by {{ post.posted_by.full_name|default:post.posted_by.email }} on {{ post.created_at|date:"j M Y" }} · last changed {{ post.updated_at|date:"j M Y, H:i" }}</p>{% endif %}
     </div>
   </form>
 </div>

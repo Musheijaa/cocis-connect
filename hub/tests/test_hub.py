@@ -303,3 +303,87 @@ def test_banner_photo_from_site_images(client, super_admin, media):
     assert r.status_code == 302
     html = client.get(reverse("hub:index")).content.decode()
     assert "hub-hero--photo" in html and SiteSettings.load().hub_hero_renditions
+
+
+# --- Full management: list filters, quick actions, bulk, duplicate ---------------------------
+
+
+def test_manage_list_counts_filters_and_search(client, super_admin, organiser):
+    make_post(organiser, title="Live one", deadline=TODAY + timedelta(days=5))
+    make_post(organiser, title="Draft one", status=Post.Status.DRAFT)
+    make_post(organiser, title="Closed one", deadline=TODAY - timedelta(days=3))
+    make_post(organiser, title="Star one", pinned=True, kind=Post.Kind.SCHOLARSHIP)
+    client.force_login(super_admin)
+    url = reverse("hub_manage:list")
+    html = client.get(url).content.decode()
+    assert all(t in html for t in ("Live one", "Draft one", "Closed one", "Star one"))
+    assert client.get(url, {"state": "draft"}).context["page"].paginator.count == 1
+    assert client.get(url, {"state": "closed"}).context["page"].paginator.count == 1
+    assert client.get(url, {"state": "live"}).context["page"].paginator.count == 2
+    assert client.get(url, {"state": "featured"}).context["page"].paginator.count == 1
+    assert client.get(url, {"kind": "scholarship"}).context["page"].paginator.count == 1
+    assert client.get(url, {"q": "draft"}).context["page"].paginator.count == 1
+    for sort in ("new", "updated", "deadline", "title"):
+        assert client.get(url, {"sort": sort}).status_code == 200
+
+
+def test_publish_unpublish_and_feature_toggles(client, organiser):
+    post = make_post(organiser)
+    client.force_login(organiser)
+    back = reverse("hub_manage:list") + "?state=live"
+    r = client.post(reverse("hub_manage:toggle_publish", args=[post.pk]), {"next": back})
+    assert r.url == back
+    post.refresh_from_db()
+    assert post.status == Post.Status.DRAFT
+    client.post(reverse("hub_manage:toggle_publish", args=[post.pk]))
+    client.post(reverse("hub_manage:toggle_feature", args=[post.pk]))
+    post.refresh_from_db()
+    assert post.status == Post.Status.PUBLISHED and post.pinned
+    assert AuditLog.objects.filter(action="hub.post_changed").count() == 3
+    assert client.get(reverse("hub_manage:toggle_publish", args=[post.pk])).status_code == 405
+
+
+def test_duplicate_makes_a_draft_copy(client, organiser):
+    post = make_post(organiser, deadline=TODAY + timedelta(days=3), pinned=True)
+    client.force_login(organiser)
+    r = client.post(reverse("hub_manage:duplicate", args=[post.pk]))
+    copy = Post.objects.exclude(pk=post.pk).get()
+    assert r.url == reverse("hub_manage:edit", args=[copy.pk])
+    assert copy.title == "Copy of Software internship" and copy.status == Post.Status.DRAFT
+    assert copy.deadline is None and not copy.pinned and copy.slug != post.slug
+
+
+def test_bulk_actions_touch_only_your_own_posts(client, organiser, other_organiser):
+    mine = [make_post(organiser, title=f"Mine {i}") for i in range(2)]
+    theirs = make_post(other_organiser, title="Theirs")
+    client.force_login(organiser)
+    ids = [p.pk for p in mine] + [theirs.pk]
+    client.post(reverse("hub_manage:bulk"), {"action": "draft", "ids": ids})
+    assert set(Post.objects.filter(status="draft").values_list("pk", flat=True)) == {
+        p.pk for p in mine
+    }
+    confirm = client.post(reverse("hub_manage:bulk"), {"action": "delete", "ids": ids})
+    assert confirm.status_code == 200 and "Remove 2 posts" in confirm.content.decode()
+    assert Post.objects.count() == 3  # nothing removed before confirming
+    client.post(reverse("hub_manage:bulk"), {"action": "delete", "ids": ids, "confirm": "yes"})
+    assert list(Post.objects.all()) == [theirs]
+    assert AuditLog.objects.filter(action="hub.post_deleted").count() == 2
+
+
+def test_bulk_needs_an_action_and_posts(client, organiser):
+    client.force_login(organiser)
+    r = client.post(reverse("hub_manage:bulk"), {"action": "publish"}, follow=True)
+    assert "Tick at least one post" in r.content.decode()
+
+
+def test_quick_actions_on_someone_elses_post_are_refused(client, organiser, other_organiser):
+    post = make_post(organiser)
+    client.force_login(other_organiser)
+    for name in ("toggle_publish", "toggle_feature", "duplicate"):
+        assert client.post(reverse(f"hub_manage:{name}", args=[post.pk])).status_code == 403
+
+
+def test_save_and_add_another(client, organiser):
+    client.force_login(organiser)
+    r = client.post(reverse("hub_manage:create"), form_data(then="another"))
+    assert r.url == reverse("hub_manage:create") and Post.objects.count() == 1

@@ -1,0 +1,14 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Remove posts · Student Hub{% endblock %}
+{% block page_hero %}{% include "hub/manage/_hero.html" with heading="Remove these posts?" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-2">
+  <form method="post" action="{% url 'hub_manage:bulk' %}" class="card max-w-xl space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delete"><input type="hidden" name="confirm" value="yes"><input type="hidden" name="next" value="{{ next }}">
+    <ul class="list-disc space-y-1 pl-5 text-ink">{% for post in posts %}<li>{{ post.title }}<input type="hidden" name="ids" value="{{ post.pk }}"></li>{% endfor %}</ul>
+    <p class="text-slate-700">They disappear from the Student Hub straight away. This can't be undone, but each removal is kept in the activity log.</p>
+    <div class="flex flex-wrap gap-2"><button class="btn bg-red-700 text-white hover:bg-red-800" type="submit">Remove {{ posts|length }} post{{ posts|pluralize }}</button><a class="btn btn-secondary" href="{{ next|default:'/manage/hub/' }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

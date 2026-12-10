@@ -2,32 +2,95 @@
 {% block title %}Student Hub · Manage{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><h1>Student Hub</h1><p class="overview-lede">Share internships, jobs, hackathons, scholarships and resources with students of every class.</p></div></section>{% endblock %}
 {% block content %}
-<div class="container-page mt-2">
-  <div class="flex flex-wrap items-center gap-2">
-    <a class="btn btn-primary" href="{% url 'hub_manage:create' %}">New post</a>
-    <a class="btn btn-secondary" href="{% url 'hub:index' %}" target="_blank" rel="noopener">See the Student Hub<span class="sr-only"> (opens in a new tab)</span></a>
+<div class="container-page mt-2 space-y-6">
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-slate-700">{% if all_posts %}Every post on the Hub{% else %}Your posts{% endif %}: {{ total }} in all.</p>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-secondary min-h-10" href="{% url 'hub:index' %}" target="_blank" rel="noopener">See the Student Hub<span class="sr-only"> (opens in a new tab)</span></a>
+      <a class="btn btn-primary min-h-10" href="{% url 'hub_manage:create' %}">New post</a>
+    </div>
   </div>
 
-  {% if posts %}
-  <ul class="mt-6 space-y-3">
-    {% for post in posts %}
-    <li class="card hub-k-{{ post.kind }} flex flex-wrap items-center gap-4">
-      <span class="hub-kind">{{ post.get_kind_display }}</span>
-      <div class="min-w-0 flex-1">
-        <p class="font-semibold text-ink"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></p>
-        <p class="text-sm text-slate-600">{% if post.status == "draft" %}<strong class="text-amber-800">Draft</strong> · {% endif %}{{ post.deadline_label }}{% if post.pinned %} · Featured{% endif %}{% if post.image %} · Picture{% endif %}{% if post.attachment %} · PDF{% endif %}{% if all_posts %} · by {{ post.posted_by.full_name|default:post.posted_by.email }}{% endif %}</p>
-      </div>
-      <div class="flex gap-2">
-        <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'hub_manage:edit' post.pk %}">Edit</a>
-        <a class="btn btn-secondary min-h-10 text-sm text-red-700" href="{% url 'hub_manage:delete' post.pk %}">Remove</a>
-      </div>
-    </li>
+  <nav aria-label="Show posts" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <a class="hub-tally{% if not state %} is-on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if kind %}kind={{ kind }}{% endif %}"{% if not state %} aria-current="true"{% endif %}><b>{{ total }}</b><span>All</span></a>
+    {% for key, label, n in states %}
+    <a class="hub-tally{% if state == key %} is-on{% endif %}" href="?state={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if kind %}&kind={{ kind }}{% endif %}"{% if state == key %} aria-current="true"{% endif %}><b>{{ n }}</b><span>{{ label }}</span></a>
     {% endfor %}
-  </ul>
+  </nav>
+
+  <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+    {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+    <div class="min-w-48 flex-1"><label for="q" class="mb-1 block text-sm font-medium">Search</label><input id="q" name="q" value="{{ q }}" type="search" class="min-h-10 w-full" placeholder="Title, organisation, place"></div>
+    <div><label for="kind" class="mb-1 block text-sm font-medium">Kind</label>
+      <select id="kind" name="kind" class="min-h-10"><option value="">All kinds</option>{% for value, label in kinds %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div><label for="sort" class="mb-1 block text-sm font-medium">Order</label>
+      <select id="sort" name="sort" class="min-h-10">{% for value, label in sorts %}<option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary min-h-10" type="submit">Apply</button>
+    {% if q or kind or state or sort != "new" %}<a class="btn btn-secondary min-h-10" href="{% url 'hub_manage:list' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+  <form method="post" action="{% url 'hub_manage:bulk' %}" id="bulk" class="flex flex-wrap items-end gap-2">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div><label for="action" class="mb-1 block text-sm font-medium">With the ticked posts</label>
+      <select id="action" name="action" class="min-h-10"><option value="">Choose…</option><option value="publish">Publish</option><option value="draft">Move to drafts</option><option value="feature">Feature</option><option value="unfeature">Stop featuring</option><option value="delete">Remove</option></select></div>
+    <button class="btn btn-secondary min-h-10" type="submit">Go</button>
+  </form>
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+    <table class="w-full min-w-[60rem] text-left text-sm">
+      <caption class="sr-only">Student Hub posts</caption>
+      <thead class="bg-slate-50 text-slate-600"><tr>
+        <th scope="col" class="w-10 px-4 py-3"><span class="sr-only">Select</span></th>
+        <th scope="col" class="px-4 py-3 font-medium">Post</th>
+        <th scope="col" class="px-4 py-3 font-medium">Kind</th>
+        <th scope="col" class="px-4 py-3 font-medium">Deadline</th>
+        <th scope="col" class="px-4 py-3 font-medium">Status</th>
+        {% if all_posts %}<th scope="col" class="px-4 py-3 font-medium">Posted by</th>{% endif %}
+        <th scope="col" class="px-4 py-3 font-medium">Changed</th>
+        <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
+      </tr></thead>
+      <tbody class="divide-y divide-slate-200">
+        {% for post in page %}
+        <tr class="align-top">
+          <td class="px-4 py-3"><input type="checkbox" name="ids" value="{{ post.pk }}" form="bulk" aria-label="Select {{ post.title }}"></td>
+          <td class="px-4 py-3">
+            <a class="font-semibold text-ink" href="{% url 'hub_manage:edit' post.pk %}">{{ post.title }}</a>
+            <span class="block text-xs text-slate-600">{{ post.organisation|default:"—" }}{% if post.image %} · Picture{% endif %}{% if post.attachment %} · PDF{% endif %}</span>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3">{{ post.get_kind_display }}</td>
+          <td class="whitespace-nowrap px-4 py-3">{% if post.deadline %}{{ post.deadline|date:"j M Y" }}{% else %}<span class="text-slate-500">None</span>{% endif %}</td>
+          <td class="whitespace-nowrap px-4 py-3">
+            {% if post.status == "draft" %}<span class="tag">Draft</span>{% elif post.is_closed %}<span class="tag">Closed</span>{% else %}<span class="tag tag--on">Live</span>{% endif %}
+            {% if post.pinned %}<span class="tag !bg-amber-100 !text-amber-900">Featured</span>{% endif %}
+          </td>
+          {% if all_posts %}<td class="px-4 py-3 text-slate-700">{{ post.posted_by.full_name|default:post.posted_by.email }}</td>{% endif %}
+          <td class="whitespace-nowrap px-4 py-3 text-slate-700">{{ post.updated_at|date:"j M, H:i" }}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap justify-end gap-x-3 gap-y-1 whitespace-nowrap">
+              <a href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">View<span class="sr-only"> {{ post.title }} (opens in a new tab)</span></a>
+              <a href="{% url 'hub_manage:edit' post.pk %}">Edit<span class="sr-only"> {{ post.title }}</span></a>
+              <form method="post" action="{% url 'hub_manage:toggle_publish' post.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="link-button" type="submit">{% if post.status == "published" %}Unpublish{% else %}Publish{% endif %}<span class="sr-only"> {{ post.title }}</span></button></form>
+              <form method="post" action="{% url 'hub_manage:toggle_feature' post.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="link-button" type="submit">{% if post.pinned %}Unfeature{% else %}Feature{% endif %}<span class="sr-only"> {{ post.title }}</span></button></form>
+              <form method="post" action="{% url 'hub_manage:duplicate' post.pk %}">{% csrf_token %}<button class="link-button" type="submit">Duplicate<span class="sr-only"> {{ post.title }}</span></button></form>
+              <a class="text-red-700" href="{% url 'hub_manage:delete' post.pk %}">Remove<span class="sr-only"> {{ post.title }}</span></a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/manage/admin/_pager.html" %}
+  {% elif total %}
+  <p class="rounded-2xl bg-slate-50 p-6 text-slate-700">No posts match. <a href="{% url 'hub_manage:list' %}">Show all posts</a>.</p>
   {% else %}
-  <div class="hub-empty mt-6">
-    <p class="mt-4 text-lg font-semibold text-ink">Nothing posted yet</p>
+  <div class="hub-empty">
+    <p class="text-lg font-semibold text-ink">Nothing posted yet</p>
     <p class="mx-auto mt-2 max-w-md text-slate-600">Seen an internship, a hackathon or a scholarship students should know about? Post it here and it appears on the Student Hub straight away.</p>
+    <a class="btn btn-primary mt-5" href="{% url 'hub_manage:create' %}">New post</a>
   </div>
   {% endif %}
 </div>

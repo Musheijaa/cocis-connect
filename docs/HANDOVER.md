@@ -72,6 +72,7 @@ Do this when the new committee takes over, in this order.
 
 **Student Hub**
 - Organisers post at Manage → Student Hub → New post. The post is live straight away; untick "Publish now" to keep a draft.
+- The Posts page has counts (All, Live, Drafts, Closed, Featured), search, kind and order filters, and per-post View, Edit, Publish/Unpublish, Feature, Duplicate and Remove. Tick several posts to publish, unpublish, feature or remove them together.
 - After its deadline a post moves to "Closed" by itself. Feature one post at a time with "Feature at the top".
 - Set the group invite link once in Site settings (Student Hub group link) to show "Join the group".
 
