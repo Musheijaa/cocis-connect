@@ -6,7 +6,7 @@
 {% block content %}
 {% if is_preview %}
 <div class="border-b border-amber-300 bg-amber-50 text-amber-900" role="status">
-  <p class="container-page py-3 text-sm"><strong>Preview.</strong> This event is <strong>{{ event.get_status_display|lower }}</strong> and not visible to the public.{% if can_manage %} <a href="{% url 'events_manage:list' %}">Manage events</a>{% endif %}</p>
+  <p class="container-page py-3 text-sm"><strong>Preview.</strong> This event is <strong>{{ event.get_status_display|lower }}</strong> and not visible to the public.{% if preview_manage_url %} <a href="{{ preview_manage_url }}">Back to manage</a>{% endif %}</p>
 </div>
 {% endif %}
 {% if event.status == "cancelled" %}

@@ -9,7 +9,7 @@
     {% for event in events %}
     <li class="card">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> <span class="text-sm font-normal text-slate-600">· {{ event.starts_at|date:"j M Y" }} · {{ event.get_status_display }}</span></h2>
+        <h2 class="text-lg">{% if event.is_public %}<a href="{{ event.get_absolute_url }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %} <span class="text-sm font-normal text-slate-600">· {{ event.starts_at|date:"j M Y" }} · {{ event.get_status_display }}</span></h2>
         <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'tickets_manage:ticket_type_new' event.slug %}">Add ticket type</a>
       </div>
       {% if event.ticket_types.all %}

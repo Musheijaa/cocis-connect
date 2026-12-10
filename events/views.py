@@ -113,6 +113,9 @@ def event_detail(
         "sponsor_logos": logos,
         "is_preview": not event.is_public,
         "can_manage": can_preview_event(request.user, event) and not event.is_public,
+        # The preview banner links each person where they can act: organisers to their
+        # events, approvers to the queue (no links to pages they can't open).
+        "preview_manage_url": _preview_manage_url(request.user, event),
         "programme": list(event.programme_items.all()),
         "ticket_types": types_on_sale(event, now),
         "election": election_context(event),
@@ -160,3 +163,17 @@ def event_ics(request: HttpRequest, slug: str) -> HttpResponse:
     response = HttpResponse(cal.event_ics(event), content_type="text/calendar; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{event.slug}.ics"'
     return response
+
+
+def _preview_manage_url(user, event: Event) -> str:
+    from django.urls import reverse
+
+    from .permissions import can_approve_events, is_event_organiser
+
+    if event.is_public:
+        return ""
+    if is_event_organiser(user, event):
+        return reverse("events_manage:list")
+    if can_approve_events(user) and event.status == Event.Status.PENDING:
+        return reverse("events_manage:approvals")
+    return ""

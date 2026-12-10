@@ -191,8 +191,9 @@ def site_block(now: datetime) -> dict[str, Any]:
     }
 
 
-def _event_rows(events) -> list[dict[str, Any]]:
+def _event_rows(events, user: Any = None) -> list[dict[str, Any]]:
     from tickets.models import Ticket
+    from tickets.permissions import can_check_in
 
     rows = []
     for e in events.annotate(
@@ -205,6 +206,7 @@ def _event_rows(events) -> list[dict[str, Any]]:
                 "rsvps": e.rsvp_count,
                 "tickets": tickets.count(),
                 "checked_in": tickets.filter(checked_in_at__isnull=False).count(),
+                "can_check_in": user is not None and can_check_in(user, e),
             }
         )
     return rows
@@ -242,7 +244,8 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
             if value != Event.Status.CANCELLED
         ]
         ctx["my_upcoming"] = _event_rows(
-            mine.filter(status=Event.Status.PUBLISHED, ends_at__gte=now).order_by("starts_at")[:5]
+            mine.filter(status=Event.Status.PUBLISHED, ends_at__gte=now).order_by("starts_at")[:5],
+            user,
         )
     if has_role(user, Role.APPROVER) or admin:
         pending = Event.objects.filter(status=Event.Status.PENDING).select_related("owner")
@@ -257,7 +260,7 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
         ctx["site"] = site_block(now)
     if not organiser and not treasurer:
         ctx["upcoming"] = _event_rows(
-            Event.objects.published().filter(ends_at__gte=now).order_by("starts_at")[:5]
+            Event.objects.published().filter(ends_at__gte=now).order_by("starts_at")[:5], user
         )
     if admin:
         roles = dict(

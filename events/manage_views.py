@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from core.audit import audit
@@ -173,6 +174,7 @@ def event_reject(request: HttpRequest, slug: str) -> HttpResponse:
             "event": event,
             "form": form,
             "heading": "Reject event",
+            "back_url": reverse("events_manage:approvals"),
             "button": "Reject and notify organisers",
         },
     )

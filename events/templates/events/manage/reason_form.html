@@ -8,7 +8,7 @@
     {% include "core/partials/form.html" %}
     <div class="flex gap-3">
       <button type="submit" class="btn {% if danger %}bg-red-700 text-white hover:bg-red-800{% else %}btn-primary{% endif %}">{{ button }}</button>
-      <a class="btn btn-secondary" href="{% url 'events_manage:list' %}">Back</a>
+      <a class="btn btn-secondary" href="{% if back_url %}{{ back_url }}{% else %}{% url 'events_manage:list' %}{% endif %}">Back</a>
     </div>
   </form>
 </div>
