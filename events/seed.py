@@ -61,7 +61,10 @@ def seed_events(stdout=None) -> None:
             "kind": EventSeries.Kind.CAREER_WEEK,
             "year": 2027,
             "headline": "Where CoCIS meets industry.",
-            "description": "The Career Fair and the Finalists' Dinner, one week in March.",
+            "description": (
+                "A week for the Class of 2027 to connect with employers and celebrate "
+                "how far they've come."
+            ),
             "theme_color": "#1e40af",
         },
     )

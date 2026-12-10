@@ -44,19 +44,7 @@ def home(request: HttpRequest) -> HttpResponse:
         ticketed = next_ticketed_event(featured, now)
         if ticketed is not None:
             hero_ticket_url = reverse("tickets:buy", args=[ticketed.slug])
-    hero_stops: list[dict] = []
-    hero_label = ""
-    if featured is not None:
-        hero_label = _short_name(featured.name, featured.year)
-        if featured.kind == featured.Kind.CAREER_WEEK:
-            hero_stops = [
-                {"event": e, "title": _short_name(e.title, featured.year)}
-                for e in (featured.fair_event, featured.dinner_event)
-                if e is not None and e.is_public
-            ]
     context = {
-        "hero_stops": hero_stops,
-        "hero_label": hero_label,
         # Only the first photo loads with the page; the rest load one by one as they show.
         "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:MAX_SLIDES]),
         "hero_ticket_url": hero_ticket_url,
@@ -112,12 +100,6 @@ def photo_credits(request: HttpRequest) -> HttpResponse:
 
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "core/privacy.html")
-
-
-def _short_name(name: str, year: int) -> str:
-    """'CoCIS Career Fair 2027' -> 'Career Fair' for the home hero, where the year and the
-    college are already on screen."""
-    return " ".join(w for w in name.split() if w not in ("CoCIS", str(year))) or name
 
 
 @require(committee_member)

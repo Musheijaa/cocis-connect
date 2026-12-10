@@ -367,12 +367,9 @@
   .date-badge { @apply flex w-14 shrink-0 flex-col items-center rounded-xl bg-white py-1.5 leading-none text-ink shadow-md; }
   .date-badge > :first-child { @apply text-feature; }
 
-  /* Home hero: a dates pill, a short headline, and one card per stop of the series. */
-  .hero-eyebrow { @apply inline-flex items-center gap-2 rounded-full bg-black/30 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-sm; }
-  .hero-headline { @apply mt-5 max-w-[20ch] text-4xl leading-[1.05] text-white sm:text-5xl lg:text-[3.5rem]; }
-  .hero-stop { @apply flex items-center gap-4 rounded-2xl bg-black/35 p-3 pr-4 no-underline ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-black/50 hover:no-underline hover:ring-highlight; }
-  .hero-stop-date { @apply grid w-14 shrink-0 place-items-center rounded-xl bg-highlight py-1.5 text-on-highlight; }
-  .hero-stop, .hero-stop * { text-shadow: none; }
+  /* Home hero: a short headline and one line under it. */
+  .hero-headline { @apply max-w-[20ch] text-4xl leading-[1.05] text-white sm:text-5xl lg:text-[3.75rem]; }
+  .hero-lede { @apply mt-6 max-w-lg text-lg leading-relaxed text-white/90 sm:text-xl; }
   /* Footer: calm dark green, the same tri-colour stripe as the header, a quiet call to
      action row instead of a floating banner. */
   .site-footer { @apply mt-24 border-t-4 border-highlight bg-brand-900 text-white/85; }
