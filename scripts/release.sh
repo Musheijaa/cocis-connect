@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs once before each deploy goes live (railway.json preDeployCommand). If it fails, the
-# new version is not switched on and the previous one keeps serving.
+# Runs at the start of each new version (scripts/start.sh), before it serves. If it fails, the
+# new version never turns healthy and the previous one keeps serving.
 set -e
 python manage.py migrate --noinput
 python manage.py createcachetable

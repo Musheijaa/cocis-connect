@@ -11,7 +11,7 @@ Every push and pull request runs `.github/workflows/ci.yml`:
 | **Lint** | `ruff` and `black` are clean |
 | **Tests** | The full test suite passes on PostgreSQL 16, migrations are up to date, and production settings pass `manage.py check --deploy` |
 | **Production image** | The `Dockerfile` builds exactly as Railway builds it, then the image is started like production (migrations, health check, home page over HTTPS) |
-| **Deploy to Railway** | Only for pushes to `main`, and only if all three jobs above passed. Uploads the code to Railway (which runs the migrations, then switches traffic once `/healthz/` answers), then checks the live `/healthz/` |
+| **Deploy to Railway** | Only for pushes to `main`, and only if all three jobs above passed. Uploads the code to Railway, which builds it; the new version runs the migrations and takes over once `/healthz/` answers, then checks the live `/healthz/` |
 
 Nothing reaches the live site without passing every check. A failed deploy leaves the previous version running. Pull requests are checked but never deployed. Dependabot opens weekly pull requests for package, Actions and Docker updates, and each one goes through the same checks.
 
@@ -20,7 +20,7 @@ Nothing reaches the live site without passing every check. A failed deploy leave
 One project with two services:
 
 - **web**: built from the `Dockerfile` using `railway.json`.
-  - Before each deploy it runs `migrate` and `createcachetable`.
+  - Each new version first runs `scripts/release.sh` (`migrate`, `createcachetable`) from `scripts/start.sh`; if that fails it never turns healthy and the old version keeps serving. (Not Railway's pre-deploy command: `railway.json` is "config as code", which Railway is retiring on 2027-01-01. The site doesn't depend on it; without it, set the health check path `/healthz/` in the service settings.)
   - It serves with gunicorn and is health-checked at `/healthz/`, which also checks the database.
   - It runs the 15-minute jobs (email outbox, reminders) in the background; `RUN_JOBS=false` turns that off.
   - Uploads live on a **volume** mounted at `/app/media`.

@@ -91,8 +91,6 @@ jobs:
             -e SECRET_KEY=ci-only-not-a-real-secret-key-0123456789abcdefghijklmnop
             -e RAILWAY_PUBLIC_DOMAIN=ci.example.up.railway.app -e RAILWAY_ENVIRONMENT_NAME=ci
             -e EMAIL_ENABLED=false -e RUN_JOBS=false -e DATABASE_URL=postgres://cocis:cocis@localhost:5432/cocis"
-          docker run --rm $common cocis:ci sh -c \
-            "sh scripts/release.sh"
           docker run -d --name web -e PORT=8000 $common cocis:ci
           for i in $(seq 1 30); do
             code=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: healthcheck.railway.app" \

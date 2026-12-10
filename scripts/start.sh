@@ -1,7 +1,12 @@
 #!/bin/sh
-# Production start (Railway): the 15-minute jobs (email outbox, reminders) run in the
-# background, and gunicorn serves the site on the port the host gives. Set RUN_JOBS=false
-# to run the jobs somewhere else instead.
+# Production start (Railway). 1) The release step: migrations and the cache table; if it fails
+# the container exits, the new version never turns healthy and the previous one keeps serving.
+# 2) The 15-minute jobs (email outbox, reminders) in the background; RUN_JOBS=false turns
+# them off. 3) gunicorn on the port the host gives.
+set -e
+if [ "${RUN_RELEASE:-true}" = "true" ]; then
+  sh scripts/release.sh
+fi
 if [ "${RUN_JOBS:-true}" = "true" ]; then
   sh scripts/cron-loop.sh &
 fi
