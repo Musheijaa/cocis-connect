@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from django.contrib.auth.models import Group
+from django.contrib.auth.signals import user_login_failed
 from django.db.models.signals import m2m_changed, pre_save
 from django.dispatch import receiver
 
@@ -51,3 +53,24 @@ def audit_superuser_flag(sender: Any, instance: User, **kwargs: Any) -> None:
     }
     if changed:
         audit(get_current_user(), "role.admin_flags_changed", instance, changes=changed)
+
+
+# --- Failed sign-ins in the server log ---------------------------------------------------------
+# The email tried and whether such an account exists, so a "can't sign in" report can be traced.
+# Never the password.
+
+security_log = logging.getLogger("accounts.signin")
+
+
+@receiver(user_login_failed)
+def log_failed_sign_in(sender, credentials, request=None, **kwargs) -> None:  # type: ignore[no-untyped-def]
+    from .models import User
+
+    email = str(credentials.get("username") or credentials.get("email") or "").strip().lower()
+    user = User.objects.filter(email__iexact=email).first()
+    state = (
+        "no such account"
+        if user is None
+        else ("locked" if not user.is_active else "wrong password")
+    )
+    security_log.warning("Sign-in failed for %s: %s", email or "(blank)", state)

@@ -154,6 +154,29 @@ def person(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 @require(super_admin)
+def set_password(request: HttpRequest, pk: int) -> HttpResponse:
+    """The Super-admin sets a new password for anyone who is locked out. The password itself is
+    never stored in the log, only that it was changed and by whom."""
+    from django.contrib.auth import update_session_auth_hash
+    from django.contrib.auth.forms import SetPasswordForm
+
+    person = get_object_or_404(User, pk=pk)
+    form = SetPasswordForm(person, request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        if person.pk == request.user.pk:
+            update_session_auth_hash(request, person)  # stay signed in
+        audit(request.user, "user.password_set", person, changes={"email": person.email})
+        messages.success(
+            request,
+            f"New password saved for {person.full_name or person.email}. Give it to them in "
+            "person or by phone, and ask them to change it after signing in.",
+        )
+        return redirect("core:person", pk=person.pk)
+    return render(request, "core/manage/admin/set_password.html", {"person": person, "form": form})
+
+
+@require(super_admin)
 def invite(request: HttpRequest) -> HttpResponse:
     form = InviteForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():

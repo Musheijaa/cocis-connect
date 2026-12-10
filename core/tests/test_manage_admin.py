@@ -107,3 +107,34 @@ def test_treasurer_dinner_figures_from_partner_sales(client, treasurer, career_w
     assert "UGX 140,000" in html  # received: 120,000 + 20,000
     assert "UGX 100,000" in html  # still owed on the Single
     assert "Seats by ticket" in html and "Couple" in html
+
+
+def test_super_admin_sets_a_new_password_for_someone_locked_out(client, super_admin, treasurer):
+    from django.urls import reverse
+
+    from core.models import AuditLog
+
+    url = reverse("core:set_password", args=[treasurer.pk])
+    client.force_login(treasurer)
+    assert client.get(url).status_code == 403  # only the Super-admin
+    client.force_login(super_admin)
+    assert url in client.get(reverse("core:person", args=[treasurer.pk])).content.decode()
+    new = "maple-candle-river-77"
+    r = client.post(url, {"new_password1": new, "new_password2": new})
+    assert r.status_code == 302
+    treasurer.refresh_from_db()
+    assert treasurer.check_password(new)
+    log = AuditLog.objects.get(action="user.password_set")
+    assert new not in str(log.changes)  # never logged
+
+
+def test_super_admin_setting_own_password_stays_signed_in(client, super_admin):
+    from django.urls import reverse
+
+    client.force_login(super_admin)
+    new = "maple-candle-river-77"
+    client.post(
+        reverse("core:set_password", args=[super_admin.pk]),
+        {"new_password1": new, "new_password2": new},
+    )
+    assert client.get("/manage/").status_code == 200

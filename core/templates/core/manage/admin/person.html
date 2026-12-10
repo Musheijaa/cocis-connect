@@ -10,7 +10,7 @@
     {% if form.non_field_errors %}<div class="rounded-lg border border-feature/40 bg-[#fff5f6] p-3 text-sm text-ink" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     {% include "core/manage/admin/_role_fields.html" %}
     <label class="flex items-start gap-2">{{ form.is_active }}<span><span class="font-medium">{{ form.is_active.label }}</span><span class="block text-sm text-slate-600">{{ form.is_active.help_text }}</span></span></label>
-    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'core:people' %}">Cancel</a></div>
+    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'core:people' %}">Cancel</a><a class="btn btn-secondary" href="{% url 'core:set_password' person.pk %}">Set a new password</a></div>
     {% if person.is_superuser %}<p class="text-sm text-slate-600">Super-admin rights are handed over with a command, not here (docs/HANDOVER.md).</p>{% endif %}
   </form>
   <section class="card" aria-labelledby="hist"><h2 id="hist">History</h2>

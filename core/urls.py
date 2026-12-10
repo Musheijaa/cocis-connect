@@ -14,6 +14,7 @@ urlpatterns = [
     path("manage/people/", superadmin.people, name="people"),
     path("manage/people/invite/", superadmin.invite, name="invite"),
     path("manage/people/<int:pk>/", superadmin.person, name="person"),
+    path("manage/people/<int:pk>/password/", superadmin.set_password, name="set_password"),
     path("manage/activity/", superadmin.activity, name="activity"),
     path("manage/emails/", superadmin.emails, name="emails"),
     path("manage/images/", site_images.index, name="images"),
