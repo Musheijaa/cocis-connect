@@ -60,6 +60,17 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     sections: list[NavSection] = [
         NavSection("", [NavItem("Overview", reverse("core:manage"), "grid", ("core:manage",))])
     ]
+    if admin:
+        # Not an "Administration" section (removed, user decision): two plain links.
+        sections[0].items += [
+            NavItem(
+                "People",
+                reverse("core:people"),
+                "users",
+                ("core:people", "core:person", "core:invite"),
+            ),
+            NavItem("Site images", reverse("core:images"), "globe", ("core:images",)),
+        ]
     if treasurer:
         from payments.finance_views import default_series
         from payments.models import OfflinePayment

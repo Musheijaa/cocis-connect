@@ -21,6 +21,7 @@ def urls(person_pk: int, email_pk: int) -> list[tuple[str, str]]:
         ("get", reverse("core:person", args=[person_pk])),
         ("get", reverse("core:activity")),
         ("get", reverse("core:emails")),
+        ("get", reverse("core:images")),
         ("post", reverse("core:email_retry", args=[email_pk])),
     ]
 
@@ -133,3 +134,22 @@ def test_retry_a_failed_email(client, super_admin, failed_email):
     failed_email.refresh_from_db()
     assert failed_email.sent_at is not None  # locmem backend in tests
     assert AuditLog.objects.filter(action="email.retried").exists()
+
+
+def test_site_images_lists_every_picture_with_edit_and_delete(client, super_admin):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from core.models import HeroSlide
+    from core.tests.test_core import _png_bytes
+
+    slide = HeroSlide.objects.create(
+        image=SimpleUploadedFile("s.png", _png_bytes(), content_type="image/png"),
+        alt_text="Students at the Fair",
+    )
+    client.force_login(super_admin)
+    html = client.get(reverse("core:images")).content.decode()
+    assert "Home slideshow" in html and "Partner logos" in html and "Site logo" in html
+    assert reverse("admin:core_heroslide_change", args=[slide.pk]) in html
+    assert reverse("admin:core_heroslide_delete", args=[slide.pk]) in html
+    assert reverse("admin:core_heroslide_add") in html
+    assert 'alt="Students at the Fair"' in html

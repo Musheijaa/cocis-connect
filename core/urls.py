@@ -15,6 +15,7 @@ urlpatterns = [
     path("manage/people/<int:pk>/", superadmin.person, name="person"),
     path("manage/activity/", superadmin.activity, name="activity"),
     path("manage/emails/", superadmin.emails, name="emails"),
+    path("manage/images/", superadmin.images, name="images"),
     path("manage/emails/<int:pk>/retry/", superadmin.email_retry, name="email_retry"),
     path("healthz/", views.health, name="health"),
 ]

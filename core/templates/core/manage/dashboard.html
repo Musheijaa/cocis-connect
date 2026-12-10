@@ -126,7 +126,7 @@
     <div>
       <h2>People</h2>
       <div class="mt-4 grid grid-cols-2 gap-4">
-        <a class="stat tone-teal" href="{% url 'admin:accounts_user_changelist' %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Active accounts</span><span class="stat-value">{{ users.total }}</span><span class="stat-note">{{ users.new_week }} new this week</span></a>
+        <a class="stat tone-teal" href="{% url 'core:people' %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Active accounts</span><span class="stat-value">{{ users.total }}</span><span class="stat-note">{{ users.new_week }} new this week</span></a>
         <div class="card"><h3>By role</h3><ul class="mt-3 space-y-2 text-sm">{% for name, n in users.roles %}<li class="flex items-center justify-between gap-2"><span class="tag tag--on">{{ name }}</span><strong class="tabular-nums text-ink">{{ n }}</strong></li>{% empty %}<li class="text-slate-500">No roles given yet</li>{% endfor %}</ul></div>
       </div>
     </div>

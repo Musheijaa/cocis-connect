@@ -3,7 +3,7 @@ COMPOSE = docker compose
 MANAGE  = $(COMPOSE) run --rm web python manage.py
 VENV    = .venv/bin
 
-.PHONY: help dev down seed test lint fmt migrate makemigrations superuser shell css css-watch \
+.PHONY: help dev down seed remove-samples test lint fmt migrate makemigrations superuser shell css css-watch \
         backup restore restore-check venv up-db test-local lint-local
 
 help: ## List targets
@@ -22,6 +22,9 @@ seed: .env ## Load sample data and one user per role (password: changeme)
 	$(MANAGE) migrate --noinput
 	$(MANAGE) createcachetable
 	$(MANAGE) seed
+
+remove-samples: ## Before launch: delete the sample data (dry run; add ARGS=--confirm)
+	$(MANAGE) remove_sample_data $(ARGS)
 
 test: .env ## Run the test suite in Docker
 	$(COMPOSE) run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test web pytest
