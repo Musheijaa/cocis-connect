@@ -55,7 +55,6 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "branding_enabled",
                     "show_sponsorship_bar",
                     "show_contribution_bar",
-                    "signup_email_domain",
                     "programmes",
                 )
             },

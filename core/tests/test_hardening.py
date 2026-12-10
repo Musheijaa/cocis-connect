@@ -96,7 +96,6 @@ def public_pages() -> list[str]:
         "/football/",
         "/privacy/",
         "/accounts/login/",
-        "/accounts/signup/",
         cw.get_absolute_url(),
         f"/{cw.slug}/fair/",
         f"/{cw.slug}/fair/exhibitors/",

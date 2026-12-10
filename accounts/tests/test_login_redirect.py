@@ -27,3 +27,51 @@ def test_student_lands_on_home(client, student):
 
 def test_next_still_wins(client, treasurer):
     assert sign_in(client, treasurer, "/hub/").url == "/hub/"
+
+
+# --- One sign-in for the public site and the admin address ----------------------------------
+
+ADMIN = "http://admin.testserver"
+
+
+@pytest.fixture
+def two_addresses(settings):
+    settings.ADMIN_SITE_URL = ADMIN
+    settings.SITE_URL = "http://testserver"
+    settings.ALLOWED_HOSTS = ["testserver", "admin.testserver"]
+
+
+def test_committee_sign_in_on_the_public_site_carries_over_to_admin(
+    client, treasurer, two_addresses
+):
+    response = sign_in(client, treasurer)
+    assert response.url.startswith(ADMIN + "/accounts/handoff/?t=")
+    landed = client.get(response.url, HTTP_HOST="admin.testserver")
+    assert landed.status_code == 302 and landed.url == reverse("core:manage")
+    assert client.get("/manage/", HTTP_HOST="admin.testserver").status_code == 200
+    # The link works once.
+    again = client.get(response.url, HTTP_HOST="admin.testserver")
+    assert again.url == reverse("accounts:login")
+
+
+def test_handoff_refuses_forged_tokens_and_the_public_address(client, two_addresses):
+    r = client.get("/accounts/handoff/?t=forged", HTTP_HOST="admin.testserver")
+    assert r.url == reverse("accounts:login")
+    assert client.get("/accounts/handoff/?t=x").status_code == 404
+
+
+def test_students_and_public_next_stay_on_the_public_site(
+    client, student, treasurer, two_addresses
+):
+    assert sign_in(client, student).url == reverse("core:home")
+    client.logout()
+    assert sign_in(client, treasurer, "/hub/").url == "/hub/"
+
+
+def test_handoff_ignores_outside_next(client, treasurer, two_addresses):
+    from urllib.parse import parse_qs, urlencode, urlsplit
+
+    url = sign_in(client, treasurer).url
+    token = parse_qs(urlsplit(url).query)["t"][0]
+    evil = "/accounts/handoff/?" + urlencode({"t": token, "next": "https://evil.example/"})
+    assert client.get(evil, HTTP_HOST="admin.testserver").url == reverse("core:manage")

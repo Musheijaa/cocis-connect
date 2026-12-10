@@ -8,7 +8,7 @@ from django.urls import reverse
 from accounts.models import User
 from accounts.roles import Role, has_role, is_committee, is_super_admin
 from conftest import make_user
-from core.models import AuditLog, SiteSettings
+from core.models import AuditLog
 
 pytestmark = pytest.mark.django_db
 
@@ -50,49 +50,6 @@ def test_login_is_rate_limited(client):
     assert statuses[0] == 200
     assert statuses[-1] == 429
     cache.clear()
-
-
-def _signup_data(**overrides):
-    data = {
-        "full_name": "Nakato Grace",
-        "email": "nakato@test.ug",
-        "password1": "a-long-Passphrase-42",
-        "password2": "a-long-Passphrase-42",
-        "consent": "on",
-    }
-    data.update(overrides)
-    return data
-
-
-def test_signup_creates_a_student_with_no_roles(client):
-    cache.clear()
-    response = client.post(reverse("accounts:signup"), _signup_data())
-    assert response.status_code == 302
-    user = User.objects.get(email="nakato@test.ug")
-    assert not user.groups.exists()
-    assert not user.is_staff
-    assert not is_committee(user)
-
-
-def test_signup_requires_consent(client):
-    cache.clear()
-    data = _signup_data()
-    del data["consent"]
-    response = client.post(reverse("accounts:signup"), data)
-    assert response.status_code == 200
-    assert not User.objects.filter(email="nakato@test.ug").exists()
-
-
-def test_signup_domain_restriction(client):
-    cache.clear()
-    settings_obj = SiteSettings.load()
-    settings_obj.signup_email_domain = "students.mak.ac.ug"
-    settings_obj.save()
-    response = client.post(reverse("accounts:signup"), _signup_data())
-    assert response.status_code == 200
-    assert not User.objects.filter(email="nakato@test.ug").exists()
-    client.post(reverse("accounts:signup"), _signup_data(email="nakato@students.mak.ac.ug"))
-    assert User.objects.filter(email="nakato@students.mak.ac.ug").exists()
 
 
 def test_treasurer_has_organiser_rights_but_not_the_reverse(treasurer, organiser):
@@ -152,3 +109,12 @@ def test_superuser_flag_change_is_audited(student):
     student.save()
     entry = AuditLog.objects.get(action="role.admin_flags_changed")
     assert entry.changes == {"is_superuser": [False, True]}
+
+
+def test_there_is_no_public_sign_up(client):
+    from django.urls import NoReverseMatch
+
+    with pytest.raises(NoReverseMatch):
+        reverse("accounts:signup")
+    assert client.get("/accounts/signup/").status_code == 404
+    assert "Create a" not in client.get(reverse("accounts:login")).content.decode()

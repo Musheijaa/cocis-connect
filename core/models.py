@@ -186,11 +186,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         "Bachelor of Records and Archives Management",
         help_text="CoCIS programmes, one per line. Used in forms and filters.",
     )
-    signup_email_domain = models.CharField(
-        max_length=100,
-        blank=True,
-        help_text="If set (e.g. students.mak.ac.ug), only emails on this domain can sign up.",
-    )
 
     # Payments and donations
     donation_presets = models.CharField(

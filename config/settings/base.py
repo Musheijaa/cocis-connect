@@ -166,6 +166,7 @@ X_FRAME_OPTIONS = "DENY"
 # Content-Security-Policy (core.middleware.SecurityHeadersMiddleware). Extra image hosts (e.g. an
 # S3 media domain) and payment-page hosts come from the environment.
 _CSP_IMG = " ".join(env.list("CSP_IMG_HOSTS", default=[]))
+_CSP_SITES = " ".join(u for u in {SITE_URL.rstrip("/"), ADMIN_SITE_URL} if u)
 _CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=["https://*.flutterwave.com"]))
 # Ticketing partner (ticketing app): their module is embedded on event pages, so its addresses
 # are allowed to frame/script/connect. The webhook secret signs the sales they send us.
@@ -187,7 +188,8 @@ CONTENT_SECURITY_POLICY: str = "; ".join(
         "media-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",
-        f"form-action 'self' {_CSP_FORM} {_TKT}".strip(),
+        # The public site and the admin address: signing in on one may continue on the other.
+        f"form-action 'self' {_CSP_SITES} {_CSP_FORM} {_TKT}".strip(),
         "frame-ancestors 'none'",
     ]
 )

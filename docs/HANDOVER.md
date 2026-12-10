@@ -24,7 +24,7 @@ New developers: start with the README quick start. It should take less than 15 m
 | Approver | A lecturer or College administrator | Admin → Users → add to the "Approver" group |
 | Treasurer | The committee's named treasurer | "Treasurer" group (includes Organiser rights) |
 | Organiser | Committee members | "Organiser" group |
-| Students and visitors | Everyone else | Sign up at `/accounts/signup/`, or no account at all |
+| Visitors and students | Everyone else | No account: browse, RSVP, donate. There is no public sign-up; the Super-admin creates accounts in the Django admin |
 
 - Every role change, payment change and event status change is written to the audit log (Admin → Audit logs).
 - Only Approvers publish events. Only the Treasurer sets budgets and targets, and records offline payments and sponsorships. Ticket prices are set with the ticketing partner.
