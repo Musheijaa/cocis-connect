@@ -22,3 +22,5 @@ LOCAL_PHOTOS_DIR = str(BASE_DIR / ".pytest_cache" / "no-photos")
 WEBP_METHOD = 0
 
 ADMIN_SITE_URL = ""  # one address in tests unless a test sets it
+# Fixed here so tests never depend on a local .env (CI has none).
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver", "admin.localhost"]
