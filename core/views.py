@@ -98,29 +98,11 @@ def photo_credits(request: HttpRequest) -> HttpResponse:
 
 
 def about(request: HttpRequest) -> HttpResponse:
-    """/about/: the site's story (SiteSettings.about), live figures, who the site is for and the
-    general FAQs."""
-    from archive.models import GalleryImage
+    """/about/: the site's story (SiteSettings.about) and the general FAQs."""
     from core.models import Question
-    from events.models import Event
-    from football.models import Team
 
-    now = timezone.now()
-    published = Event.objects.published()
-    figures = [
-        (n, label)
-        for n, label in (
-            (published.filter(ends_at__gte=now).count(), "upcoming events"),
-            (published.filter(ends_at__lt=now).count(), "past events in the archive"),
-            (GalleryImage.objects.count(), "photos in the galleries"),
-            (Team.objects.count(), "football teams"),
-        )
-        if n
-    ]
     return render(
-        request,
-        "core/about.html",
-        {"questions": Question.objects.filter(series__isnull=True), "figures": figures},
+        request, "core/about.html", {"questions": Question.objects.filter(series__isnull=True)}
     )
 
 

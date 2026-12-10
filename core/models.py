@@ -76,8 +76,11 @@ class ImageRenditionsMixin(models.Model):
 class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     """Singleton (pk=1) for values the committee changes without a code release."""
 
-    IMAGE_FIELDS = {"hub_hero_image": "hub_hero_renditions"}
-    HERO_IMAGE_FIELDS = frozenset({"hub_hero_image"})
+    IMAGE_FIELDS = {
+        "hub_hero_image": "hub_hero_renditions",
+        "about_hero_image": "about_hero_renditions",
+    }
+    HERO_IMAGE_FIELDS = frozenset({"hub_hero_image", "about_hero_image"})
 
     site_name = models.CharField(max_length=100, default="CoCIS Connect")
     second_approval_threshold_ugx = models.PositiveBigIntegerField(
@@ -167,6 +170,15 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         "Student Hub banner description", max_length=150, blank=True
     )
     hub_hero_renditions = models.JSONField(default=dict, blank=True, editable=False)
+    about_hero_image = models.ImageField(
+        "About page banner photo",
+        upload_to="site/",
+        blank=True,
+        validators=[validate_image_upload],
+        help_text="Background of the About page banner.",
+    )
+    about_hero_image_alt = models.CharField("About banner description", max_length=150, blank=True)
+    about_hero_renditions = models.JSONField(default=dict, blank=True, editable=False)
     contact_phone = models.CharField(max_length=40, blank=True)
     postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
     about = models.TextField(
@@ -233,6 +245,10 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
             raise ValidationError({"brand_logo_alt": "Describe the logo for screen readers."})
         if self.hub_hero_image and not self.hub_hero_image_alt.strip():
             raise ValidationError({"hub_hero_image_alt": "Describe the photo for screen readers."})
+        if self.about_hero_image and not self.about_hero_image_alt.strip():
+            raise ValidationError(
+                {"about_hero_image_alt": "Describe the photo for screen readers."}
+            )
 
     @property
     def featured(self):

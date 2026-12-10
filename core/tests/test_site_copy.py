@@ -33,8 +33,21 @@ def test_about_page_shows_story_and_questions(client):
     Question.objects.create(question="Do I need an account?", answer="No.")
     html = client.get(reverse("core:about")).content.decode()
     assert "Second paragraph." in html and "Do I need an account?" in html
+    for gone in ("Who it's for", "How it works", "Programmes at CoCIS", "Get in touch"):
+        assert gone not in html
     home = client.get(reverse("core:home")).content.decode()
-    assert "First paragraph." in home and "Second paragraph." not in home
+    assert "First paragraph." not in home  # the About band left the home page (user, 10 Dec)
+
+
+def test_about_banner_photo(client):
+    from events.tests.test_images import jpeg
+
+    assert "photo-hero" not in client.get(reverse("core:about")).content.decode()
+    site = SiteSettings.load()
+    site.about_hero_image = jpeg(1600, 900)
+    site.about_hero_image_alt = "Students outside the college"
+    site.save()
+    assert "photo-hero" in client.get(reverse("core:about")).content.decode()
 
 
 def test_load_site_copy_retires_the_old_ticket_faqs(organiser):

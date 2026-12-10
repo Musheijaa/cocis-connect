@@ -62,24 +62,6 @@
   {% endif %}
 </section>
 
-{% if site_settings.about %}
-<section class="container-page mt-20" aria-labelledby="about-heading">
-  <div class="about-band">
-    <div>
-      <p class="kicker">About</p>
-      <h2 id="about-heading" class="section-title">One home for student life at CoCIS</h2>
-      <div class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-700">{% load text %}{{ site_settings.about|first_paragraph|linebreaks }}</div>
-      <a class="see-all mt-5 inline-flex" href="{% url 'core:about' %}">Read our story <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-    </div>
-    <ul class="about-pillars">
-      <li><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span><strong>Every event, one place</strong><span>Career, tech, social, sports and guild events from across the college.</span></li>
-      <li><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="briefcase" %}</span><strong>A bridge to industry</strong><span>Career Week puts finalists' work in front of the people who hire.</span></li>
-      <li><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span><strong>Run by students</strong><span>Each class's committees publish their own events and hand the site on.</span></li>
-    </ul>
-  </div>
-</section>
-{% endif %}
-
 {% if pinned_announcements %}
 {# FR-01/FR-13: pinned notices as the design-system article list. #}
 <section class="container-page mt-20" aria-labelledby="news-heading">
