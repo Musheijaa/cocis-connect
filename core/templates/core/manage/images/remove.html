@@ -1,0 +1,13 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Remove picture · Site images{% endblock %}
+{% block page_hero %}{% include "core/manage/images/_hero.html" with heading="Remove this picture?" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-4">
+  <form method="post" class="card max-w-xl space-y-4">
+    {% csrf_token %}
+    {% if current %}<img class="max-h-64 w-full rounded-xl bg-slate-100 object-contain" src="{{ current }}" alt="">{% endif %}
+    <p class="text-slate-700">{% if slot.standalone %}The picture is deleted from {{ slot.heading|lower }}.{% else %}Only the picture is removed. <strong>{{ obj }}</strong> stays as it is.{% endif %}</p>
+    <div class="flex flex-wrap gap-2"><button class="btn bg-red-700 text-white hover:bg-red-800" type="submit">Remove picture</button><a class="btn btn-secondary" href="{% url 'core:images' %}#img-{{ slot.key }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

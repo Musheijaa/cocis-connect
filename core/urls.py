@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import superadmin, views
+from . import site_images, superadmin, views
 
 app_name = "core"
 
@@ -15,7 +15,10 @@ urlpatterns = [
     path("manage/people/<int:pk>/", superadmin.person, name="person"),
     path("manage/activity/", superadmin.activity, name="activity"),
     path("manage/emails/", superadmin.emails, name="emails"),
-    path("manage/images/", superadmin.images, name="images"),
+    path("manage/images/", site_images.index, name="images"),
+    path("manage/images/<slug:key>/add/", site_images.add, name="image_add"),
+    path("manage/images/<slug:key>/<int:pk>/", site_images.edit, name="image_edit"),
+    path("manage/images/<slug:key>/<int:pk>/remove/", site_images.remove, name="image_remove"),
     path("manage/emails/<int:pk>/retry/", superadmin.email_retry, name="email_retry"),
     path("healthz/", views.health, name="health"),
 ]

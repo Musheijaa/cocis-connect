@@ -1,0 +1,27 @@
+{% extends "core/manage/base.html" %}
+{% load static %}
+{% block title %}{% if obj %}Change picture{% else %}Add a picture{% endif %} · Site images{% endblock %}
+{% block page_hero %}{% if obj %}{% include "core/manage/images/_hero.html" with heading="Change picture" lede=obj %}{% else %}{% include "core/manage/images/_hero.html" with heading="Add a picture" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="container-page mt-4">
+  <form method="post" enctype="multipart/form-data" class="card grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" novalidate>
+    {% csrf_token %}
+    <div>
+      <p class="mb-2 text-sm font-medium text-slate-600">Preview</p>
+      <div class="img-preview">
+        <img id="img-preview" src="{{ current|default:'' }}" alt="" {% if not current %}hidden{% endif %}>
+        <p id="img-empty" class="text-sm text-slate-500" {% if current %}hidden{% endif %}>Choose a picture to see it here.</p>
+      </div>
+    </div>
+    <div>
+      {% include "core/partials/form.html" %}
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-secondary" href="{% url 'core:images' %}#img-{{ slot.key }}">Cancel</a>
+        {% if obj and current %}<a class="ml-auto text-sm font-medium text-red-700" href="{% url 'core:image_remove' slot.key obj.pk %}">Remove picture</a>{% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/image-preview.js' %}" defer></script>{% endblock %}

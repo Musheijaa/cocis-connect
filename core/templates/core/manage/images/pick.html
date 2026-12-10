@@ -1,0 +1,17 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Add a picture · Site images{% endblock %}
+{% block page_hero %}{% include "core/manage/images/_hero.html" with heading="Add a picture" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-4">
+  <form method="get" class="card max-w-xl space-y-4">
+    <div>
+      <label for="pick" class="mb-1 block font-medium">Which {{ slot.owner }}?</label>
+      <select id="pick" name="pick" required>
+        {% for c in choices %}<option value="{{ c.pk }}">{{ c }}{% if c.pk in has %} (has a picture){% endif %}</option>{% empty %}<option value="">Nothing to choose yet</option>{% endfor %}
+      </select>
+      <p class="help-text">Next you choose the picture.</p>
+    </div>
+    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Continue</button><a class="btn btn-secondary" href="{% url 'core:images' %}#img-{{ slot.key }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

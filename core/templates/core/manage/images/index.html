@@ -1,0 +1,31 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Site images{% endblock %}
+{% block page_hero %}{% include "core/manage/images/_hero.html" with heading="Site images" lede="Every picture on the site, by where it shows. Add, replace or remove any of them." %}{% endblock %}
+{% block content %}
+<div class="container-page mt-4 space-y-4">
+  <nav aria-label="Jump to" class="flex flex-wrap gap-2">
+    {% for s in sections %}<a class="chip" href="#img-{{ s.slot.key }}">{{ s.slot.heading }} <span class="text-slate-500">{{ s.count }}</span></a>{% endfor %}
+  </nav>
+  {% for s in sections %}
+  <section class="card scroll-mt-24" id="img-{{ s.slot.key }}" aria-labelledby="img-{{ s.slot.key }}-h">
+    <div class="dash-head">
+      <div><h2 id="img-{{ s.slot.key }}-h">{{ s.slot.heading }}</h2><p class="mt-0.5 text-sm text-slate-500">{{ s.slot.where }}</p></div>
+      {% if s.slot.key != "logo" or not s.items %}<a class="btn btn-primary min-h-10 text-sm" href="{% url 'core:image_add' s.slot.key %}"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="plus" %}</span>Add<span class="sr-only"> to {{ s.slot.heading }}</span></a>{% endif %}
+    </div>
+    {% if s.items %}
+    <ul class="img-grid mt-4{% if s.slot.key in "logo partners teams" %} img-grid--logos{% endif %}">
+      {% for i in s.items %}
+      <li class="img-tile">
+        <a href="{{ i.edit }}" class="block"><img src="{{ i.url }}" alt="{{ i.alt }}" loading="lazy"></a>
+        <div class="img-tile-foot">
+          <span class="truncate text-sm font-medium text-ink" title="{{ i.name }}">{{ i.name }}</span>
+          <span class="flex gap-4 text-sm"><a href="{{ i.edit }}">Change<span class="sr-only"> {{ i.name }}</span></a><a class="text-red-700" href="{{ i.remove }}">Remove<span class="sr-only"> {{ i.name }}</span></a></span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mt-4 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">No pictures yet.</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
