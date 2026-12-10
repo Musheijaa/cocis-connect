@@ -21,12 +21,22 @@
   screens; the whole width on phones, where the text covers it), plus a text shadow.{% endcomment %}
   <div class="pointer-events-none absolute inset-0 -z-10 bg-black/25 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/50 lg:via-black/15 lg:via-45% lg:to-transparent lg:to-65%" aria-hidden="true"></div>
 
-  <div class="hero-text container-page grid gap-10 pb-24 pt-32 lg:pb-44 lg:pt-44">
+  <div class="hero-text container-page grid gap-10 pb-20 pt-28 lg:pb-32 lg:pt-36">
     <div class="max-w-2xl">
       {% if featured_series %}
-        <h1 id="hero-heading" class="text-white">{{ featured_series.name }}</h1>
-        {% if featured_series.description %}<p class="mt-5 max-w-xl text-lg text-white/90">{{ featured_series.description|truncatewords:28 }}</p>{% endif %}
-        <p class="mt-8 flex flex-wrap gap-3">
+        <p class="hero-eyebrow"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>{{ hero_label }}{% if hero_stops %} · {% with first=hero_stops.0.event last=hero_stops|last %}{% if first != last.event and first.starts_at|date:"F Y" == last.event.starts_at|date:"F Y" %}{{ first.starts_at|date:"j" }}–{{ last.event.starts_at|date:"j F Y" }}{% else %}{{ first.starts_at|date:"j F Y" }}{% endif %}{% endwith %}{% endif %}</p>
+        <h1 id="hero-heading" class="hero-headline">{{ featured_series.headline|default:featured_series.name }}</h1>
+        {% if hero_stops %}
+        <ol class="mt-7 grid max-w-xl gap-3 sm:grid-cols-2" aria-label="Dates">
+          {% for stop in hero_stops %}{% with e=stop.event %}
+          <li><a class="hero-stop" href="{{ e.get_absolute_url }}">
+            <span class="hero-stop-date"><span class="text-[0.7rem] uppercase tracking-wider">{{ e.starts_at|date:"D" }}</span><span class="text-2xl font-bold leading-none">{{ e.starts_at|date:"j" }}</span><span class="text-[0.7rem] uppercase tracking-wider">{{ e.starts_at|date:"M" }}</span></span>
+            <span class="min-w-0"><span class="block font-semibold leading-snug text-white">{{ stop.title }}</span><span class="block truncate text-sm text-white/75">{{ e.venue }}</span></span>
+          </a></li>
+          {% endwith %}{% endfor %}
+        </ol>
+        {% endif %}
+        <p class="mt-7 flex flex-wrap gap-3">
           {% if hero_ticket_url %}<a class="btn btn-highlight min-h-12 px-6" href="{{ hero_ticket_url }}">Buy tickets <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
           <a class="btn btn-outline-light min-h-12 px-6" href="{{ featured_series.get_absolute_url }}">See the programme</a>
         </p>

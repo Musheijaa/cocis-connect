@@ -72,6 +72,11 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
     slug = models.SlugField(max_length=80, unique=True)
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.OTHER)
     year = models.PositiveSmallIntegerField()
+    headline = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text="Big line on the home page when this series is featured. Empty: the name.",
+    )
     description = models.TextField(blank=True)
     hero_image = models.ImageField(
         upload_to="series/", blank=True, validators=[validate_image_upload]
