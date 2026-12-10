@@ -209,12 +209,10 @@
   .manage-main .page-hero-eyebrow { @apply text-slate-600; }
   .manage-main .page-hero-eyebrow a { @apply text-brand-700; }
   .manage-main .container-page { @apply mx-0 max-w-[90rem] px-4 sm:px-6 lg:px-10; }
-  .manage-main h2 { font-size: 1.5rem; }
-  .manage-main .card h2, .manage-main .card h3 { font-size: 1.2rem; }
   /* Dinner banner (Treasurer overview) */
   .dinner-hero { @apply relative overflow-hidden rounded-2xl p-6 text-white shadow-sm sm:p-8; background: linear-gradient(120deg, #0c2a1a 0%, #154229 55%, #1d5c39 100%); }
   .dinner-hero::after { content: ""; @apply pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[28px] border-highlight/15; }
-  .dinner-hero h2 { color: #fff; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+  .manage-main .dinner-hero h2 { color: #fff; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
   .dinner-hero .eyebrow { @apply font-mono text-xs uppercase tracking-[0.2em] text-highlight; }
   .btn-on-dark { @apply inline-flex min-h-10 items-center gap-2 rounded px-4 text-sm font-semibold text-white no-underline ring-1 ring-white/40 transition hover:bg-white/10 hover:text-white hover:no-underline; }
   .overview-lede { @apply mt-1 text-slate-600; font-size: 1.05rem; }
@@ -222,6 +220,11 @@
   .feed-item { @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-5 py-3; }
   .feed-dot { @apply mt-1.5 size-2.5 rounded-full bg-brand-600; }
   .feed-dot.is-system { @apply bg-slate-300; }
+  .feed-dot[data-area="football"], .feed-dot[data-area="match"] { @apply bg-sky-500; }
+  .feed-dot[data-area="payment"], .feed-dot[data-area="offline_payment"], .feed-dot[data-area="order"], .feed-dot[data-area="payment_notice"], .feed-dot[data-area="donation"], .feed-dot[data-area="sponsorship"] { @apply bg-amber-500; }
+  .feed-dot[data-area="role"], .feed-dot[data-area="user"] { @apply bg-violet-500; }
+  .feed-dot[data-area="event"] { @apply bg-brand-600; }
+  .feed-dot[data-area="election"], .feed-dot[data-area="result"], .feed-dot[data-area="candidate"] { @apply bg-rose-500; }
   /* Scroll boxes contain their own absolutely positioned bits (e.g. sr-only labels), so
      they never widen the page. */
   .overflow-x-auto { position: relative; }
@@ -238,12 +241,70 @@
   .finance-status--pending_approval, .finance-status--pledged, .finance-state--partial { @apply bg-amber-100 text-amber-900; }
   .finance-status--reversed, .finance-status--reversal, .finance-status--cancelled, .finance-status--enquiry, .finance-state--not_started { @apply bg-slate-100 text-slate-700; }
   .finance-state--overdue { @apply bg-red-100 text-red-800; }
-  /* Overview tiles */
-  .stat { @apply flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md; }
-  .stat-label { @apply flex items-center gap-2 text-sm font-medium text-slate-600; }
-  .stat-value { @apply mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink; font-family: var(--ds-font-body); }
-  .stat-note { @apply mt-1 text-sm text-slate-600; }
-  .stat-urgent { @apply border-feature/40 bg-[#fff5f6]; }
+  /* Dashboards (/manage/ overview, Finance). Modern admin look: sans headings, soft
+     raised cards, a colour per metric carried by an icon chip (never the only carrier of
+     meaning: every tile also has a text label). */
+  .manage-main h1, .manage-main h2, .manage-main h3 { font-family: var(--font-sans); letter-spacing: -0.01em; }
+  .manage-main .page-hero h1 { @apply font-semibold; font-size: clamp(1.6rem, 2.2vw, 2.1rem); }
+  .manage-main h2 { @apply font-semibold text-ink; font-size: 1.15rem; }
+  .manage-main .card h2, .manage-main .card h3 { @apply font-semibold text-ink; font-size: 1rem; }
+  .manage-main .card { @apply rounded-2xl border-0 bg-white p-5 ring-1 ring-slate-900/[0.06]; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -6px rgb(15 23 42 / 0.08); }
+  .tone-green  { --tone: #0a8f45; --tone-bg: #e7f6ee; }
+  .tone-blue   { --tone: #2563eb; --tone-bg: #e8f0fe; }
+  .tone-amber  { --tone: #b45309; --tone-bg: #fdf1dc; }
+  .tone-violet { --tone: #7c3aed; --tone-bg: #f1eafe; }
+  .tone-rose   { --tone: #be123c; --tone-bg: #fde8ec; }
+  .tone-teal   { --tone: #0f766e; --tone-bg: #e2f5f3; }
+  .tone-slate  { --tone: #475569; --tone-bg: #eef1f5; }
+  .stat { @apply relative flex flex-col rounded-2xl bg-white p-5 ring-1 ring-slate-900/[0.06] transition duration-200; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -6px rgb(15 23 42 / 0.08); }
+  a.stat { @apply text-inherit no-underline hover:-translate-y-0.5 hover:no-underline; }
+  a.stat:hover { box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 28px -10px rgb(15 23 42 / 0.18); }
+  .stat-label { @apply flex items-center gap-3 text-sm font-medium text-slate-600; }
+  .stat-icon { @apply grid size-10 shrink-0 place-items-center rounded-xl; background: var(--tone-bg, #eef1f5); color: var(--tone, #475569); }
+  .stat-icon > svg, .stat-icon > span { @apply size-5; }
+  .stat-value { @apply mt-4 text-[clamp(1.35rem,1.75vw,1.75rem)] font-semibold leading-none tabular-nums tracking-tight text-ink; font-family: var(--font-sans); }
+  .stat-value small { @apply text-base font-medium text-slate-500; }
+  .stat-note { @apply mt-2 text-sm text-slate-500; }
+  .stat-urgent { @apply ring-amber-300; background: linear-gradient(180deg, #fffbeb 0%, #fff 100%); }
+  .stat-urgent .stat-icon { --tone: #b45309; --tone-bg: #fde68a; }
+  /* Section heading with a link on the right. */
+  .dash-head { @apply flex flex-wrap items-center justify-between gap-3; }
+  .dash-head a { @apply text-sm font-medium; }
+  /* "Needs you" callouts */
+  .callout { @apply flex items-center gap-4 rounded-2xl bg-amber-50 p-4 text-amber-950 no-underline ring-1 ring-amber-200 transition hover:bg-amber-100 hover:no-underline; }
+  .callout-count { @apply grid size-10 shrink-0 place-items-center rounded-xl bg-amber-400 text-lg font-bold text-amber-950 tabular-nums; }
+  .callout-title { @apply block font-semibold; }
+  .callout-note { @apply block text-sm text-amber-900/80; }
+  .callout-go { @apply ml-auto size-5 shrink-0 text-amber-800; }
+  /* The big money panel */
+  .money-hero { @apply relative overflow-hidden rounded-2xl p-6 text-white sm:p-8; background: radial-gradient(120% 140% at 100% 0%, #1f6b43 0%, transparent 55%), linear-gradient(135deg, #0b2416 0%, #123a24 60%, #0f3020 100%); box-shadow: 0 12px 32px -14px rgb(11 36 22 / 0.6); }
+  .money-hero::after { content: ""; @apply pointer-events-none absolute -bottom-24 -right-10 size-64 rounded-full; background: radial-gradient(circle, rgb(249 199 79 / 0.18), transparent 70%); }
+  .manage-main .money-hero .money-label { @apply text-sm font-medium text-white/75; }
+  .money-value { @apply mt-2 text-4xl font-semibold tabular-nums tracking-tight text-white sm:text-5xl; font-family: var(--font-sans); }
+  .split-bar { @apply mt-6 flex h-2.5 overflow-hidden rounded-full bg-white/15; }
+  .split-bar > span:first-child { background: #4ade80; }
+  .split-bar > span:last-child { background: #f9c74f; }
+  .legend { @apply mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/85; }
+  .legend-dot { @apply mr-2 inline-block size-2.5 rounded-full align-middle; }
+  .money-mini { @apply mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-3; }
+  .money-mini dt { @apply text-xs font-medium uppercase tracking-wider text-white/60; }
+  .money-mini dd { @apply mt-1 text-lg font-semibold tabular-nums text-white; }
+  /* Progress ring: set --p (0-100) and a tone class. */
+  .ring { @apply relative grid size-28 shrink-0 place-items-center rounded-full; background: conic-gradient(var(--tone, #0a8f45) calc(var(--p, 0) * 1%), #e8ecf1 0); }
+  .ring::before { content: ""; @apply absolute inset-[10px] rounded-full bg-white; }
+  .ring > span { @apply relative text-xl font-semibold tabular-nums text-ink; }
+  .goal { @apply flex items-center gap-5; }
+  .goal + .goal { @apply mt-5 border-t border-slate-100 pt-5; }
+  .goal-title { @apply text-sm font-medium text-slate-600; }
+  .goal-value { @apply mt-1 text-xl font-semibold tabular-nums text-ink; }
+  .goal-note { @apply mt-0.5 text-sm text-slate-500; }
+  /* Thin bars inside cards */
+  .bar { @apply h-1.5 overflow-hidden rounded-full bg-slate-100; }
+  .bar > span { @apply block h-full rounded-full; background: var(--tone, #0a8f45); }
+  /* Download list */
+  .dl-list { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
+  .dl-list a { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink no-underline ring-1 ring-slate-200 transition hover:bg-slate-50 hover:no-underline hover:ring-brand-600; }
+  .dl-list a > span:first-child { @apply grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-800; }
 
   /* Installment ticket reveal (tickets/partials/reveal_ticket.html): bands unveil as money
      is confirmed; the newest band plays the unveil once per page load. */

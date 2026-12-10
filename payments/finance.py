@@ -246,6 +246,11 @@ class TierRow:
     pledged: int
     paid: int
 
+    @property
+    def paid_percent(self) -> int:
+        """Share of the pledge paid, for the dashboard bar (0-100)."""
+        return min(round(self.paid * 100 / self.pledged), 100) if self.pledged else 0
+
 
 def sponsorship_paid(sp: Any) -> int:
     """Money in for a sponsorship: counted payments, or the full amount for a sponsorship marked
@@ -321,6 +326,7 @@ def dashboard(series: Any) -> dict[str, Any]:
         "online": online,
         "offline": offline,
         "collected": online + offline,
+        "online_percent": round(online * 100 / (online + offline)) if online + offline else 0,
         "outstanding": outstanding_total(series),
         "donations": Donation.objects.filter(series=series, status=Donation.Status.PAID).aggregate(
             t=Sum("amount_ugx")

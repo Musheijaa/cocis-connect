@@ -169,6 +169,9 @@ def site_block(now: datetime) -> dict[str, Any]:
             "played": matches.filter(status=Match.Status.FULL_TIME).count(),
             "total": matches.count(),
         }
+        football["percent"] = (
+            round(football["played"] * 100 / football["total"]) if football["total"] else 0
+        )
     return {
         "published_upcoming": Event.objects.published().filter(ends_at__gte=now).count(),
         "past": Event.objects.published().filter(ends_at__lt=now).count(),
@@ -180,6 +183,8 @@ def site_block(now: datetime) -> dict[str, Any]:
                 "title": titles.get(t["object_id"], "Event"),
                 "slug": slugs.get(t["object_id"]),
                 "views": t["n"],
+                # Bar length relative to the most viewed page (the list is sorted).
+                "percent": round(t["n"] * 100 / top[0]["n"]) if top[0]["n"] else 0,
             }
             for t in top
         ],

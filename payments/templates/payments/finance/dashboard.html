@@ -16,53 +16,74 @@
   </div>
 
   {% if pending_approval or notices %}
-  <div class="flex flex-wrap gap-3">
-    {% if pending_approval %}<a class="stat stat-urgent flex-1 no-underline" href="{% url 'finance:approvals' %}"><span class="stat-label">Waiting for second approval</span><span class="stat-value">{{ pending_approval }}</span><span class="stat-note">Large payments count once someone else approves them</span></a>{% endif %}
-    {% if notices %}<a class="stat stat-urgent flex-1 no-underline" href="{% url 'payments_manage:dashboard' %}#notices-h"><span class="stat-label">Buyers say they've paid</span><span class="stat-value">{{ notices }}</span><span class="stat-note">Check the statement, then confirm or reject</span></a>{% endif %}
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+    {% if pending_approval %}<a class="callout" href="{% url 'finance:approvals' %}"><span class="callout-count">{{ pending_approval }}</span><span><span class="callout-title">Waiting for second approval</span><span class="callout-note">Large payments count once someone else approves them</span></span><span class="callout-go" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
+    {% if notices %}<a class="callout" href="{% url 'payments_manage:dashboard' %}#notices-h"><span class="callout-count">{{ notices }}</span><span><span class="callout-title">Buyers say they've paid</span><span class="callout-note">Check the statement, then confirm or reject</span></span><span class="callout-go" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
   </div>
   {% endif %}
 
-  <section aria-labelledby="totals-h">
-    <h2 id="totals-h" class="sr-only">Totals</h2>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <div class="stat"><span class="stat-label">Collected</span><span class="stat-value">{{ collected|ugx }}</span><span class="stat-note">{{ online|ugx }} online · {{ offline|ugx }} offline</span></div>
-      <div class="stat"><span class="stat-label">Tickets sold</span><span class="stat-value">{{ tickets_sold }}</span><span class="stat-note">paid in full, valid</span></div>
-      <a class="stat no-underline hover:border-brand-600" href="{% url 'finance:instalments' series.slug %}"><span class="stat-label">Outstanding balances</span><span class="stat-value">{{ outstanding|ugx }}</span><span class="stat-note">still owed on installment tickets</span></a>
-      <div class="stat"><span class="stat-label">Donations</span><span class="stat-value">{{ donations|ugx }}</span><span class="stat-note">received</span></div>
-      <a class="stat no-underline hover:border-brand-600" href="{% url 'finance:sponsorships' series.slug %}"><span class="stat-label">Sponsorship</span><span class="stat-value">{{ sp_paid|ugx }}</span><span class="stat-note">paid of {{ sp_pledged|ugx }} pledged</span></a>
-    </div>
-  </section>
-
-  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-    {% if contrib %}
-    <section class="card" aria-labelledby="contrib-h">
-      <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="contrib-h">Dinner contributions</h2><a class="text-sm" href="{% url 'payments_manage:contributions' contrib.event.slug %}">Who has paid</a></div>
-      <p class="mt-3 text-3xl font-semibold tabular-nums text-ink">{{ contrib.collected|ugx }}</p>
-      <p class="text-sm text-slate-600">of {{ contrib.target|ugx }} · {{ contrib.percent }}%</p>
-      <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Dinner contributions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ contrib.percent }}"><div class="h-full rounded-full bg-brand-600" style="width: max({{ contrib.bar_percent }}%, 4px)"></div></div>
-      <p class="mt-3 text-sm text-slate-700">Every installment counts as soon as it is recorded. {{ contrib.paid_count }} paid · {{ contrib.partial_count }} part-paid · {{ contrib.unpaid_count }} not yet</p>
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <section class="money-hero" aria-labelledby="collected-h">
+      <h2 id="collected-h" class="money-label">Collected so far</h2>
+      <p class="money-value">{{ collected|ugx }}</p>
+      <div class="split-bar" role="img" aria-label="{{ online_percent }}% online, the rest recorded offline"><span style="width: {{ online_percent }}%"></span><span class="flex-1"></span></div>
+      <p class="legend"><span><span class="legend-dot bg-[#4ade80]" aria-hidden="true"></span>Online {{ online|ugx }}</span><span><span class="legend-dot bg-[#f9c74f]" aria-hidden="true"></span>Offline {{ offline|ugx }}</span></p>
+      <p class="mt-6 border-t border-white/10 pt-4 text-sm text-white/70">Online gateway payments plus cash, bank and Mobile Money recorded by the Treasurer. Large offline payments count once approved.</p>
     </section>
-    {% endif %}
-    <section class="card" aria-labelledby="sp-h">
-      <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="sp-h">Sponsorship</h2><a class="text-sm" href="{% url 'finance:sponsorships' series.slug %}">Details</a></div>
-      <p class="mt-3 text-3xl font-semibold tabular-nums text-ink">{{ sp_paid|ugx }}</p>
-      <p class="text-sm text-slate-600">{% if sp_target %}of {{ sp_target|ugx }} · {{ sp_percent }}%{% else %}no target set{% endif %}</p>
-      {% if sp_target %}<div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Sponsorship" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ sp_percent }}"><div class="h-full rounded-full bg-highlight" style="width: max({{ sp_percent }}%, 4px)"></div></div>{% endif %}
-      <div class="mt-4 overflow-x-auto"><table class="w-full min-w-[20rem] text-sm"><caption class="sr-only">Sponsorship by tier</caption><thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Tier</th><th scope="col" class="py-1 text-right font-medium">Slots</th><th scope="col" class="py-1 text-right font-medium">Pledged</th><th scope="col" class="py-1 text-right font-medium">Paid</th></tr></thead>
-        <tbody class="divide-y divide-slate-200">{% for t in tiers %}<tr><td class="py-2">{{ t.name }}</td><td class="py-2 text-right tabular-nums">{{ t.slots }}</td><td class="py-2 text-right tabular-nums">{{ t.pledged|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.paid|ugx }}</td></tr>{% endfor %}</tbody></table></div>
+
+    <section class="card" aria-labelledby="goals-h">
+      <h2 id="goals-h">Targets</h2>
+      <div class="mt-4">
+        {% if contrib %}
+        <div class="goal">
+          <div class="ring tone-green" style="--p: {{ contrib.bar_percent }}"><span>{{ contrib.percent }}%</span></div>
+          <div class="min-w-0">
+            <p class="goal-title">Dinner contributions</p>
+            <p class="goal-value">{{ contrib.collected|ugx }}</p>
+            <p class="goal-note">of {{ contrib.target|ugx }} · {{ contrib.paid_count }} paid, {{ contrib.partial_count }} part-paid, {{ contrib.unpaid_count }} not yet</p>
+            <a class="mt-1 inline-block text-sm font-medium" href="{% url 'payments_manage:contributions' contrib.event.slug %}">Who has paid</a>
+          </div>
+        </div>
+        {% endif %}
+        <div class="goal">
+          <div class="ring tone-amber" style="--p: {{ sp_percent }}"><span>{% if sp_target %}{{ sp_percent }}%{% else %}—{% endif %}</span></div>
+          <div class="min-w-0">
+            <p class="goal-title">Sponsorship</p>
+            <p class="goal-value">{{ sp_paid|ugx }}</p>
+            <p class="goal-note">{% if sp_target %}paid of {{ sp_target|ugx }} target · {{ sp_pledged|ugx }} pledged{% else %}no target set{% endif %}</p>
+            <a class="mt-1 inline-block text-sm font-medium" href="{% url 'finance:sponsorships' series.slug %}">Details</a>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
-  <section aria-labelledby="exports-h">
-    <h2 id="exports-h">Exports (CSV)</h2>
-    <p class="mt-1 text-sm text-slate-600">Amounts in whole UGX, times in EAT.</p>
-    <ul class="mt-3 flex flex-wrap gap-2">
-      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'payments' %}">Payments</a></li>
-      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'instalments' %}">Installments</a></li>
-      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'donations' %}">Donations</a></li>
-      <li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'sponsorships' %}">Sponsorships</a></li>
-      {% if contrib %}<li><a class="btn btn-secondary min-h-10 text-sm" href="{% url 'finance:export' series.slug 'contributions' %}">Contribution summary</a></li>{% endif %}
-    </ul>
-  </section>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="stat tone-blue"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Tickets sold</span><span class="stat-value">{{ tickets_sold }}</span><span class="stat-note">paid in full, valid</span></div>
+    <a class="stat tone-amber" href="{% url 'finance:instalments' series.slug %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="clock" %}</span>Outstanding balances</span><span class="stat-value">{{ outstanding|ugx }}</span><span class="stat-note">still owed on installment tickets</span></a>
+    <div class="stat tone-rose"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="heart" %}</span>Donations</span><span class="stat-value">{{ donations|ugx }}</span><span class="stat-note">received</span></div>
+    <a class="stat tone-violet" href="{% url 'finance:sponsorships' series.slug %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="handshake" %}</span>Sponsorship pledged</span><span class="stat-value">{{ sp_pledged|ugx }}</span><span class="stat-note">{{ sp_paid|ugx }} paid so far</span></a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <section class="card" aria-labelledby="sp-h">
+      <div class="dash-head"><h2 id="sp-h">Sponsorship by tier</h2><a href="{% url 'finance:sponsorships' series.slug %}">All sponsorships</a></div>
+      <div class="mt-3 overflow-x-auto"><table class="w-full min-w-[24rem] text-sm"><caption class="sr-only">Sponsorship by tier</caption>
+        <thead class="text-xs uppercase tracking-wider text-slate-500"><tr><th scope="col" class="py-2 text-left font-medium">Tier</th><th scope="col" class="py-2 text-right font-medium">Slots</th><th scope="col" class="py-2 text-right font-medium">Pledged</th><th scope="col" class="py-2 text-right font-medium">Paid</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for t in tiers %}<tr><td class="py-3 pr-3"><span class="font-medium text-ink">{{ t.name }}</span><span class="bar tone-violet mt-2 block max-w-40" aria-hidden="true"><span style="width: {{ t.paid_percent }}%"></span></span></td><td class="py-3 pl-4 text-right tabular-nums text-slate-600">{{ t.slots }}</td><td class="py-3 pl-4 text-right tabular-nums">{{ t.pledged|ugx }}</td><td class="py-3 pl-4 text-right font-medium tabular-nums text-ink">{{ t.paid|ugx }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="exports-h">
+      <h2 id="exports-h">Download CSV</h2>
+      <p class="mt-1 text-sm text-slate-500">Amounts in whole UGX, times in EAT.</p>
+      <ul class="dl-list mt-4">
+        <li><a href="{% url 'finance:export' series.slug 'payments' %}"><span aria-hidden="true"><span class="size-4">{% include "core/partials/icon.html" with name="wallet" %}</span></span>Payments</a></li>
+        <li><a href="{% url 'finance:export' series.slug 'instalments' %}"><span aria-hidden="true"><span class="size-4">{% include "core/partials/icon.html" with name="clock" %}</span></span>Installments</a></li>
+        <li><a href="{% url 'finance:export' series.slug 'donations' %}"><span aria-hidden="true"><span class="size-4">{% include "core/partials/icon.html" with name="heart" %}</span></span>Donations</a></li>
+        <li><a href="{% url 'finance:export' series.slug 'sponsorships' %}"><span aria-hidden="true"><span class="size-4">{% include "core/partials/icon.html" with name="handshake" %}</span></span>Sponsorships</a></li>
+        {% if contrib %}<li><a href="{% url 'finance:export' series.slug 'contributions' %}"><span aria-hidden="true"><span class="size-4">{% include "core/partials/icon.html" with name="chart" %}</span></span>Contribution summary</a></li>{% endif %}
+      </ul>
+    </section>
+  </div>
 </div>
 {% endblock %}

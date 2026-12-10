@@ -20,6 +20,12 @@ def manage_nav(context: dict[str, Any]) -> list:
 
 
 @register.filter
+def audit_area(action: str) -> str:
+    """'football.full_time' -> 'football': colours the activity feed dot."""
+    return action.split(".", 1)[0]
+
+
+@register.filter
 def audit_label(action: str) -> str:
     """'payment_notice.reported' -> 'Payment notice reported' for the activity feed."""
     words = action.replace(".", " ").replace("_", " ").split()
