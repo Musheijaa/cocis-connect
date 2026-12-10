@@ -149,6 +149,7 @@ CACHES = {
 }
 
 RATELIMIT_VIEW = "core.views.ratelimited"
+CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 RATELIMIT_IP_META_KEY = env("RATELIMIT_IP_META_KEY", default=None) or None
 
 # Payments (milestone 5)

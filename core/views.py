@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from urllib.parse import urlencode
+
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
 
@@ -144,6 +147,35 @@ def ratelimited(request: HttpRequest, exception: Exception | None = None) -> Htt
             "body": "Please wait a few minutes and try again.",
         },
         status=429,
+    )
+
+
+def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
+    """A form's security token went stale: the page sat open while someone signed in or out on
+    the same browser, or it was open for a long time. Sign-in reloads itself; other forms say
+    plainly what to do instead of Django's bare "Forbidden"."""
+    from django.contrib import messages
+    from django.shortcuts import redirect
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    if request.path == reverse("accounts:login"):
+        messages.info(
+            request, "The sign-in page had expired, so we reloaded it. Please sign in again."
+        )
+        next_url = request.GET.get("next", "")
+        url = reverse("accounts:login")
+        if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}):
+            url += "?" + urlencode({"next": next_url}, safe="/")
+        return redirect(url)
+    return render(
+        request,
+        "core/error.html",
+        {
+            "title": "This page had expired",
+            "body": "Someone may have signed in or out on this browser since the page opened. "
+            "Go back, reload the page and try again. Nothing was saved.",
+        },
+        status=403,
     )
 
 

@@ -75,3 +75,26 @@ def test_handoff_ignores_outside_next(client, treasurer, two_addresses):
     token = parse_qs(urlsplit(url).query)["t"][0]
     evil = "/accounts/handoff/?" + urlencode({"t": token, "next": "https://evil.example/"})
     assert client.get(evil, HTTP_HOST="admin.testserver").url == reverse("core:manage")
+
+
+def test_stale_sign_in_page_reloads_instead_of_forbidden(treasurer):
+    from django.test import Client
+
+    client = Client(enforce_csrf_checks=True)
+    treasurer.set_password(PASSWORD)
+    treasurer.save()
+    url = reverse("accounts:login") + "?next=/manage/"
+    data = {"username": treasurer.email, "password": PASSWORD, "csrfmiddlewaretoken": "stale"}
+    client.get(url)
+    response = client.post(url, data)
+    assert response.status_code == 302 and response.url == url
+    page = client.get(response.url).content.decode()
+    assert "had expired" in page
+
+
+def test_other_stale_forms_explain_themselves():
+    from django.test import Client
+
+    response = Client(enforce_csrf_checks=True).post(reverse("accounts:logout"))
+    assert response.status_code == 403
+    assert "This page had expired" in response.content.decode()
