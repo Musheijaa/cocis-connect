@@ -70,28 +70,43 @@
       <p class="kicker">Notice board</p>
       <h2 id="news-heading" class="section-title">News &amp; announcements</h2>
     </div>
-    <p class="font-mono text-xs uppercase tracking-widest text-slate-600">{{ pinned_announcements|length }} pinned notice{{ pinned_announcements|length|pluralize }}</p>
+    <p class="font-mono text-xs uppercase tracking-widest text-slate-600">Latest from the committee</p>
   </div>
-  <ol class="article-list mt-10">
-    {% for a in pinned_announcements %}
+  {% with lead=pinned_announcements.0 %}
+  <article class="news-lead group mt-10">
+    {% with face=lead.face %}{% if face %}
+    <a class="news-lead-media" href="{{ lead.event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+      {% picture face.image face.renditions "" sizes="(min-width: 1024px) 640px, 100vw" css="news-img "|add:face.position %}
+    </a>
+    {% endif %}{% endwith %}
+    <div class="news-lead-body">
+      <p class="news-meta"><time datetime="{{ lead.published_at|date:'c' }}">{{ lead.published_at|date:"j F Y" }}</time> · {{ lead.event.title }}</p>
+      <h3 class="news-lead-title"><a href="{{ lead.event.get_absolute_url }}">{{ lead.title }}</a></h3>
+      <p class="news-lead-text">{{ lead.body }}</p>
+      <a class="article-more" href="{{ lead.event.get_absolute_url }}">Read more<span class="sr-only">: {{ lead.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+    </div>
+  </article>
+  {% endwith %}
+  {% if pinned_announcements|length > 1 %}
+  <ul class="news-grid mt-8">
+    {% for a in pinned_announcements|slice:"1:" %}
     <li>
-      <article class="group grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <article class="news-card group">
         {% with face=a.face %}{% if face %}
-        {# The news item's own photo, else its event's picture. Decorative: the title says it all. #}
-        <a class="block overflow-hidden rounded-xl" href="{{ a.event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
-          {% picture face.image face.renditions "" sizes="(min-width: 1024px) 360px, (min-width: 640px) 40vw, 100vw" css="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 "|add:face.position %}
+        <a class="news-card-media" href="{{ a.event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+          {% picture face.image face.renditions "" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" css="news-img "|add:face.position %}
         </a>
         {% endif %}{% endwith %}
-        <div class="min-w-0">
-          <p class="text-sm text-slate-600"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j F Y" }}</time> · {{ a.event.title }}</p>
-          <h3 class="article-title mt-1"><a href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
-          <p class="article-excerpt">{{ a.body }}</p>
-          <a class="article-more" href="{{ a.event.get_absolute_url }}">View More<span class="sr-only">: {{ a.title }}</span> <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+        <div class="news-card-body">
+          <p class="news-meta"><time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"j M Y" }}</time> · {{ a.event.title }}</p>
+          <h3 class="news-card-title"><a class="news-card-link" href="{{ a.event.get_absolute_url }}">{{ a.title }}</a></h3>
+          <p class="news-card-text">{{ a.body }}</p>
         </div>
       </article>
     </li>
     {% endfor %}
-  </ol>
+  </ul>
+  {% endif %}
 </section>
 {% endif %}
 

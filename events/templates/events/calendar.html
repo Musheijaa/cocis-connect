@@ -4,32 +4,27 @@
 {% block content %}
 <div class="container-page">
 
-  <form method="get" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" aria-label="Filter events">
-    <input type="hidden" name="view" value="{{ filters.view }}">
-    {% if filters.month %}<input type="hidden" name="month" value="{{ filters.month }}">{% endif %}
-    {% if filters.series %}<input type="hidden" name="series" value="{{ filters.series }}">{% endif %}
-    {% if filters.when == "past" %}<input type="hidden" name="when" value="past">{% endif %}
-    <div><label for="id_type" class="mb-1 block text-sm font-medium">Type</label>{{ form.type }}</div>
-    <div><label for="id_audience" class="mb-1 block text-sm font-medium">Audience</label>{{ form.audience }}</div>
-    <button type="submit" class="btn btn-secondary">Filter</button>
-  </form>
-
-  <nav class="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Calendar views">
-    <a href="?{{ query_base }}view=list" class="btn {% if filters.view == 'list' and filters.when != 'past' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.view == 'list' and filters.when != 'past' %}aria-current="page"{% endif %}>Upcoming</a>
-    <a href="?{{ query_base }}view=month" class="btn {% if filters.view == 'month' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.view == 'month' %}aria-current="page"{% endif %}>Month</a>
-    <a href="?{{ query_base }}view=list&when=past" class="btn {% if filters.when == 'past' and filters.view == 'list' %}btn-primary{% else %}btn-secondary{% endif %} min-h-10 text-sm" {% if filters.when == 'past' and filters.view == 'list' %}aria-current="page"{% endif %}>Past</a>
-  </nav>
-
   {% if filters.view == "month" %}
     {% include "events/partials/month.html" %}
   {% else %}
-    <ul class="mt-5 space-y-3">
-      {% for event in events %}
-        <li>{% include "events/partials/event_card.html" %}</li>
-      {% empty %}
-        <li class="card text-slate-700">No {% if filters.when == "past" %}past{% else %}upcoming{% endif %} events match these filters.</li>
-      {% endfor %}
-    </ul>
+    <section aria-labelledby="coming-h" class="mt-6">
+      <h2 id="coming-h" class="sr-only">Coming up</h2>
+      <ul class="space-y-3">
+        {% for event in events %}
+          <li>{% include "events/partials/event_card.html" %}</li>
+        {% empty %}
+          <li class="card text-slate-700">No events are scheduled yet. Check back soon.</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% if past_events %}
+    <section aria-labelledby="past-h" class="mt-14">
+      <h2 id="past-h" class="text-2xl">Past events</h2>
+      <ul class="mt-4 space-y-3">
+        {% for event in past_events %}<li>{% include "events/partials/event_card.html" %}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

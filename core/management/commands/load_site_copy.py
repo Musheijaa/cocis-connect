@@ -9,6 +9,7 @@ notices are only added when missing.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from django.core.management.base import BaseCommand
@@ -162,8 +163,8 @@ QUESTIONS: list[tuple[str | None, str, str]] = [
      "The Dinner is for the Class of 2027 and their guests, with invited guests from industry. "
      "Everyone needs a ticket, sold on the Dinner page once sales open."),
     ("career-week-2027", "How do I get my project into the Fair?",
-     "Sign in and submit your project from the Career Fair page: a summary, a photo and links "
-     "to a demo or code. The organisers review every entry before it appears."),
+     "Submit your project from the Career Fair page once submissions open: a summary, a photo "
+     "and links to a demo or code. The organisers review every entry before it appears."),
     ("career-week-2027", "My organisation would like to exhibit. How?",
      "Exhibiting is free. Use \"Ask to exhibit\" on the Get involved page and the committee will "
      "reply by email."),
@@ -199,7 +200,8 @@ REWORDED = [
      QUESTIONS[3][2]),
 ]  # fmt: skip
 
-# (event slug, title, body, pinned): factual notices from the committee.
+# (event slug, title, body, pinned): factual notices from the committee, in the order
+# they show on Home (first = the lead story).
 NOTICES: list[tuple[str, str, str, bool]] = [
     ("career-fair-2027", "Career Week 2027 dates are set",
      "The Career Fair is on Thursday 18 March 2027 at CoCIS, Makerere University, and the "
@@ -209,11 +211,31 @@ NOTICES: list[tuple[str, str, str, bool]] = [
      "Meet the Class of 2027, see their projects and talk to them about internships and "
      "graduate roles. Exhibiting is free: use \"Ask to exhibit\" on the Get involved page.", True),
     ("career-fair-2027", "Finalists: add your project to the Fair",
-     "Sign in and submit your project from the Career Fair page. The organisers review every "
-     "entry before it appears on the site.", False),
+     "Project submissions open on the Career Fair page: a summary, a photo and links to a demo "
+     "or code. The organisers review every entry before it appears on the site.", True),
+    ("finalists-dinner-2027", "The Finalists' Dinner is on 20 March 2027",
+     "An awards night for the Class of 2027 at Arirang Hotel, Kampala, with guests from "
+     "industry. Tickets will be sold on the Dinner page through our ticketing partner.", True),
+    ("finalists-dinner-2027", "Support the Class of 2027",
+     "Alumni, parents and friends can give any amount from UGX 5,000 towards Career Week by "
+     "Mobile Money or card, from the Donate page. Every gift gets an emailed receipt.", True),
+    ("career-fair-2027", "Partner with Career Week 2027",
+     "Organisations can support the Career Fair and the Finalists' Dinner as a partner. The "
+     "partnership levels and what each includes are on the Partners page.", True),
+    ("ict-symposium-2025", "Photos from the ICT Symposium 2025",
+     "The photo gallery from the ICT Symposium is now on the event page.", True),
     ("presidential-debate-2026", "Come to the presidential debate",
      "The candidates for CoCIS Students' President answer questions from students. Bring your "
      "questions; details are on the event page.", True),
+]  # fmt: skip
+
+
+# (title, old body): notices reworded when student accounts were removed (Dec 2026). Updated
+# only if nobody has edited the old text; pinned so they show on Home.
+NOTICE_REWORDED = [
+    ("Finalists: add your project to the Fair",
+     "Sign in and submit your project from the Career Fair page. The organisers review every "
+     "entry before it appears on the site."),
 ]  # fmt: skip
 
 
@@ -245,12 +267,22 @@ class Command(BaseCommand):
             )
             added += created
         notices = 0
-        for slug, title, body, pinned in NOTICES:
+        new_text = {title: (body, pinned) for _, title, body, pinned in NOTICES}
+        for title, old in NOTICE_REWORDED:
+            body, pinned = new_text[title]
+            Announcement.objects.filter(title=title, body=old).update(body=body, pinned=pinned)
+        now = timezone.now()
+        for position, (slug, title, body, pinned) in enumerate(NOTICES):
             event = Event.objects.filter(slug=slug).first()
             if event is None or Announcement.objects.filter(event=event, title=title).exists():
                 continue
+            # Newest first on Home: the list's first notice gets the latest time.
             Announcement.objects.create(
-                event=event, title=title, body=body, pinned=pinned, published_at=timezone.now()
+                event=event,
+                title=title,
+                body=body,
+                pinned=pinned,
+                published_at=now - timedelta(minutes=position),
             )
             notices += 1
         self.stdout.write(

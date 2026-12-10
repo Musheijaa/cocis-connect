@@ -23,7 +23,26 @@ def test_load_site_copy_fills_pages_and_is_idempotent(organiser):
     assert "Career Week" in series.about
     assert Question.objects.filter(series=series).count() == 5
     assert Question.objects.filter(series__isnull=True).count() == 4
-    assert Announcement.objects.count() == 3  # the debate notice needs its event
+    # Only the notices whose event exists: the Fair's four (the Dinner, Symposium and debate
+    # notices need their events).
+    assert Announcement.objects.count() == 4
+
+
+def test_home_news_shows_up_to_seven_notices_and_no_elections(client, organiser):
+    from django.utils import timezone
+
+    fair = make_event(owner=organiser, slug="fair")
+    vote = make_event(owner=organiser, slug="vote", type="elections")
+    for n in range(9):
+        Announcement.objects.create(
+            event=fair, title=f"Notice {n}", body="Body", pinned=True, published_at=timezone.now()
+        )
+    Announcement.objects.create(
+        event=vote, title="Debate notice", body="Body", pinned=True, published_at=timezone.now()
+    )
+    html = client.get(reverse("core:home")).content.decode()
+    assert sum(f"Notice {n}<" in html for n in range(9)) == 7
+    assert "Debate notice" not in html and "news-lead" in html
 
 
 def test_about_page_shows_story_and_questions(client):

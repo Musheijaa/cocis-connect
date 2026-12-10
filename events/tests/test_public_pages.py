@@ -28,8 +28,11 @@ def test_calendar_shows_only_published_upcoming_first(client, organiser):
     make_event(organiser, title="Old one", starts_in=timedelta(days=-10))
     html = client.get(reverse("events:calendar")).content.decode()
     assert html.index(sooner.title) < html.index(later.title)
-    for hidden in ("Draft one", "Pending one", "Cancelled one", "Old one"):
+    for hidden in ("Draft one", "Pending one", "Cancelled one"):
         assert hidden not in html
+    # One simple page (user, 10 Dec): past events sit under the coming ones; no filter form.
+    assert html.index(later.title) < html.index("Past events") < html.index("Old one")
+    assert 'aria-label="Filter events"' not in html and ">Upcoming</a>" not in html
 
 
 def test_calendar_past_view(client, organiser):

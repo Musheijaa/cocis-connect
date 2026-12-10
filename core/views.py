@@ -13,6 +13,7 @@ from .models import HeroSlide, SiteSettings
 from .permissions import committee_member, require
 
 MAX_SLIDES = 40
+NEWS_ON_HOME = 7
 
 
 def home(request: HttpRequest) -> HttpResponse:
@@ -57,12 +58,15 @@ def home(request: HttpRequest) -> HttpResponse:
         "up_next_parts": countdown_parts(up_next.starts_at, now) if up_next else None,
         "featured_series": featured,
         "next_events": list(upcoming.order_by("starts_at")[:6]),
+        # News: the committee's pinned notices on published events, newest first. Never
+        # election notices (EL-04: elections are not featured on Home).
         "pinned_announcements": list(
             Announcement.objects.live(now)
-            .filter(pinned=True, event__in=upcoming)
+            .filter(pinned=True, event__status=Event.Status.PUBLISHED)
+            .exclude(event__type=Event.Type.ELECTIONS)
             .select_related("event")
             .prefetch_related("event__flyers")
-            .order_by("-published_at")[:6]
+            .order_by("-published_at", "-pk")[:NEWS_ON_HOME]
         ),
     }
     return render(request, "core/home.html", context)

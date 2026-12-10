@@ -63,7 +63,9 @@ def event_calendar(request: HttpRequest) -> HttpResponse:
     elif filters["when"] == "past":
         context["events"] = list(qs.ended(now).order_by("-starts_at")[:100])
     else:
+        # One simple list (user, 10 Dec): what's coming, then past events underneath.
         context["events"] = list(qs.not_ended(now).order_by("starts_at"))
+        context["past_events"] = list(qs.ended(now).order_by("-starts_at")[:30])
 
     context["query_base"] = _query_without(request, ("view", "month", "when"))
     return render(request, "events/calendar.html", context)

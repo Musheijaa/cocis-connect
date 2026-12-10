@@ -554,6 +554,23 @@
   .hub-card-summary { @apply mt-3 line-clamp-3 text-base leading-relaxed text-slate-700; }
   .hub-meta { @apply mt-auto pt-5 text-sm text-slate-600; }
   /* Facts in a row, separated by a middle dot. */
+  /* Home news: a lead story, then cards with their own photos. */
+  .news-img { @apply aspect-[16/10] size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100; }
+  .news-meta { @apply text-sm text-slate-600; }
+  .news-lead { @apply grid grid-cols-1 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]; }
+  .news-lead-media { @apply block overflow-hidden; }
+  .news-lead-media .news-img { @apply lg:aspect-auto lg:min-h-[22rem]; }
+  .news-lead-body { @apply flex flex-col justify-center p-6 sm:p-10; }
+  .news-lead-title { @apply mt-2 font-display leading-tight text-ink; font-size: clamp(1.6rem, 3vw, 2.25rem); }
+  .news-lead-title a { @apply text-ink no-underline hover:underline; }
+  .news-lead-text { @apply mt-4 text-lg leading-relaxed text-slate-700; }
+  .news-grid { @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3; }
+  .news-card { @apply relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0; }
+  .news-card-media { @apply block overflow-hidden; }
+  .news-card-body { @apply flex flex-1 flex-col p-5; }
+  .news-card-title { @apply mt-1.5 text-lg font-semibold leading-snug; }
+  .news-card-link { @apply text-ink no-underline after:absolute after:inset-0 hover:underline; }
+  .news-card-text { @apply mt-2 line-clamp-3 text-slate-700; }
   .link-button { @apply cursor-pointer border-0 bg-transparent p-0 font-medium text-brand-800 underline-offset-2 hover:underline; }
   .hub-tally { @apply flex flex-col rounded-2xl bg-white px-4 py-3 text-slate-700 no-underline ring-1 ring-slate-200 hover:no-underline hover:ring-brand-700; }
   .hub-tally b { @apply text-2xl font-semibold tabular-nums text-ink; }
