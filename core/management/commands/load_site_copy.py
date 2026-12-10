@@ -53,7 +53,7 @@ Two days later the class dresses up for the Dinner at Arirang Hotel in Kampala: 
 dinner, the Class of 2027 awards, including prizes for the best project and the best pitch \
 from the Fair, and time to connect with guests from industry.
 
-The week is organised by the finalists' committee and paid for by the class's own \
+The week is organised by the CoCIS Organising Committee and paid for by the class's own \
 contributions together with sponsors and well-wishers. Everything you need is on these pages: \
 the programme, tickets, the projects and ways to support.""",
     "football-2026": """\

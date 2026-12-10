@@ -101,7 +101,7 @@ def test_event_page_shows_details_in_eat(client, organiser, other_organiser):
     assert "https://maps.example.com/cocis" in html
     assert "Pitching" in html and "14:00" in html
     assert "Parking info" in html
-    assert organiser.full_name in html and other_organiser.full_name in html
+    assert "CoCIS Organising Committee" in html  # the committee, not members by name
     assert "Starts in 3 days" in html
     assert 'href="#gallery"' not in html
 
@@ -254,3 +254,16 @@ def test_home_news_shows_a_photo_per_item(client, career_week, settings, tmp_pat
     assert item.face.alt == "Students at the door" and item.renditions
     html = client.get(reverse("core:home")).content.decode()
     assert "Doors open" in html and item.renditions["480"].split("/")[-1] in html
+
+
+def test_event_page_names_the_organising_committee_not_people(client, organiser):
+    from core.models import SiteSettings
+
+    event = make_event(organiser, title="Tech talk")
+    html = client.get(event.get_absolute_url()).content.decode()
+    assert "CoCIS Organising Committee" in html
+    assert organiser.full_name not in html  # members' names stay private
+    s = SiteSettings.load()
+    s.organiser_name = "CoCIS Guild Committee"
+    s.save()
+    assert "CoCIS Guild Committee" in client.get(event.get_absolute_url()).content.decode()

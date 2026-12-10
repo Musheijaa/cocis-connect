@@ -83,6 +83,12 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     HERO_IMAGE_FIELDS = frozenset({"hub_hero_image", "about_hero_image"})
 
     site_name = models.CharField(max_length=100, default="CoCIS Connect")
+    organiser_name = models.CharField(
+        "organisers",
+        max_length=120,
+        default="CoCIS Organising Committee",
+        help_text='Shown as "Organised by" on every event page.',
+    )
     second_approval_threshold_ugx = models.PositiveBigIntegerField(
         "second approval above (UGX)",
         default=500_000,

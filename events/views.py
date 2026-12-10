@@ -128,7 +128,6 @@ def event_detail(
             else None
         ),
         **(past_event_extras(event) if event.has_ended(now) else {}),
-        "organisers": event.organisers,
         "is_past": event.has_ended(now),
         "is_live": event.has_started(now) and not event.has_ended(now),
         "countdown": cal.countdown_text(event.starts_at, now),

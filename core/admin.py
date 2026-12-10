@@ -12,6 +12,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "site_name",
+                    "organiser_name",
                     "tagline",
                     "contact_email",
                     "contact_phone",

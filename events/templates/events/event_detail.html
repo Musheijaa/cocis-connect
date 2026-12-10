@@ -150,9 +150,7 @@
     <aside class="space-y-6" aria-label="Event details">
       <section class="card">
         <h2 class="text-base">Organised by</h2>
-        <ul class="mt-2 space-y-1 text-slate-700">
-          {% for person in organisers %}<li>{{ person.full_name }}</li>{% endfor %}
-        </ul>
+        <p class="mt-2 text-slate-700">{{ site_settings.organiser_name }}</p>
       </section>
       {% if sponsor_logos %}
       <section class="card" aria-labelledby="event-sponsors-h">
