@@ -124,7 +124,7 @@ Sign the **exact bytes you send**. Do not re-serialise the JSON after signing.
 ## 3. Events feed: what we publish to them
 
 ```
-GET https://<our-site>/api/ticketing/events/
+GET https://<our-site>/api/events/
 ```
 
 This returns connected events that are published and have not yet ended. It holds public facts only:
