@@ -73,8 +73,11 @@ class ImageRenditionsMixin(models.Model):
         return make_renditions(current)
 
 
-class SiteSettings(TimeStampedModel):
+class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     """Singleton (pk=1) for values the committee changes without a code release."""
+
+    IMAGE_FIELDS = {"hub_hero_image": "hub_hero_renditions"}
+    HERO_IMAGE_FIELDS = frozenset({"hub_hero_image"})
 
     site_name = models.CharField(max_length=100, default="CoCIS Connect")
     second_approval_threshold_ugx = models.PositiveBigIntegerField(
@@ -153,6 +156,17 @@ class SiteSettings(TimeStampedModel):
         help_text="Official logo, used only when branding is on and the College has approved it.",
     )
     brand_logo_alt = models.CharField(max_length=150, blank=True, help_text="Required with a logo.")
+    hub_hero_image = models.ImageField(
+        "Student Hub banner photo",
+        upload_to="site/",
+        blank=True,
+        validators=[validate_image_upload],
+        help_text="Background of the Student Hub banner. A wide photo of students works best.",
+    )
+    hub_hero_image_alt = models.CharField(
+        "Student Hub banner description", max_length=150, blank=True
+    )
+    hub_hero_renditions = models.JSONField(default=dict, blank=True, editable=False)
     contact_phone = models.CharField(max_length=40, blank=True)
     postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
     about = models.TextField(
@@ -222,6 +236,8 @@ class SiteSettings(TimeStampedModel):
             raise ValidationError({"featured_series": "Elections are never featured (neutrality)."})
         if self.brand_logo and not self.brand_logo_alt.strip():
             raise ValidationError({"brand_logo_alt": "Describe the logo for screen readers."})
+        if self.hub_hero_image and not self.hub_hero_image_alt.strip():
+            raise ValidationError({"hub_hero_image_alt": "Describe the photo for screen readers."})
 
     @property
     def featured(self):

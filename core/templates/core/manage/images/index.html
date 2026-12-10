@@ -10,7 +10,7 @@
   <section class="card scroll-mt-24" id="img-{{ s.slot.key }}" aria-labelledby="img-{{ s.slot.key }}-h">
     <div class="dash-head">
       <div><h2 id="img-{{ s.slot.key }}-h">{{ s.slot.heading }}</h2><p class="mt-0.5 text-sm text-slate-500">{{ s.slot.where }}</p></div>
-      {% if s.slot.key != "logo" or not s.items %}<a class="btn btn-primary min-h-10 text-sm" href="{% url 'core:image_add' s.slot.key %}"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="plus" %}</span>Add<span class="sr-only"> to {{ s.slot.heading }}</span></a>{% endif %}
+      {% if s.slot.model != "core.SiteSettings" or not s.items %}<a class="btn btn-primary min-h-10 text-sm" href="{% url 'core:image_add' s.slot.key %}"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="plus" %}</span>Add<span class="sr-only"> to {{ s.slot.heading }}</span></a>{% endif %}
     </div>
     {% if s.items %}
     <ul class="img-grid mt-4{% if s.slot.key in "logo partners teams" %} img-grid--logos{% endif %}">

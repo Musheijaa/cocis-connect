@@ -523,6 +523,11 @@
       radial-gradient(circle at 10% 90%, rgb(0 166 81 / 0.35) 0, transparent 45%),
       radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
     background-size: auto, auto, 22px 22px; }
+  /* Banner photo: covered by a dark green wash so the white text stays readable (WCAG AA). */
+  .hub-hero-photo, .hub-hero-photo img { @apply absolute inset-0 size-full object-cover; }
+  .hub-hero--photo::after { content: ""; @apply absolute inset-0;
+    background: linear-gradient(100deg, rgb(10 38 24 / 0.94) 0%, rgb(10 38 24 / 0.82) 45%, rgb(10 38 24 / 0.55) 100%); }
+  .hub-hero--photo .hub-hero-inner { @apply relative z-10; }
   .hub-hero-inner { @apply mx-auto grid w-full gap-10 py-14 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:py-20; max-width: var(--ds-content-max); padding-inline: var(--ds-gutter); }
   .hub-hero h1 { @apply m-0 text-white; font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.02; }
   .hub-hero-eyebrow { @apply inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-highlight ring-1 ring-white/15; }

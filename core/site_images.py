@@ -76,6 +76,9 @@ SLOTS: list[Slot] = [
          standalone=False, owner="team"),
     Slot("projects", "Project photos", "Career Fair project pictures.", "programme.Project",
          "image", "image_alt", standalone=False, owner="project"),
+    Slot("hub_banner", "Student Hub banner", "The photo behind the Student Hub heading.",
+         "core.SiteSettings", "hub_hero_image", "hub_hero_image_alt", standalone=False,
+         owner="site"),
     Slot("hub", "Student Hub pictures", "Pictures on Student Hub posts.", "hub.Post", "image",
          "image_alt", standalone=False, owner="post"),
 ]  # fmt: skip
@@ -172,7 +175,7 @@ def add(request: HttpRequest, key: str) -> HttpResponse:
     if not slot.standalone:
         # Pick the event/partner/... first, then edit its picture.
         choices = slot.model_class.objects.all()
-        if slot.key == "logo":
+        if slot.model == "core.SiteSettings":
             from core.models import SiteSettings
 
             return redirect("core:image_edit", slot.key, SiteSettings.load().pk)

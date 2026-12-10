@@ -286,3 +286,20 @@ def test_super_admin_overview_shows_the_hub(client, super_admin, organiser):
     client.force_login(super_admin)
     html = client.get("/manage/").content.decode()
     assert "Student Hub" in html and reverse("hub_manage:list") in html
+
+
+def test_banner_photo_from_site_images(client, super_admin, media):
+    from events.tests.test_images import jpeg
+
+    assert "hub-hero--photo" not in client.get(reverse("hub:index")).content.decode()
+    client.force_login(super_admin)
+    picked = client.get(reverse("core:image_add", args=["hub_banner"]))
+    assert picked.url == reverse("core:image_edit", args=["hub_banner", SiteSettings.load().pk])
+    no_alt = client.post(picked.url, {"hub_hero_image": jpeg(1600, 900)})
+    assert no_alt.status_code == 200
+    r = client.post(
+        picked.url, {"hub_hero_image": jpeg(1600, 900), "hub_hero_image_alt": "Students in a lab"}
+    )
+    assert r.status_code == 302
+    html = client.get(reverse("hub:index")).content.decode()
+    assert "hub-hero--photo" in html and SiteSettings.load().hub_hero_renditions

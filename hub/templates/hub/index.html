@@ -3,7 +3,8 @@
 {% block title %}Student Hub · {{ site_settings.site_name }}{% endblock %}
 {% block meta_description %}Internships, jobs, hackathons, scholarships and resources for CoCIS students of every class.{% endblock %}
 {% block page_hero %}
-<section class="hub-hero" aria-labelledby="hub-h">
+<section class="hub-hero{% if site_settings.hub_hero_image %} hub-hero--photo{% endif %}" aria-labelledby="hub-h">
+  {% if site_settings.hub_hero_image %}{% picture site_settings.hub_hero_image site_settings.hub_hero_renditions "" sizes="100vw" css="hub-hero-photo" eager=True %}{% endif %}
   <div class="hub-hero-inner">
     <div>
       <p class="hub-hero-eyebrow">For every CoCIS class</p>
