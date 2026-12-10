@@ -95,3 +95,19 @@ def test_no_broken_links(client, seeded, role):
     assert not broken, broken
     manage = sorted(n for n in view_names(seen) if "manage" in n)
     print("\n", role, len(seen), "pages; manage views reached:", manage)
+
+
+def test_every_admin_page_refuses_visitors_and_students(client, seeded):
+    """Deny by default: every /manage/ page the Super-admin can reach sends visitors to sign
+    in and refuses a signed-in student."""
+    client.force_login(User.objects.get(email="superadmin@example.com"))
+    seen, _ = crawl(client, ["/", "/manage/"])
+    admin_pages = [u for u, code in seen.items() if u.startswith("/manage/") and code == 200]
+    assert len(admin_pages) > 40
+    client.logout()
+    for url in admin_pages:
+        r = client.get(url)
+        assert r.status_code == 302 and "/accounts/login/" in r["Location"], url
+    client.force_login(make_user("nosy-student@example.com"))
+    for url in admin_pages:
+        assert client.get(url).status_code in (302, 403), url

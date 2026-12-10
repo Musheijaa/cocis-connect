@@ -7,3 +7,8 @@
   update();
   window.addEventListener("scroll", update, { passive: true });
 })();
+
+// Print buttons: <button data-print> (no inline onclick, for the Content Security Policy).
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-print]")) window.print();
+});

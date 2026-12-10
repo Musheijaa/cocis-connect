@@ -43,6 +43,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "core.middleware.AdminHostMiddleware",
+    "core.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -160,6 +161,25 @@ CSRF_COOKIE_HTTPONLY = False  # HTMX reads the token from the page, not the cook
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+# Content-Security-Policy (core.middleware.SecurityHeadersMiddleware). Extra image hosts (e.g. an
+# S3 media domain) and payment-page hosts come from the environment.
+_CSP_IMG = " ".join(env.list("CSP_IMG_HOSTS", default=[]))
+_CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=["https://*.flutterwave.com"]))
+CONTENT_SECURITY_POLICY: str = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        f"img-src 'self' data: blob: {_CSP_IMG}".strip(),
+        "font-src 'self'",
+        "connect-src 'self'",
+        "media-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        f"form-action 'self' {_CSP_FORM}".strip(),
+        "frame-ancestors 'none'",
+    ]
+)
 
 LOGGING = {
     "version": 1,

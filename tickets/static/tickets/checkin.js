@@ -1,6 +1,11 @@
 // Camera scanning for check-in. Without JS (or a camera) the manual form still works.
 (function () {
   var form = document.getElementById("code-form");
+  // After each check, clear the box for the next code (was an inline hx-on handler; inline
+  // code is blocked by the Content Security Policy).
+  if (form) {
+    form.addEventListener("htmx:afterRequest", function () { form.reset(); form.code.focus(); });
+  }
   var button = document.getElementById("start-scan");
   var reader = document.getElementById("reader");
   if (!form || !window.Html5Qrcode || !navigator.mediaDevices) return;

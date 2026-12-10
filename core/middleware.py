@@ -60,3 +60,23 @@ class AdminHostMiddleware:
         elif path.startswith(ADMIN_PREFIXES):
             return HttpResponseRedirect(admin_url + request.get_full_path())
         return self.get_response(request)
+
+
+class SecurityHeadersMiddleware:
+    """Content-Security-Policy and Permissions-Policy on every response (NFR-05). The policy
+    allows scripts from this site only (no inline code, no eval); inline styles are allowed for
+    the theme colours and image focal points. The camera is allowed for check-in only."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        response = self.get_response(request)
+        if settings.CONTENT_SECURITY_POLICY:
+            response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
+        camera = "(self)" if request.path.startswith("/manage/checkin/") else "()"
+        response.headers.setdefault(
+            "Permissions-Policy",
+            f"camera={camera}, microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+        )
+        return response

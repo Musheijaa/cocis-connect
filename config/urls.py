@@ -6,7 +6,16 @@ from django.urls import include, path
 admin.site.site_header = "CoCIS Connect – Super-admin"
 admin.site.site_title = "CoCIS Connect admin"
 
+
+def _admin_login(request):
+    """The Django admin's own sign-in has no rate limit: use the site's (accounts.views)."""
+    from django.contrib.auth.views import redirect_to_login
+
+    return redirect_to_login(request.GET.get("next", "/admin/"), "accounts:login")
+
+
 urlpatterns = [
+    path("admin/login/", _admin_login),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("", include("tickets.urls")),

@@ -9,7 +9,7 @@
   <div id="reader" class="mt-4 hidden overflow-hidden rounded-lg bg-black" aria-label="Camera scanner"></div>
   <button type="button" id="start-scan" class="btn btn-primary mt-4 hidden w-full">Scan with camera</button>
 
-  <form method="post" class="card mt-4" id="code-form" hx-post="{% url 'tickets_manage:checkin' event.slug %}" hx-target="#result" hx-swap="innerHTML" hx-on::after-request="this.reset(); this.code.focus()">
+  <form method="post" class="card mt-4" id="code-form" hx-post="{% url 'tickets_manage:checkin' event.slug %}" hx-target="#result" hx-swap="innerHTML">
     {% csrf_token %}
     <label for="code" class="mb-1 block font-medium">Ticket code</label>
     <div class="flex gap-2">

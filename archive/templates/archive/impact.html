@@ -6,7 +6,7 @@
 <div class="container-page max-w-4xl">
   <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
     <p class="eyebrow"><a href="{% url 'archive_manage:impact_index' %}">Impact reports</a></p>
-    <button class="btn btn-secondary" type="button" onclick="window.print()">Print or save as PDF</button>
+    <button class="btn btn-secondary" type="button" data-print>Print or save as PDF</button>
   </div>
   <p class="text-sm text-slate-600">Generated {% now "j F Y, H:i" %} EAT · totals only, no personal data</p>
 
