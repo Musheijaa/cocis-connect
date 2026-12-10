@@ -6,10 +6,12 @@
 <form method="post" novalidate>
   {% csrf_token %}
   {% include "core/partials/form.html" %}
+  <label class="-mt-2 mb-4 flex items-center gap-2 text-sm text-slate-700" data-show-password hidden><input type="checkbox"> Show password</label>
   <input type="hidden" name="next" value="{{ next }}">
   <button type="submit" class="btn btn-primary w-full">Sign in</button>
 </form>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'accounts/show-password.js' %}" defer></script>{% endblock %}
 {% block below %}
 <p class="mt-4 text-sm"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
 {% endblock %}

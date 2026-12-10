@@ -14,9 +14,28 @@ class EmailAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(
         label="Email", widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"})
     )
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": (
+            "That email and password don't match. Passwords are case-sensitive, so check Caps "
+            'Lock. If your browser filled in the password, it may be an old one: tick "Show '
+            'password" to check it, or type it yourself.'
+        ),
+    }
 
     def clean_username(self) -> str:
         return self.cleaned_data["username"].strip().lower()
+
+    def clean(self) -> dict[str, Any]:
+        """Spaces copied before or after a password are the commonest sign-in failure: if the
+        password as typed doesn't match, try it once more without them."""
+        password = self.cleaned_data.get("password") or ""
+        if password != password.strip():
+            try:
+                return super().clean()
+            except forms.ValidationError:
+                self.cleaned_data["password"] = password.strip()
+        return super().clean()
 
 
 class OutboxPasswordResetForm(PasswordResetForm):

@@ -43,6 +43,26 @@ class LoginView(auth_views.LoginView):
         return super().get_default_redirect_url()
 
 
+@method_decorator(ratelimit(key="user", rate="10/h", method="POST", block=True), name="post")
+class PasswordChangeView(auth_views.PasswordChangeView):
+    """Signed-in people choose their own password; they stay signed in afterwards."""
+
+    template_name = "accounts/password_change.html"
+
+    def get_success_url(self) -> str:
+        from .roles import is_committee
+
+        return reverse("core:manage") if is_committee(self.request.user) else reverse("core:home")
+
+    def form_valid(self, form):  # type: ignore[no-untyped-def]
+        from core.audit import audit
+
+        response = super().form_valid(form)
+        audit(self.request.user, "user.password_changed", self.request.user)
+        messages.success(self.request, "Your password has been changed.")
+        return response
+
+
 # --- One sign-in for both addresses -----------------------------------------------------------
 # The admin (/manage/) has its own address (ADMIN_SITE_URL) and browsers keep sign-in cookies per
 # address. A committee member who signs in on the public site is passed to the admin address with

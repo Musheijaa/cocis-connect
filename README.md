@@ -16,7 +16,7 @@ make dev                # builds and starts web + db → http://localhost:8000
 make seed               # in a second terminal: sample data + one user per role
 ```
 
-Sign in to the admin at http://admin.localhost:8000 with a seed user. The password is `changeme` (development only).
+Sign in at http://localhost:8000/accounts/login/ with a seed user (password `changeme`, development only). Committee members land on their dashboard at `/manage/`. Change your password from the dashboard header.
 
 | Email | Role |
 |---|---|
@@ -61,7 +61,7 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | – | Production, e.g. `https://events.example.org` |
 | `SITE_URL` | `http://localhost:8000` | Used in emails and share links |
-| `ADMIN_SITE_URL` | `http://admin.localhost:8000` (empty = admin at `SITE_URL/manage/`) | The admin's own address; its host must be in `ALLOWED_HOSTS`. `/manage/` and `/admin/` on the public address redirect there, and it has its own sign-in |
+| `ADMIN_SITE_URL` | empty (admin at `SITE_URL/manage/`) | Optional, for production: the admin's own address; its host must be in `ALLOWED_HOSTS`. `/manage/` and `/admin/` on the public address redirect there; signing in on the public site carries over by a one-time link. Leave empty when developing |
 | `DATABASE_URL` | `postgres://cocis:cocis@localhost:5434/cocis` | Compose points the web container at `db` |
 | `DB_HOST_PORT` | `5434` | Host port for the compose database |
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |

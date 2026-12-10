@@ -7,6 +7,14 @@ pytestmark = pytest.mark.django_db
 PASSWORD = "a-strong-test-password"
 
 
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Sign-in is rate limited per address; each test starts with a clean count."""
+    from django.core.cache import cache
+
+    cache.clear()
+
+
 def sign_in(client, user, next_url=""):
     user.set_password(PASSWORD)
     user.save()
@@ -98,3 +106,48 @@ def test_other_stale_forms_explain_themselves():
     response = Client(enforce_csrf_checks=True).post(reverse("accounts:logout"))
     assert response.status_code == 403
     assert "This page had expired" in response.content.decode()
+
+
+# --- Sign-in that forgives copy-paste, explains failures, and lets people pick a password ----
+
+
+def test_spaces_around_email_and_password_are_forgiven(client, treasurer):
+    treasurer.set_password(PASSWORD)
+    treasurer.save()
+    response = client.post(
+        reverse("accounts:login"),
+        {"username": f"  {treasurer.email.upper()} ", "password": f" {PASSWORD}  "},
+    )
+    assert response.status_code == 302 and response.url == reverse("core:manage")
+
+
+def test_wrong_password_explains_what_to_check(client, treasurer):
+    response = client.post(
+        reverse("accounts:login"), {"username": treasurer.email, "password": "nope"}
+    )
+    html = response.content.decode()
+    assert response.status_code == 200 and "Caps Lock" in html and "Show password" in html
+
+
+def test_change_your_own_password(client, treasurer):
+    from core.models import AuditLog
+
+    treasurer.set_password(PASSWORD)
+    treasurer.save()
+    client.force_login(treasurer)
+    assert reverse("accounts:password_change") in client.get("/manage/").content.decode()
+    new = "mango-river-lamp-42"
+    response = client.post(
+        reverse("accounts:password_change"),
+        {"old_password": PASSWORD, "new_password1": new, "new_password2": new},
+    )
+    assert response.status_code == 302 and response.url == reverse("core:manage")
+    treasurer.refresh_from_db()
+    assert treasurer.check_password(new)
+    assert client.get("/manage/").status_code == 200  # still signed in
+    assert AuditLog.objects.filter(action="user.password_changed").exists()
+
+
+def test_change_password_needs_sign_in(client):
+    response = client.get(reverse("accounts:password_change"))
+    assert response.status_code == 302 and reverse("accounts:login") in response.url
