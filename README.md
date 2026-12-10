@@ -78,7 +78,7 @@ Settings that the committee changes without a deploy live in the database, under
 
 ## Roles
 
-Roles are Django groups, which the Super-admin assigns in the admin. Every role change is written to the audit log.
+Roles are Django groups, which the Super-admin assigns under People and roles. Every role change is written to the audit log.
 
 | Role | Can |
 |---|---|
@@ -87,7 +87,7 @@ Roles are Django groups, which the Super-admin assigns in the admin. Every role 
 | Organiser | Own events (including elections pages), announcements, galleries, attendees, CSV exports, check-in; football tournaments they are named on |
 | Treasurer | Organiser rights, plus all payments, donations, contributions, sponsorships and exports (see the Treasurer guide below) |
 | Approver | Publish or reject submitted events; impact reports |
-| Super-admin (`is_superuser`) | Users, roles, tiers, site settings, impact reports, all event content; second approval of large payments (no other money pages) |
+| Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); second approval of large payments (no other money pages); tiers and site settings in the Django admin |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.
 

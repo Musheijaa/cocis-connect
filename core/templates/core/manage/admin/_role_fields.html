@@ -1,0 +1,3 @@
+<fieldset><legend class="mb-2 font-medium">Roles</legend>
+  <div class="space-y-2">{% for cb in form.roles %}<label class="flex items-start gap-2">{{ cb.tag }}<span><span class="font-medium">{{ cb.choice_label }}</span>{% for k, v in role_help.items %}{% if k == cb.data.value %}<span class="block text-sm text-slate-600">{{ v }}</span>{% endif %}{% endfor %}</span></label>{% endfor %}</div>
+</fieldset>

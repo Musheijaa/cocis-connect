@@ -1,0 +1,35 @@
+{% extends "core/manage/base.html" %}
+{% block title %}People and roles{% endblock %}
+{% block page_hero %}{% include "core/manage/admin/_hero.html" with heading="People and roles" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-2 space-y-5">
+  <p class="max-w-3xl text-slate-700">Give committee members their role, take it away when they leave, or lock an account. Every change goes into the activity log. Students and visitors don't need roles.</p>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <form method="get" class="flex flex-wrap items-end gap-2" role="search">
+      <div><label for="q" class="mb-1 block text-sm font-medium">Name or email</label><input id="q" name="q" value="{{ q }}" type="search" class="min-h-10"></div>
+      <div><label for="role" class="mb-1 block text-sm font-medium">Role</label>
+        <select id="role" name="role" class="min-h-10"><option value="">Everyone</option><option value="super"{% if role == "super" %} selected{% endif %}>Super-admin</option>{% for r in roles %}<option{% if role == r %} selected{% endif %}>{{ r }}</option>{% endfor %}<option value="none"{% if role == "none" %} selected{% endif %}>No role</option></select></div>
+      <button class="btn btn-secondary min-h-10" type="submit">Filter</button>
+    </form>
+    <a class="btn btn-primary min-h-10" href="{% url 'core:invite' %}">Add a person</a>
+  </div>
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+    <table class="w-full min-w-[40rem] text-left text-sm">
+      <caption class="sr-only">Accounts</caption>
+      <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="px-4 py-3 font-medium">Name</th><th scope="col" class="px-4 py-3 font-medium">Roles</th><th scope="col" class="px-4 py-3 font-medium">Last sign-in</th><th scope="col" class="px-4 py-3 font-medium">Status</th><th scope="col" class="px-4 py-3"><span class="sr-only">Edit</span></th></tr></thead>
+      <tbody class="divide-y divide-slate-200">
+        {% for u in page %}
+        <tr>
+          <td class="px-4 py-2.5"><span class="font-medium text-ink">{{ u.full_name|default:"—" }}</span><span class="block text-xs text-slate-600">{{ u.email }}</span></td>
+          <td class="px-4 py-2.5"><div class="flex flex-wrap gap-1">{% if u.is_superuser %}<span class="tag tag--on">Super-admin</span>{% endif %}{% for g in u.groups.all %}<span class="tag">{{ g.name }}</span>{% empty %}{% if not u.is_superuser %}<span class="text-slate-500">—</span>{% endif %}{% endfor %}</div></td>
+          <td class="whitespace-nowrap px-4 py-2.5 text-slate-700">{{ u.last_login|date:"j M Y, H:i"|default:"never" }}</td>
+          <td class="px-4 py-2.5">{% if u.is_active %}Active{% else %}<span class="font-medium text-feature">Locked</span>{% endif %}</td>
+          <td class="px-4 py-2.5 text-right"><a href="{% url 'core:person' u.pk %}">Edit<span class="sr-only"> {{ u.full_name|default:u.email }}</span></a></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="px-4 py-6 text-slate-600">Nobody matches.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/manage/admin/_pager.html" %}
+</div>
+{% endblock %}

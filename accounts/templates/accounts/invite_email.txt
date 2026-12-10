@@ -1,0 +1,7 @@
+Hello {{ user.full_name }},
+
+You have been given an account on {{ site_name }} ({{ email }}). Open this link to choose your password:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+The link works once and expires in a few days. If you weren't expecting this, you can ignore this email.

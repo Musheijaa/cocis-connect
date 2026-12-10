@@ -1,0 +1,1 @@
+You've been given an account on {{ site_name }}

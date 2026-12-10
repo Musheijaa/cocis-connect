@@ -1,0 +1,18 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Emails not sent{% endblock %}
+{% block page_hero %}{% include "core/manage/admin/_hero.html" with heading="Emails not sent" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-2 space-y-5">
+  <p class="max-w-3xl text-slate-700">Tickets, receipts and reminders that failed to send. They are retried automatically every 15 minutes, up to {{ max_attempts }} times; after that only "Try again" sends them. {% if waiting %}{{ waiting }} more {{ waiting|pluralize:"is,are" }} queued for a first try.{% endif %}</p>
+  {% if rows %}
+  <ul class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm">
+    {% for m in rows %}
+    <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-3">
+      <div class="min-w-0"><p class="font-medium text-ink">{{ m.subject }}</p><p class="text-slate-600">To {{ m.to|join:", " }} · {{ m.attempts }} attempt{{ m.attempts|pluralize }}{% if m.attempts >= max_attempts %} · <span class="font-medium text-feature">gave up</span>{% endif %}</p><p class="break-all text-xs text-slate-500">{{ m.last_error|truncatechars:160 }}</p></div>
+      <form method="post" action="{% url 'core:email_retry' m.pk %}">{% csrf_token %}<button class="btn btn-secondary min-h-10" type="submit">Try again</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="card text-slate-700">Every email has gone out.</p>{% endif %}
+</div>
+{% endblock %}

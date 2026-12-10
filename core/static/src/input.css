@@ -229,6 +229,8 @@
   .finance-tabs { @apply flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1; }
   .finance-tabs a { @apply whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-700 no-underline hover:bg-slate-100 hover:no-underline; }
   .finance-tabs a[aria-current="page"] { @apply bg-brand-800 text-white; }
+  .tag { @apply inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700; }
+  .tag--on { @apply bg-brand-50 text-brand-800; }
   .chip { @apply inline-flex min-h-9 items-center gap-1 rounded-full border border-slate-300 bg-white px-3 text-sm text-slate-700 no-underline hover:border-brand-600 hover:no-underline; }
   .chip.is-active { @apply border-brand-800 bg-brand-800 text-white; }
   .finance-status, .finance-state { @apply inline-block rounded-md px-2 py-0.5 text-xs font-semibold; }

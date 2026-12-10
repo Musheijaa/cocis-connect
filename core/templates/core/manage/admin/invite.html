@@ -1,0 +1,16 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Add a person{% endblock %}
+{% block page_hero %}{% include "core/manage/admin/_hero.html" with heading="Add a person" %}{% endblock %}
+{% block content %}
+<div class="container-page mt-2">
+  <form method="post" class="card max-w-xl space-y-5" novalidate>
+    {% csrf_token %}
+    <p class="text-sm text-slate-700">They get an email with a link to choose their own password. You never see or send a password.</p>
+    {% for field in form %}{% if field.name != "roles" %}
+    <div class="field"><label for="{{ field.id_for_label }}" class="mb-1 block font-medium">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="mt-1 text-sm font-medium text-feature">{{ e }}</p>{% endfor %}</div>
+    {% endif %}{% endfor %}
+    {% include "core/manage/admin/_role_fields.html" %}
+    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Send invitation</button><a class="btn btn-secondary" href="{% url 'core:people' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

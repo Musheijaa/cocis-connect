@@ -205,20 +205,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                 badge=Event.objects.filter(status=Event.Status.PENDING).count(),
             )
         )
-    if admin and not treasurer:
-        from payments.models import OfflinePayment
-
-        events.items.append(
-            NavItem(
-                "Payment approvals",
-                reverse("finance:approvals"),
-                "wallet",
-                ("finance:approvals",),
-                badge=OfflinePayment.objects.filter(
-                    status=OfflinePayment.Status.PENDING_APPROVAL
-                ).count(),
-            )
-        )
     if events.items:
         sections.append(events)
 
@@ -355,9 +341,49 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             )
         )
 
+    if admin:
+        sections.append(_administration(treasurer))
+
     match = getattr(request, "resolver_match", None)
     view_name = match.view_name if match else ""
     for section in sections:
         for item in section.items:
             item.active = _is_active(item, view_name, request.path)
     return sections
+
+
+def _administration(treasurer: bool) -> NavSection:
+    """Super-admin: people, the activity log, failed emails, and (unless they are also a
+    Treasurer, who has it under Finance) the second approval of large payments."""
+    from core.superadmin import failed_emails
+    from payments.models import OfflinePayment
+
+    items = [
+        NavItem(
+            "People and roles",
+            reverse("core:people"),
+            "users",
+            ("core:people", "core:person", "core:invite"),
+        ),
+        NavItem("Activity log", reverse("core:activity"), "clock", ("core:activity",)),
+        NavItem(
+            "Emails not sent",
+            reverse("core:emails"),
+            "mail",
+            ("core:emails",),
+            badge=failed_emails().count(),
+        ),
+    ]
+    if not treasurer:
+        items.append(
+            NavItem(
+                "Payment approvals",
+                reverse("finance:approvals"),
+                "wallet",
+                ("finance:approvals",),
+                badge=OfflinePayment.objects.filter(
+                    status=OfflinePayment.Status.PENDING_APPROVAL
+                ).count(),
+            )
+        )
+    return NavSection("Administration", items)
