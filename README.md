@@ -85,15 +85,51 @@ Roles are Django groups, which the Super-admin assigns in the admin. Every role 
 | Visitor (no login) | Browse, buy tickets, donate, RSVP to free events, send sponsor enquiries |
 | Student (any signed-in user) | Also see own tickets, submit a Fair project, register a football team as captain |
 | Organiser | Own events (including elections pages), announcements, galleries, attendees, CSV exports, check-in; football tournaments they are named on |
-| Treasurer | Organiser rights, plus all payments, donations, contributions, sponsorships and exports |
+| Treasurer | Organiser rights, plus all payments, donations, contributions, sponsorships and exports (see the Treasurer guide below) |
 | Approver | Publish or reject submitted events; impact reports |
-| Super-admin (`is_superuser`) | Users, roles, tiers, site settings, impact reports |
+| Super-admin (`is_superuser`) | Users, roles, tiers, site settings, impact reports, all event content; second approval of large payments (no other money pages) |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.
 
+## Treasurer guide
+
+The Treasurer's pages are under **Finance** in the admin menu (`/manage/finance/<series>/`). They work on a phone (360 px). Screenshots use fictional sample data.
+
+![Finance dashboard](docs/img/treasurer/dashboard.png)
+
+**Dashboard.** Money collected (online and offline), tickets sold, balances still owed, donations, sponsorship by tier against the target, and the Dinner contributions. Pick another series at the top. Exports at the bottom give CSVs in whole UGX with EAT times; their totals match the dashboard.
+
+**Payments.** Every payment, online and offline, with filters (dates, event, ticket type, method, status) and a search box (name, phone, email, reference). Any counted offline payment can be **reversed** here: give a reason. Nothing is ever deleted; a reversal is a second, negative entry. A fully paid order is refunded from its order page instead.
+
+![Payments list](docs/img/treasurer/payments.png)
+
+**Record payment.** Cash, bank or Mobile Money you received by hand, for a ticket order, a donation or a sponsorship. It counts exactly like an online payment: the balance, the ticket reveal, the contribution total and the receipt all update, and the full ticket with its QR code is emailed only when nothing is left to pay. Rules:
+- at least the ticket's minimum installment, unless the amount clears the balance;
+- never more than what is owed;
+- not dated in the future;
+- above **UGX 500,000** (Site settings → second approval threshold) it waits for a second person: another Treasurer or the Super-admin, never the person who recorded it. Until then it does not count.
+
+![Record a payment](docs/img/treasurer/record.png)
+
+**Installments.** Everyone paying in parts: paid, balance, progress, last payment, days left, reminders sent. Filter by state, tick people and press **Send reminder to ticked**. Each person gets at most one reminder a day; reminders asked for between 21:00 and 07:00 EAT wait until 07:00. You also get a copy of every "balance overdue" notice.
+
+![Installment tracker](docs/img/treasurer/instalments.png)
+
+**Second approvals.** Large payments waiting for a second person. The badge in the menu counts them.
+
+![Second approvals](docs/img/treasurer/approvals.png)
+
+**At the door.** On the check-in page, "Pay at the door" finds a guest by name, phone or order reference, takes what they still owe and lets you check them in.
+
+**Daily summary.** Every morning from 07:00 EAT each Treasurer gets an email with yesterday's money in, by method, and what is still owed.
+
+The Treasurer cannot publish or approve events, change roles or settings, or touch election results. Every money action is in the audit log.
+
+<img src="docs/img/treasurer/phone-dashboard.png" alt="Finance dashboard on a phone" width="240">
+
 ## Scheduled jobs
 
-`send_outbox` (email retries), `send_reminders` (48 h and 3 h event reminders, never sent twice) and `expire_orders` (release unpaid ticket holds) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`.
+`send_outbox` (email retries), `send_reminders` (48 h and 3 h event reminders, never sent twice; installment reminders; the Treasurers' daily summary from 07:00 EAT) and `expire_orders` (release unpaid ticket holds) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`. On Railway they will run as a separate cron service (set up in the deployment step).
 
 ## Backups
 

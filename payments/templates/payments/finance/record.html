@@ -1,10 +1,11 @@
 {% extends "core/manage/base.html" %}
+{% load static %}
 {% block title %}Record a payment · {{ series.name }}{% endblock %}
 {% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Finance · {{ series.name }}</p><h1>Record a payment</h1></div></section>{% endblock %}
 {% block content %}
 <div class="container-page mt-2 space-y-6">
   {% include "payments/finance/_tabs.html" with active="record" %}
-  <form method="post" class="card max-w-2xl space-y-5" novalidate>
+  <form method="post" class="card max-w-2xl space-y-5" novalidate data-paid-for-form>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     <p class="text-sm text-slate-700">Cash, bank or Mobile Money you received by hand. It counts exactly like an online payment: the balance, the ticket reveal and the receipt update, and the full ticket with QR is sent when nothing is left to pay.</p>
@@ -22,3 +23,4 @@
   </form>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/finance.js' %}" defer></script>{% endblock %}

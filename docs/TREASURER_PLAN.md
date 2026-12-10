@@ -117,3 +117,14 @@ SeriesTreasurer (only if §7 Q2 says per series): series FK, user FK, unique tog
 - **Changing what counts:** existing seeded offline payments are migrated as `counted`, so today's totals don't move. A test pins the before and after totals.
 - **Door payments on weak connections:** HTMX partial, kept small; the form still works without JavaScript.
 - **Scope:** this is a large piece of work, about the size of one milestone. I'd build it in this order: model → services and tests → pages → exports → email jobs, committing after each step.
+
+## 9. Decisions and what changed while building (Dec 2026)
+
+Answers (you said "go with your recommendations"): Q1 (a) the Super-admin may give the second approval but sees no other money pages; Q2 Treasurers are global; Q3 yes; Q4 minimum = deposit (20,000 / 50,000 / 60,000); Q5 cron documented in the README, set up at deployment.
+
+Differences from the plan above:
+- **A paid order or donation is refunded, not reversed.** A reversal would leave a valid ticket (or a receipt) out there with no money behind it. Reversals are for part-payments and sponsorship payments; fully paid orders use the existing refund on the order page.
+- **`/manage/payments/` stays.** Confirming "I've paid" notices and refunds live there; in the menu it is now "Orders & notices" under The Dinner. The new finance pages are the Treasurer's main place.
+- **Deposit reminders ignore quiet hours.** They are about a hold that expires in minutes; every other reminder waits until 07:00 EAT.
+- **The daily summary is sent by `send_reminders`** (already every 15 minutes) from 07:00 EAT, at most once a day (a `FinanceDigest` row per day), instead of a new cron job.
+- **Django admin:** payments stay read-only there; nobody can add, edit or delete them.

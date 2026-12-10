@@ -222,6 +222,9 @@
   .feed-item { @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-5 py-3; }
   .feed-dot { @apply mt-1.5 size-2.5 rounded-full bg-brand-600; }
   .feed-dot.is-system { @apply bg-slate-300; }
+  /* Scroll boxes contain their own absolutely positioned bits (e.g. sr-only labels), so
+     they never widen the page. */
+  .overflow-x-auto { position: relative; }
   /* Finance (Treasurer) pages */
   .finance-tabs { @apply flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1; }
   .finance-tabs a { @apply whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-700 no-underline hover:bg-slate-100 hover:no-underline; }

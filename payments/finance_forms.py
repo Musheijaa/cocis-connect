@@ -31,7 +31,7 @@ class OfflinePaymentForm(forms.Form):
         label="Receipt / transaction reference", required=False, max_length=100
     )
     received_on = forms.DateField(
-        label="Date received", widget=forms.DateInput(attrs={"type": "date"})
+        label="Date received", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
     )
     note = forms.CharField(required=False, max_length=255)
 
