@@ -49,6 +49,11 @@
   </section>
   {% endif %}
 
+  {% if not is_recap %}
+  {% include "core/partials/story.html" with text=series.about heading="About the week" eyebrow=series.name id="about" %}
+  {% include "core/partials/faq.html" with questions=series.questions.all %}
+  {% endif %}
+
   {% if is_recap %}
   <section aria-labelledby="winners-heading">
     <h2 id="winners-heading" class="text-xl">Winners</h2>

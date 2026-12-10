@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.http import HttpRequest
 
-from .models import AuditLog, EmailOutbox, HeroSlide, SiteSettings
+from .models import AuditLog, EmailOutbox, HeroSlide, Question, SiteSettings
 
 
 @admin.register(SiteSettings)
@@ -16,6 +16,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "contact_email",
                     "contact_phone",
                     "postal_address",
+                    "about",
                     "featured_series",
                 )
             },
@@ -104,3 +105,10 @@ class HeroSlideAdmin(admin.ModelAdmin):
     list_display = ("__str__", "order", "is_active")
     list_editable = ("order", "is_active")
     fields = ("image", "alt_text", "caption", "credit", "credit_url", "order", "is_active")
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ("question", "series", "order")
+    list_filter = ("series",)
+    list_editable = ("order",)

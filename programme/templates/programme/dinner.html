@@ -93,6 +93,18 @@
   {% endif %}{% endwith %}
   {% endif %}
 
+  {# ---------- About the night ---------- #}
+  {% if event.body %}
+  <section aria-labelledby="night-heading" class="border-t border-[#d4a64a]/15 py-16 lg:py-24">
+    <div class="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
+      <p class="gala-kicker">Class of {{ event.starts_at|date:"Y" }}</p>
+      <h2 id="night-heading" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">About the night</h2>
+      <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
+      <div class="gala-prose mt-8">{{ event.body|linebreaks }}</div>
+    </div>
+  </section>
+  {% endif %}
+
   {# ---------- The evening ---------- #}
   {% if evening %}
   <section aria-labelledby="evening-heading" class="border-t border-[#d4a64a]/15 py-16 lg:py-24">

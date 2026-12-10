@@ -1,10 +1,19 @@
 from django.contrib import admin
 
+from core.models import Question
+
 from .models import RSVP, Announcement, Event, EventSeries, Flyer, ProgrammeItem, ReminderSent
+
+
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 0
+    fields = ("question", "answer", "order")
 
 
 @admin.register(EventSeries)
 class EventSeriesAdmin(admin.ModelAdmin):
+    inlines = [QuestionInline]
     list_display = ("name", "kind", "year", "slug")
     list_filter = ("kind", "year")
     prepopulated_fields = {"slug": ("name",)}

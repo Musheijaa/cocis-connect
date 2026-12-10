@@ -49,6 +49,8 @@
     </div>
   </section>
 
+  {% include "core/partials/story.html" with text=tournament.series.about heading="About the tournament" id="about" %}
+
   {% if tournament.rules %}
   <section aria-labelledby="rules-h" class="card">
     <h2 id="rules-h" class="text-xl">Rules</h2>

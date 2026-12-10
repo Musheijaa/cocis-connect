@@ -98,6 +98,15 @@ def photo_credits(request: HttpRequest) -> HttpResponse:
     return render(request, "core/photo_credits.html", {"photos": photos})
 
 
+def about(request: HttpRequest) -> HttpResponse:
+    """/about/: the site's story (SiteSettings.about) and the general FAQs."""
+    from core.models import Question
+
+    return render(
+        request, "core/about.html", {"questions": Question.objects.filter(series__isnull=True)}
+    )
+
+
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "core/privacy.html")
 

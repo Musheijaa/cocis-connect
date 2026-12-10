@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}About · {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ site_settings.about|truncatechars:160 }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">About</p><h1>{{ site_settings.site_name }}</h1></div></section>{% endblock %}
+{% block content %}
+<div class="container-page space-y-12 py-8">
+  {% include "core/partials/story.html" with text=site_settings.about heading="Why this site exists" eyebrow="Our story" id="about" %}
+  {% include "core/partials/faq.html" with questions=questions %}
+  <section class="card max-w-3xl" aria-labelledby="contact-h">
+    <h2 id="contact-h" class="text-xl">Get in touch</h2>
+    <p class="mt-2 text-slate-700">Questions, corrections or an event to add? {% if site_settings.contact_email %}Email <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>.{% else %}Speak to your class or committee representative.{% endif %}</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% comment %}FAQs as expandable rows. Usage: include with questions=... heading="..."{% endcomment %}
+{% if questions %}
+<section aria-labelledby="faq-h">
+  <h2 id="faq-h" class="text-xl">{{ heading|default:"Questions people ask" }}</h2>
+  <div class="faq mt-4">
+    {% for q in questions %}
+    <details class="faq-item"{% if forloop.first %} open{% endif %}>
+      <summary>{{ q.question }}</summary>
+      <div class="faq-answer">{{ q.answer|linebreaks }}</div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

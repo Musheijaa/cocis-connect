@@ -20,10 +20,15 @@ def decides(request: HttpRequest) -> HttpResponse:
     """/decides/: upcoming and past CoCIS elections."""
     now = timezone.now()
     events = list(election_events())
+    from events.models import EventSeries
+
+    series = EventSeries.objects.filter(kind=EventSeries.Kind.ELECTIONS).order_by("-year").first()
     return render(
         request,
         "elections/decides.html",
         {
+            "series": series,
+            "questions": series.questions.all() if series else [],
             "upcoming": sorted(
                 (e for e in events if not e.has_ended(now)), key=lambda e: e.starts_at
             ),

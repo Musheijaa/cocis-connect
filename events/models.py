@@ -78,6 +78,11 @@ class EventSeries(ImageRenditionsMixin, TimeStampedModel):
         help_text="Big line on the home page when this series is featured. Empty: the name.",
     )
     description = models.TextField(blank=True)
+    about = models.TextField(
+        blank=True,
+        help_text="The longer story on the series page: what it is, who it's for, how to take "
+        "part. Blank lines start new paragraphs.",
+    )
     hero_image = models.ImageField(
         upload_to="series/", blank=True, validators=[validate_image_upload]
     )

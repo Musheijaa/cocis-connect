@@ -12,6 +12,8 @@
     </p>
   </header>
 
+  {% include "core/partials/story.html" with text=event.body heading="About the Fair" eyebrow=event.starts_at|date:"l j F Y" id="fair" %}
+
   <section aria-labelledby="projects-heading">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <h2 id="projects-heading" class="text-xl">Projects{% if chosen_programme %}: {{ chosen_programme }}{% endif %}</h2>

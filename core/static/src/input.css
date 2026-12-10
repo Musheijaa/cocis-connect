@@ -310,6 +310,24 @@
   .img-preview { @apply grid min-h-56 place-items-center overflow-hidden rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200; background-image: repeating-conic-gradient(#f1f5f9 0 25%, #fff 0 50%); background-size: 20px 20px; }
   .img-preview img { @apply max-h-96 w-auto rounded-lg object-contain; }
   .manage-main input[type="file"] { @apply block w-full cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 transition hover:border-brand-600 hover:bg-brand-50 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white; }
+  /* Long-form writing (series About, event write-ups, About page) */
+  .story { @apply max-w-3xl; }
+  .story-body { @apply mt-4 space-y-4 text-lg leading-relaxed text-slate-700; }
+  .story-body p:first-child { @apply text-xl text-ink; }
+  .gala-prose { @apply space-y-4 text-lg leading-relaxed text-[#f6ead2]/85; }
+  .faq { @apply max-w-3xl divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200; }
+  .faq-item summary { @apply flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink hover:bg-slate-50; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; @apply text-xl font-normal text-brand-700 transition; }
+  .faq-item[open] summary::after { content: "–"; }
+  .faq-answer { @apply space-y-3 px-5 pb-5 text-slate-700; }
+  .about-band { @apply grid grid-cols-1 gap-10 rounded-3xl bg-white p-8 ring-1 ring-slate-200 sm:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]; }
+  .about-pillars { @apply space-y-5; }
+  .about-pillars li { @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-4; }
+  .about-pillars strong { @apply text-ink; }
+  .about-pillars li > span:last-child { @apply col-start-2 text-slate-600; }
+  .about-pillar-icon { @apply row-span-2 grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800; }
+  .about-pillar-icon svg { @apply size-5; }
   /* Download list */
   .dl-list { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
   .dl-list a { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink no-underline ring-1 ring-slate-200 transition hover:bg-slate-50 hover:no-underline hover:ring-brand-600; }

@@ -1,0 +1,8 @@
+{% comment %}A longer piece of writing with a heading. Usage: include with text=... heading="..." eyebrow="..."{% endcomment %}
+{% if text %}
+<section class="story" aria-labelledby="story-{{ id|default:'h' }}">
+  {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+  <h2 id="story-{{ id|default:'h' }}" class="mt-1 text-2xl">{{ heading }}</h2>
+  <div class="story-body">{{ text|linebreaks }}</div>
+</section>
+{% endif %}

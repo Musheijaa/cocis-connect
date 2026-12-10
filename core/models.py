@@ -149,6 +149,12 @@ class SiteSettings(TimeStampedModel):
     brand_logo_alt = models.CharField(max_length=150, blank=True, help_text="Required with a logo.")
     contact_phone = models.CharField(max_length=40, blank=True)
     postal_address = models.CharField(max_length=200, blank=True, help_text="Shown in the footer.")
+    about = models.TextField(
+        "about the site",
+        blank=True,
+        help_text="Shown on the About page; the first paragraph also appears on the home page. "
+        "Blank lines start new paragraphs.",
+    )
     # Off by default (user decision, Dec 2026): the totals stay in the Treasurer area.
     show_sponsorship_bar = models.BooleanField(default=False)
     show_contribution_bar = models.BooleanField(default=False)
@@ -360,3 +366,28 @@ class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
 
     def __str__(self) -> str:
         return self.caption or self.alt_text
+
+
+class Question(TimeStampedModel):
+    """A frequently asked question, for one series (shown on its page) or the whole site
+    (shown on the About page). Edited by the Super-admin in the admin."""
+
+    series = models.ForeignKey(
+        "events.EventSeries",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="questions",
+        help_text="Empty: a general question for the About page.",
+    )
+    question = models.CharField(max_length=200)
+    answer = models.TextField(help_text="Blank lines start new paragraphs.")
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "FAQ"
+        verbose_name_plural = "FAQs"
+
+    def __str__(self) -> str:
+        return self.question

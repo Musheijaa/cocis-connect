@@ -11,6 +11,7 @@
       {% empty %}<li class="card text-slate-700">No elections announced right now.</li>{% endfor %}
     </ul>
   </section>
+  {% if series %}<div class="mt-10 space-y-10">{% include "core/partials/story.html" with text=series.about heading="How CoCIS Decides works" id="about" %}{% include "core/partials/faq.html" with questions=questions %}</div>{% endif %}
   {% if past %}
   <section class="mt-8" aria-labelledby="past-h">
     <h2 id="past-h" class="text-xl">Past elections</h2>
