@@ -24,13 +24,16 @@ class PostForm(forms.ModelForm):
             "who_for",
             "image",
             "image_alt",
+            "attachment",
+            "attachment_name",
             "pinned",
         ]
         widgets = {
             "summary": forms.Textarea(attrs={"rows": 2}),
             "body": forms.Textarea(attrs={"rows": 8}),
             "deadline": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "image": forms.FileInput(attrs={"accept": "image/*"}),
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "attachment": forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
         }
 
     def clean_image(self):

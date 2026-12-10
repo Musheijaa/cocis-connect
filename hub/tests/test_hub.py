@@ -199,3 +199,90 @@ def test_picture_needs_a_description(client, organiser):
 def test_manage_menu_has_the_hub_for_organisers(client, organiser):
     client.force_login(organiser)
     assert reverse("hub_manage:list") in client.get("/manage/").content.decode()
+
+
+# --- The Super-admin uploads everything ------------------------------------------------------
+
+
+def pdf(body: bytes = b"") -> object:
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return SimpleUploadedFile(
+        "guide.pdf", b"%PDF-1.4\n" + body + b"\n%%EOF", content_type="application/pdf"
+    )
+
+
+@pytest.fixture
+def media(settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+
+
+def test_super_admin_posts_with_picture_and_pdf(client, super_admin, media):
+    from events.tests.test_images import jpeg
+
+    client.force_login(super_admin)
+    assert reverse("hub_manage:list") in client.get("/manage/").content.decode()
+    data = form_data(
+        image=jpeg(800, 500),
+        image_alt="Students at a hackathon",
+        attachment=pdf(),
+        attachment_name="Application guide",
+    )
+    assert client.post(reverse("hub_manage:create"), data).status_code == 302
+    post = Post.objects.get()
+    assert post.posted_by == super_admin and post.image and post.attachment
+    assert post.renditions  # WebP copies made for the cards
+    html = client.get(post.get_absolute_url()).content.decode()
+    assert "Application guide" in html and post.attachment.url in html
+    assert "PDF" in client.get(reverse("hub:index")).content.decode()
+
+
+def test_super_admin_changes_and_removes_files_on_any_post(client, super_admin, organiser, media):
+    from events.tests.test_images import jpeg
+
+    post = make_post(organiser)
+    client.force_login(super_admin)
+    edit = reverse("hub_manage:edit", args=[post.pk])
+    data = form_data(image=jpeg(400, 300), image_alt="Poster", attachment=pdf())
+    assert client.post(edit, data).status_code == 302
+    post.refresh_from_db()
+    assert post.image and post.attachment
+    cleared = form_data(**{"image-clear": "on", "attachment-clear": "on", "image_alt": ""})
+    assert client.post(edit, cleared).status_code == 302
+    post.refresh_from_db()
+    assert not post.image and not post.attachment
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [(b"not a pdf", "Upload a PDF"), (b"%PDF-1.4 /JavaScript (x)", "scripts")],
+)
+def test_unsafe_or_fake_pdfs_are_refused(client, super_admin, media, content, message):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    client.force_login(super_admin)
+    bad = SimpleUploadedFile("x.pdf", content, content_type="application/pdf")
+    response = client.post(reverse("hub_manage:create"), form_data(attachment=bad))
+    assert response.status_code == 200 and message in response.content.decode()
+    assert not Post.objects.exists()
+
+
+def test_hub_pictures_on_the_site_images_page(client, super_admin, organiser, media):
+    from events.tests.test_images import jpeg
+
+    post = make_post(organiser)
+    client.force_login(super_admin)
+    assert "Student Hub pictures" in client.get(reverse("core:images")).content.decode()
+    picked = client.get(reverse("core:image_add", args=["hub"]), {"pick": post.pk})
+    assert picked.url == reverse("core:image_edit", args=["hub", post.pk])
+    r = client.post(picked.url, {"image": jpeg(400, 300), "image_alt": "Hackathon poster"})
+    assert r.status_code == 302
+    post.refresh_from_db()
+    assert post.image and post.image_alt == "Hackathon poster"
+
+
+def test_super_admin_overview_shows_the_hub(client, super_admin, organiser):
+    make_post(organiser)
+    client.force_login(super_admin)
+    html = client.get("/manage/").content.decode()
+    assert "Student Hub" in html and reverse("hub_manage:list") in html

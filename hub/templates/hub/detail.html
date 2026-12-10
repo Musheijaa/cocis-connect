@@ -7,7 +7,7 @@
   <div class="hub-detail-hero-inner">
     <p class="hub-crumb"><a href="{% url 'hub:index' %}">Student Hub</a> · <a href="{% url 'hub:index' %}?kind={{ post.kind }}">{{ post.get_kind_display }}</a></p>
     {% if preview %}<p class="mt-4 inline-block rounded-full bg-highlight px-3 py-1 text-sm font-semibold text-on-highlight">Draft: only you can see this</p>{% endif %}
-    <p class="mt-5"><span class="hub-kind">{% include "core/partials/icon.html" with name=post.icon %}{{ post.get_kind_display }}</span></p>
+    <p class="mt-5"><span class="hub-kind">{{ post.get_kind_display }}</span></p>
     <h1 id="post-h">{{ post.title }}</h1>
     {% if post.organisation %}<p class="mt-3 text-lg text-white/85">{{ post.organisation }}</p>{% endif %}
   </div>
@@ -33,14 +33,15 @@
       {% endwith %}
     </div>
     <dl>
-      {% if post.deadline %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span>Deadline</dt><dd>{{ post.deadline|date:"l j F Y" }}</dd></div>{% endif %}
-      {% if post.location %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="pin" %}</span>Where</dt><dd>{{ post.location }}</dd></div>{% endif %}
-      {% if post.who_for %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Who it's for</dt><dd>{{ post.who_for }}</dd></div>{% endif %}
-      {% if post.organisation %}<div><dt><span aria-hidden="true">{% include "core/partials/icon.html" with name="briefcase" %}</span>Offered by</dt><dd>{{ post.organisation }}</dd></div>{% endif %}
+      {% if post.deadline %}<div><dt>Deadline</dt><dd>{{ post.deadline|date:"l j F Y" }}</dd></div>{% endif %}
+      {% if post.location %}<div><dt>Where</dt><dd>{{ post.location }}</dd></div>{% endif %}
+      {% if post.who_for %}<div><dt>Who it's for</dt><dd>{{ post.who_for }}</dd></div>{% endif %}
+      {% if post.organisation %}<div><dt>Offered by</dt><dd>{{ post.organisation }}</dd></div>{% endif %}
     </dl>
-    {% if post.link_url and not post.is_closed %}<a class="hub-apply" href="{{ post.link_url }}" rel="noopener" target="_blank">{% if post.kind == "resource" or post.kind == "training" %}Open{% else %}Apply or register{% endif %} <span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow-up-right" %}</span><span class="sr-only"> (opens in a new tab)</span></a>
+    {% if post.link_url and not post.is_closed %}<a class="hub-apply" href="{{ post.link_url }}" rel="noopener" target="_blank">{% if post.kind == "resource" or post.kind == "training" %}Open{% else %}Apply or register{% endif %} <span class="sr-only"> (opens in a new tab)</span></a>
     {% elif post.link_url %}<a class="mt-5 block text-center text-sm" href="{{ post.link_url }}" rel="noopener" target="_blank">See the original page</a>{% endif %}
-    {% if site_settings.hub_group_url %}<a class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-slate-300 no-underline hover:bg-slate-50 hover:no-underline" href="{{ site_settings.hub_group_url }}" rel="noopener" target="_blank"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name="whatsapp" %}</span>Join the Student Hub group<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+    {% if post.attachment %}<a class="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white no-underline hover:bg-slate-800 hover:no-underline" href="{{ post.attachment.url }}" target="_blank" rel="noopener">{{ post.attachment_label }} <span class="font-normal text-white/70">(PDF{% if post.attachment_size %}, {{ post.attachment_size }}{% endif %})</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+    {% if site_settings.hub_group_url %}<a class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-slate-300 no-underline hover:bg-slate-50 hover:no-underline" href="{{ site_settings.hub_group_url }}" rel="noopener" target="_blank">Join the Student Hub group<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
   </aside>
 </div>
 

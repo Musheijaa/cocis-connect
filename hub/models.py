@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.models import ImageRenditionsMixin, TimeStampedModel, unique_slug
-from core.validators import validate_image_upload
+from core.validators import validate_image_upload, validate_pdf_upload
 
 CLOSING_SOON_DAYS = 7
 
@@ -96,6 +96,19 @@ class Post(ImageRenditionsMixin, TimeStampedModel):
         help_text="Describe the picture for screen readers (required with a picture).",
     )
     renditions = models.JSONField(default=dict, blank=True, editable=False)
+    attachment = models.FileField(
+        "document (PDF)",
+        upload_to="hub/files/%Y/",
+        blank=True,
+        validators=[validate_pdf_upload],
+        help_text="Optional: a guide, call for applications or handbook. PDF, under 10 MB.",
+    )
+    attachment_name = models.CharField(
+        "document title",
+        max_length=120,
+        blank=True,
+        help_text='Shown on the download button, e.g. "Application guide".',
+    )
     pinned = models.BooleanField(
         "feature at the top", default=False, help_text="Shown first, in the large card."
     )
@@ -119,6 +132,20 @@ class Post(ImageRenditionsMixin, TimeStampedModel):
     def clean(self) -> None:
         if self.image and not self.image_alt.strip():
             raise ValidationError({"image_alt": "Describe the picture for screen readers."})
+
+    @property
+    def attachment_label(self) -> str:
+        return self.attachment_name.strip() or "Download the document"
+
+    @property
+    def attachment_size(self) -> str:
+        try:
+            size = self.attachment.size
+        except (OSError, ValueError):
+            return ""
+        return (
+            f"{size / 1024 / 1024:.1f} MB" if size >= 1024 * 1024 else f"{max(size // 1024, 1)} KB"
+        )
 
     def save(self, *args, **kwargs) -> None:
         if not self.slug:

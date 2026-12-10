@@ -92,6 +92,7 @@ def site_block(now: datetime) -> dict[str, Any]:
     from core.models import PageView
     from events.models import RSVP, Event
     from football.models import Match, Tournament
+    from hub.models import Post
     from sponsors.models import Sponsor, SponsorEnquiry
     from ticketing.models import PartnerSale
 
@@ -143,6 +144,8 @@ def site_block(now: datetime) -> dict[str, Any]:
         "sponsors": Sponsor.objects.count(),
         "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
         "football": football,
+        "hub_open": Post.objects.published().open().count(),
+        "hub_drafts": Post.objects.filter(status=Post.Status.DRAFT).count(),
     }
 
 
