@@ -147,8 +147,18 @@ def test_seed_builds_the_spec_tournament(db):
     call_command("seed", i_know_this_is_not_production=True)
     call_command("seed", i_know_this_is_not_production=True)  # idempotent
     t = Team.objects.first().tournament
-    assert t.teams.count() == 8 and t.group_list == ["A", "B"]
+    # One team per programme and year (PLAN.md): BSSE 1-4, BIST 1-3, CS 1-3, BLIS 1-3.
+    names = set(t.teams.values_list("name", flat=True))
+    expected = {f"BSSE Year {y}" for y in (1, 2, 3, 4)} | {
+        f"{c} Year {y}" for c in ("BIST", "CS", "BLIS") for y in (1, 2, 3)
+    }
+    assert names == expected and t.group_list == ["A", "B", "C", "D"]
+    for g in t.group_list:  # no group has two teams from one programme
+        codes = [n.split()[0] for n in t.teams.filter(group=g).values_list("name", flat=True)]
+        assert len(codes) == len(set(codes))
     group = t.matches.filter(stage=Match.Stage.GROUP)
-    assert group.count() == 12 and group.filter(status=Match.Status.FULL_TIME).count() == 8
+    assert group.count() == 15 and group.filter(status=Match.Status.FULL_TIME).count() == 10
+    qf = t.matches.filter(stage=Match.Stage.QF)
+    assert qf.count() == 4 and all(m.next_match.stage == Match.Stage.SF for m in qf)
     assert t.matches.filter(stage=Match.Stage.SF).count() == 2
     assert t.matches.filter(stage=Match.Stage.FINAL).count() == 1
