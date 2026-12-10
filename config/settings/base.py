@@ -150,8 +150,6 @@ CACHES = {
 
 RATELIMIT_VIEW = "core.views.ratelimited"
 CSRF_FAILURE_VIEW = "core.views.csrf_failure"
-# Links typed without a scheme (e.g. "example.org") become https:// (the Django 6 default).
-FORMS_URLFIELD_ASSUME_HTTPS = True
 RATELIMIT_IP_META_KEY = env("RATELIMIT_IP_META_KEY", default=None) or None
 
 # Payments (milestone 5)
