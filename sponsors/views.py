@@ -13,7 +13,7 @@ from events.models import EventSeries
 from .forms import SponsorEnquiryForm
 from .models import Sponsor, SponsorTier
 from .services import record_enquiry
-from .visibility import partner_groups
+from .visibility import partner_list
 
 
 def _series_from_request(request: HttpRequest) -> EventSeries | None:
@@ -26,16 +26,15 @@ def _series_from_request(request: HttpRequest) -> EventSeries | None:
 
 
 def partners(request: HttpRequest) -> HttpResponse:
-    """FR-10: sponsors grouped by tier rank, tier cards with benefits and slots left, enquiry form."""
+    """FR-10 (as changed, PLAN.md Dec 2026): just our partners, no tiers and no enquiry form."""
     series = _series_from_request(request)
     return render(
         request,
         "sponsors/partners.html",
         {
             "series": series,
-            "groups": partner_groups(series),
-            "form": SponsorEnquiryForm(initial={"kind": "sponsor"}),
-            "share": share_links(request.path, "Partner with CoCIS student events"),
+            "partners": partner_list(series),
+            "share": share_links(request.path, "Our partners"),
             **og_context(
                 "Partners", "The companies and organisations behind CoCIS student events."
             ),
@@ -44,11 +43,11 @@ def partners(request: HttpRequest) -> HttpResponse:
 
 
 def profile(request: HttpRequest, slug: str) -> HttpResponse:
-    """Featured profile for tiers with has_profile (e.g. Gold, Platinum)."""
+    """A partner's profile page; any public, non-exhibitor partner has one."""
     sponsor = get_object_or_404(Sponsor, slug=slug)
     sponsorships = list(
         sponsor.sponsorships.active()
-        .filter(tier__has_profile=True)
+        .exclude(tier__placement=SponsorTier.Placement.DIRECTORY)
         .select_related("tier", "series")
     )
     if not sponsorships:
@@ -68,15 +67,10 @@ def profile(request: HttpRequest, slug: str) -> HttpResponse:
 
 @ratelimit(key="ip", rate="5/h", method="POST", block=True)
 def enquire(request: HttpRequest) -> HttpResponse:
+    """Exhibitor enquiries for the Career Fair (sponsorship enquiries were removed from the
+    public site, PLAN.md Dec 2026)."""
     series = _series_from_request(request)
-    initial_kind = request.GET.get("kind", "sponsor")
-    form = SponsorEnquiryForm(
-        request.POST or None,
-        initial={
-            "kind": initial_kind if initial_kind in ("sponsor", "exhibit") else "sponsor",
-            "tier_interest": SponsorTier.objects.filter(pk=request.GET.get("tier") or 0).first(),
-        },
-    )
+    form = SponsorEnquiryForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         record_enquiry(form, series)
         messages.success(request, "Thank you! The committee will be in touch soon.")

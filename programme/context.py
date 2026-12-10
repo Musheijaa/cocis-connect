@@ -64,7 +64,6 @@ def action_bar(series: EventSeries, now: datetime) -> list[Action]:
         )
     actions += [
         Action("donate", "Donate", reverse("programme:donate", args=[series.slug])),
-        Action("sponsor", "Sponsor", involved + "#sponsor"),
         Action("exhibit", "Exhibit", involved + "#exhibit"),
     ]
     return actions
@@ -74,11 +73,10 @@ def career_week_context(
     series: EventSeries, active: str, now: datetime | None = None, event: Event | None = None
 ) -> dict[str, Any]:
     """`event` is the Fair or Dinner on their pages, so their allocated sponsors show (CW-09)."""
-    from sponsors.visibility import logos_for, presented_by
+    from sponsors.visibility import logos_for
 
     now = now or timezone.now()
     return {
-        "presented_by": presented_by(series),
         "sponsor_logos": logos_for(series, event),
         "series": series,
         "fair": series.fair_event if series.fair_event and series.fair_event.is_public else None,

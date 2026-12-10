@@ -105,11 +105,10 @@ def event_detail(
     from sponsors.visibility import event_sponsors
     from tickets.services import types_on_sale
 
-    presented, logos = event_sponsors(event)
+    logos = event_sponsors(event)
     context = {
         "flyers": list(event.flyers.all()),
         "event": event,
-        "presented_by": presented,
         "sponsor_logos": logos,
         "is_preview": not event.is_public,
         "can_manage": can_preview_event(request.user, event) and not event.is_public,

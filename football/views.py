@@ -18,7 +18,7 @@ from django_ratelimit.decorators import ratelimit
 from archive.context import series_gallery
 from core.pageviews import record_view
 from core.sharing import og_context, share_links
-from sponsors.visibility import logos_for, presented_by
+from sponsors.visibility import logos_for
 
 from . import services
 from .forms import SquadForm, TeamForm
@@ -66,7 +66,6 @@ def _context(request: HttpRequest, t: Tournament, active: str, **extra: Any) -> 
         "series": t.series,
         "subnav": nav,
         "subnav_active": active,
-        "presented_by": presented_by(t.series),
         "sponsor_logos": logos_for(t.series),
         "can_manage": can_manage_tournament(request.user, t),
         **extra,

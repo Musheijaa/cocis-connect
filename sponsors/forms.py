@@ -8,7 +8,7 @@ from django.forms import modelformset_factory
 from core.forms import ConsentFormMixin
 from events.models import Event, EventSeries
 
-from .models import Exhibitor, Sponsor, SponsorEnquiry, Sponsorship, SponsorTier
+from .models import Exhibitor, Sponsor, SponsorEnquiry, Sponsorship
 
 
 class SponsorEnquiryForm(ConsentFormMixin, forms.ModelForm):
@@ -17,17 +17,13 @@ class SponsorEnquiryForm(ConsentFormMixin, forms.ModelForm):
 
     class Meta:
         model = SponsorEnquiry
-        fields = ["kind", "company", "contact_name", "email", "phone", "tier_interest", "message"]
-        widgets = {
-            "kind": forms.RadioSelect,
-            "message": forms.Textarea(attrs={"rows": 4}),
-        }
-        labels = {"kind": "I'd like to", "company": "Company or organisation"}
+        fields = ["company", "contact_name", "email", "phone", "message"]
+        widgets = {"message": forms.Textarea(attrs={"rows": 4})}
+        labels = {"company": "Company or organisation"}
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["tier_interest"].queryset = SponsorTier.objects.all()
-        self.fields["tier_interest"].empty_label = "Not sure yet"
+        self.instance.kind = SponsorEnquiry.Kind.EXHIBIT  # the only public enquiry now
         self.fields["phone"].help_text = "Optional."
 
     def clean_website(self) -> str:

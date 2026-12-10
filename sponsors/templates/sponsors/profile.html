@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% block title %}{{ sponsor.name }} · {{ site_settings.site_name }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% for sp in sponsorships %}{{ sp.tier.name }} · {{ sp.series.name }}{% if not forloop.last %}; {% endif %}{% endfor %}</p><h1>{{ sponsor.name }}</h1></div></section>{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% for sp in sponsorships %}Partner · {{ sp.series.name }}{% if not forloop.last %}; {% endif %}{% endfor %}</p><h1>{{ sponsor.name }}</h1></div></section>{% endblock %}
 {% block content %}
 <article class="container-page max-w-3xl">
   <div class="mt-4">{% include "sponsors/partials/logo.html" with sponsor=sponsor size="xl" %}</div>

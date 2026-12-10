@@ -79,8 +79,9 @@ def test_shared_subnav_and_action_bar_on_every_series_page(client, career_week, 
     html = page(client, name, career_week)
     for label in ("Overview", "Career Fair", "Dinner &amp; Awards", "Partners", "Get involved"):
         assert f">{label}</a>" in html
-    for label in ("Buy ticket", "Donate", "Sponsor", "Exhibit"):
+    for label in ("Buy ticket", "Donate", "Exhibit"):
         assert f">{label}</a>" in html
+    assert ">Sponsor</a>" not in html  # no sponsor action on the public site (PLAN.md)
     # Buy ticket goes to the next event with tickets on sale (the Dinner); Donate to the form.
     assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
     assert reverse("programme:donate", args=[career_week.slug]) in html
@@ -94,7 +95,7 @@ def test_buy_ticket_hidden_when_no_tickets_on_sale(client, career_week):
 
 def test_action_bar_needs_no_login(client, career_week):
     html = page(client, "get_involved", career_week)
-    for anchor in ("#donate", "#sponsor", "#exhibit"):
+    for anchor in ("#donate", "#exhibit"):
         assert f'id="{anchor[1:]}"' in html
 
 

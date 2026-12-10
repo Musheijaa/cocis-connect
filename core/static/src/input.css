@@ -352,8 +352,8 @@
   .site-header--overlay.is-solid .tri-stripe { @apply opacity-100; }
   /* Nav links: a gold underline grows from the centre on hover/focus and stays under the
      current section; the text brightens on a soft highlight. */
-  .nav-link { @apply relative whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] font-medium text-white/85 no-underline transition-colors duration-200 hover:bg-white/10 hover:text-white hover:no-underline focus-visible:text-white; }
-  .nav-link::after { content: ""; @apply pointer-events-none absolute inset-x-3 bottom-1 h-0.5 origin-center scale-x-0 rounded-full bg-highlight transition-transform duration-300 ease-out; }
+  .nav-link { @apply relative whitespace-nowrap rounded-full px-4 py-2.5 text-base font-medium tracking-wide text-white/85 no-underline transition-colors duration-200 hover:bg-white/10 hover:text-white hover:no-underline focus-visible:text-white; }
+  .nav-link::after { content: ""; @apply pointer-events-none absolute inset-x-4 bottom-1 h-0.5 origin-center scale-x-0 rounded-full bg-highlight transition-transform duration-300 ease-out; }
   .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current="page"]::after { @apply scale-x-100; }
   .nav-link[aria-current="page"] { @apply text-white; }
   @media (prefers-reduced-motion: reduce) { .nav-link, .nav-link::after { transition: none; } }
@@ -367,7 +367,19 @@
   .date-badge { @apply flex w-14 shrink-0 flex-col items-center rounded-xl bg-white py-1.5 leading-none text-ink shadow-md; }
   .date-badge > :first-child { @apply text-feature; }
 
-  .footer-link { @apply text-white/75 no-underline hover:text-highlight hover:underline; }
+  /* Footer: calm dark green, the same tri-colour stripe as the header, a quiet call to
+     action row instead of a floating banner. */
+  .site-footer { @apply mt-24 border-t-4 border-highlight bg-brand-900 text-white/85; }
+  .footer-cta { @apply flex flex-col gap-6 border-b border-white/10 py-12 sm:flex-row sm:items-center sm:justify-between; }
+  .footer-cta h2 { @apply font-display text-3xl text-white sm:text-4xl; }
+  .footer-cta p { @apply mt-2 max-w-xl text-white/70; }
+  .footer-cta-btn { @apply inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-highlight px-6 font-semibold text-on-highlight no-underline shadow-sm transition hover:-translate-y-0.5 hover:no-underline hover:shadow-md sm:self-auto; }
+  .footer-heading { @apply font-sans text-xs font-semibold uppercase tracking-[0.16em] text-highlight; }
+  .footer-list { @apply mt-4 space-y-3; }
+  .footer-link { @apply text-white/65 no-underline transition-colors hover:text-highlight hover:no-underline; }
+  .footer-social-link { @apply grid size-10 place-items-center rounded-full border border-white/15 text-white/75 no-underline transition-colors hover:border-highlight hover:text-highlight hover:no-underline; }
+  .footer-social-link > span:first-child { width: 1.15rem; height: 1.15rem; }
+  @media (prefers-reduced-motion: reduce) { .footer-cta-btn { transition: none; } }
 }
 
 /* Sponsor logo sizes follow tier rank (FR-11). */

@@ -95,8 +95,7 @@
 </section>
 {% endif %}
 
-{% if presented_by or sponsor_groups %}
-{# FR-01: sponsor logos by tier; FR-11: size follows tier rank. #}
+{% if partners %}
 <section class="container-page mt-20" aria-labelledby="partners-heading">
   <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white">
     <div class="section-head p-8 pb-0 sm:p-10 sm:pb-0">
@@ -105,23 +104,9 @@
         <h2 id="partners-heading" class="section-title">Our partners</h2>
         {% if featured_series %}<p class="mt-2 max-w-xl text-slate-700">The companies backing {{ featured_series.name }}.</p>{% endif %}
       </div>
-      <a class="see-all" href="{% url 'sponsors:partners' %}">Become a partner <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+      <a class="see-all" href="{% url 'sponsors:partners' %}">See all partners <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
     </div>
-    {% if presented_by %}
-    <div class="mx-8 mt-8 flex flex-col items-center gap-4 rounded-2xl bg-highlight/25 p-6 text-center ring-1 ring-highlight sm:mx-10 sm:flex-row sm:text-left">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-on-highlight">Presented by</p>
-      {% include "sponsors/partials/logo.html" with sponsor=presented_by.sponsor size="xl" %}
-      {% if presented_by.sponsor.about %}<p class="text-sm text-slate-700 sm:ml-auto sm:max-w-xs">{{ presented_by.sponsor.about }}</p>{% endif %}
-    </div>
-    {% endif %}
-    <div class="space-y-8 p-8 sm:p-10">
-      {% for g in sponsor_groups %}
-      <div>
-        <p class="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-slate-600"><span>{{ g.tier.name }}</span><span class="h-px flex-1 bg-slate-200" aria-hidden="true"></span></p>
-        <ul class="mt-4 flex flex-wrap items-center gap-4">{% for sp in g.sponsorships %}<li>{% include "sponsors/partials/logo.html" with sponsor=sp.sponsor size=g.tier.logo_size %}</li>{% endfor %}</ul>
-      </div>
-      {% endfor %}
-    </div>
+    <ul class="flex flex-wrap items-center gap-4 p-8 sm:p-10">{% for s in partners %}<li>{% include "sponsors/partials/logo.html" with sponsor=s size="lg" %}</li>{% endfor %}</ul>
   </div>
 </section>
 {% endif %}

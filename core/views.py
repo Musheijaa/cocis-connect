@@ -14,7 +14,7 @@ MAX_SLIDES = 40
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """FR-01: Up next, featured series, next 6 events, pinned announcements, sponsors by tier."""
+    """FR-01: Up next, featured series, next 6 events, pinned announcements, partners."""
     from events.calendar import countdown_parts, countdown_text
     from events.models import Announcement, Event
     from events.upnext import get_up_next
@@ -32,7 +32,7 @@ def home(request: HttpRequest) -> HttpResponse:
         .exclude(type=Event.Type.ELECTIONS)
         .exclude(series__kind="elections")
     )
-    from sponsors.visibility import home_logo_groups, presented_by
+    from sponsors.visibility import partner_list
 
     featured = site_settings.featured_series
     if featured is not None and featured.kind == featured.Kind.ELECTIONS:
@@ -49,8 +49,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:MAX_SLIDES]),
         "hero_ticket_url": hero_ticket_url,
         "bento": bento(featured, now),
-        "presented_by": presented_by(featured),
-        "sponsor_groups": home_logo_groups(featured),
+        "partners": partner_list(featured),
         "up_next": up_next,
         "up_next_countdown": countdown_text(up_next.starts_at, now) if up_next else "",
         "up_next_parts": countdown_parts(up_next.starts_at, now) if up_next else None,

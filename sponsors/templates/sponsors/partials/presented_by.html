@@ -1,8 +1,0 @@
-{% if presented_by %}
-<div class="border-t border-slate-200 bg-slate-50">
-  <p class="container-page flex flex-wrap items-center gap-3 py-2 text-sm text-slate-700">
-    <span class="font-semibold uppercase tracking-wider">Presented by</span>
-    {% if presented_by.tier.has_profile %}<a href="{{ presented_by.sponsor.get_absolute_url }}" class="font-semibold">{{ presented_by.sponsor.name }}</a>{% else %}<span class="font-semibold">{{ presented_by.sponsor.name }}</span>{% endif %}
-  </p>
-</div>
-{% endif %}

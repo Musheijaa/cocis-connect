@@ -118,49 +118,52 @@ def test_progress_counts_paid_and_shows_pledged_separately(career_week, tiers, b
 # --- Placement -------------------------------------------------------------------------------
 
 
-def test_gold_is_presented_by_on_all_series_pages_and_home(client, career_week, tiers):
-    sponsorship(career_week, tiers[1], "Golden Sample Ltd")
-    for name in ("series", "fair", "dinner", "get_involved", "exhibitors"):
-        html = client.get(reverse(f"programme:{name}", args=[career_week.slug])).content.decode()
-        assert "Presented by" in html and "Golden Sample Ltd" in html, name
-    home = client.get(reverse("core:home")).content.decode()
-    assert "Presented by" in home and "Golden Sample Ltd" in home
-    event_page = client.get(career_week.fair_event.get_absolute_url()).content.decode()
-    assert "Golden Sample Ltd" in event_page
+TIER_WORDS = ("Gold", "Platinum", "Silver", "Presented by", "Become a partner", "slots left")
 
 
-def test_platinum_on_series_fair_and_dinner_pages(client, career_week, tiers):
-    sponsorship(career_week, tiers[2], "Platinum Sample Ltd")
+def no_tier_words(html: str) -> bool:
+    return not any(w in html for w in TIER_WORDS)
+
+
+def test_series_wide_partners_on_every_series_page_without_tiers(client, career_week, tiers):
+    """The public site shows partners without tiers (PLAN.md, Dec 2026): the lead sponsor's
+    logo shows like everyone else's, with no "Presented by"."""
+    sponsorship(career_week, tiers[1], "Lead Sample Ltd")
+    sponsorship(career_week, tiers[2], "Second Sample Ltd")
     for name in ("series", "fair", "dinner"):
         html = client.get(reverse(f"programme:{name}", args=[career_week.slug])).content.decode()
-        assert "Platinum Sample Ltd" in html and "logo-lg" in html, name
+        assert "Lead Sample Ltd" in html and "Second Sample Ltd" in html, name
+        assert no_tier_words(html) and "logo-lg" not in html, name
+    home = client.get(reverse("core:home")).content.decode()
+    assert "Lead Sample Ltd" in home and no_tier_words(home)
+    event_page = client.get(career_week.fair_event.get_absolute_url()).content.decode()
+    assert "Lead Sample Ltd" in event_page and no_tier_words(event_page)
 
 
 def test_silver_only_on_allocated_event(client, career_week, tiers):
-    sponsorship(career_week, tiers[3], "Silver Sample Ltd", events=[career_week.fair_event])
+    sponsorship(career_week, tiers[3], "Third Sample Ltd", events=[career_week.fair_event])
     fair = client.get(reverse("programme:fair", args=[career_week.slug])).content.decode()
     dinner = client.get(reverse("programme:dinner", args=[career_week.slug])).content.decode()
     overview = client.get(reverse("programme:series", args=[career_week.slug])).content.decode()
-    assert "Silver Sample Ltd" in fair and "logo-md" in fair
-    assert "Silver Sample Ltd" not in dinner and "Silver Sample Ltd" not in overview
+    assert "Third Sample Ltd" in fair
+    assert "Third Sample Ltd" not in dinner and "Third Sample Ltd" not in overview
     assert (
-        "Silver Sample Ltd"
-        in client.get(career_week.fair_event.get_absolute_url()).content.decode()
+        "Third Sample Ltd" in client.get(career_week.fair_event.get_absolute_url()).content.decode()
     )
     assert (
-        "Silver Sample Ltd"
+        "Third Sample Ltd"
         not in client.get(career_week.dinner_event.get_absolute_url()).content.decode()
     )
     # And on the Partners page.
-    assert "Silver Sample Ltd" in client.get(reverse("sponsors:partners")).content.decode()
+    assert "Third Sample Ltd" in client.get(reverse("sponsors:partners")).content.decode()
 
 
-def test_home_shows_every_logo_tier_biggest_first(client, career_week, tiers):
-    sponsorship(career_week, tiers[3], "Silver Sample Ltd", events=[career_week.fair_event])
-    sponsorship(career_week, tiers[2], "Platinum Sample Ltd")
+def test_home_lists_partners_alphabetically_same_size(client, career_week, tiers):
+    sponsorship(career_week, tiers[3], "Alpha Sample Ltd", events=[career_week.fair_event])
+    sponsorship(career_week, tiers[2], "Zulu Sample Ltd")
     home = client.get(reverse("core:home")).content.decode()
-    assert home.index("Platinum Sample Ltd") < home.index("Silver Sample Ltd")
-    assert "logo-lg" in home and "logo-md" in home
+    assert home.index("Alpha Sample Ltd") < home.index("Zulu Sample Ltd")
+    assert "See all partners" in home and "logo-xl" not in home and "logo-md" not in home
 
 
 @pytest.mark.parametrize("status", [Sponsorship.Status.ENQUIRY, Sponsorship.Status.CANCELLED])
@@ -175,32 +178,35 @@ def test_inactive_sponsorships_are_not_public(client, career_week, tiers, status
 
 
 def test_unrelated_event_shows_no_series_sponsors(client, career_week, tiers, organiser):
-    sponsorship(career_week, tiers[1], "Golden Sample Ltd")
+    sponsorship(career_week, tiers[1], "Lead Sample Ltd")
     other = make_event(organiser, title="Standalone")
-    assert "Golden Sample Ltd" not in client.get(other.get_absolute_url()).content.decode()
+    assert "Lead Sample Ltd" not in client.get(other.get_absolute_url()).content.decode()
 
 
-def test_partners_page_groups_by_rank_with_slots_left(client, career_week, tiers):
-    sponsorship(career_week, tiers[3], "Silver Sample Ltd")
-    sponsorship(career_week, tiers[1], "Golden Sample Ltd")
+def test_partners_page_just_lists_partners(client, career_week, tiers):
+    sponsorship(career_week, tiers[3], "Zulu Sample Ltd")
+    sponsorship(career_week, tiers[1], "Alpha Sample Ltd")
+    sponsorship(career_week, tiers[4], "Booth Only Ltd")  # exhibitor: in the directory instead
     html = client.get(reverse("sponsors:partners")).content.decode()
-    assert html.index("Golden Sample Ltd") < html.index("Silver Sample Ltd")
-    assert "All slots taken" in html  # Gold: 1 of 1
-    assert "3 of 3 slots left" in html  # Platinum
-    assert "5 of 6 slots left" in html  # Silver
-    assert "UGX 12,000,000" in html and 'id="enquire"' in html
+    assert html.index("Alpha Sample Ltd") < html.index("Zulu Sample Ltd")
+    assert "Booth Only Ltd" not in html
+    assert no_tier_words(html) and "UGX" not in html and 'id="enquire"' not in html
 
 
-def test_profile_only_for_tiers_with_profiles(client, career_week, tiers):
-    gold = sponsorship(career_week, tiers[1], "Golden Sample Ltd")
-    silver = sponsorship(career_week, tiers[3], "Silver Sample Ltd")
-    assert client.get(gold.sponsor.get_absolute_url()).status_code == 200
-    assert client.get(silver.sponsor.get_absolute_url()).status_code == 404
+def test_every_partner_has_a_profile(client, career_week, tiers):
+    gold = sponsorship(career_week, tiers[1], "Lead Sample Ltd")
+    silver = sponsorship(career_week, tiers[3], "Third Sample Ltd")
+    exhibitor = sponsorship(career_week, tiers[4], "Booth Only Ltd")
+    for sp in (gold, silver):
+        r = client.get(sp.sponsor.get_absolute_url())
+        assert r.status_code == 200 and no_tier_words(r.content.decode())
+    assert client.get(exhibitor.sponsor.get_absolute_url()).status_code == 404
 
 
-def test_get_involved_has_tier_table_and_form(client, career_week, tiers):
+def test_get_involved_has_no_sponsor_section_only_exhibit(client, career_week, tiers):
     html = client.get(reverse("programme:get_involved", args=[career_week.slug])).content.decode()
-    assert "Gold (Lead Sponsor)" in html and "UGX 12,000,000" in html and 'id="enquire"' in html
+    assert no_tier_words(html) and "UGX 12,000,000" not in html
+    assert 'id="enquire"' in html and "Ask to exhibit" in html and 'id="sponsor"' not in html
 
 
 # --- Enquiries -------------------------------------------------------------------------------
@@ -208,7 +214,6 @@ def test_get_involved_has_tier_table_and_form(client, career_week, tiers):
 
 def enquiry_data(**kw):
     data = {
-        "kind": "sponsor",
         "company": "Acme",
         "contact_name": "Ann",
         "email": "ann@acme.test",
@@ -226,13 +231,13 @@ def test_enquiry_creates_record_and_emails_committee(
 ):
     cache.clear()
     with django_capture_on_commit_callbacks(execute=True):
-        response = client.post(reverse("sponsors:enquire"), enquiry_data(tier_interest=tiers[2].pk))
+        response = client.post(reverse("sponsors:enquire"), enquiry_data(kind="sponsor"))
     assert response.status_code == 302 and response["Location"] == "/partners/"
     enquiry = SponsorEnquiry.objects.get()
-    assert (
-        enquiry.series == career_week and enquiry.tier_interest == tiers[2] and not enquiry.handled
-    )
-    committee = next(m for m in mail.outbox if m.subject.startswith("New sponsor enquiry"))
+    # The public form is for exhibitors only; a posted "kind" is ignored.
+    assert enquiry.series == career_week and enquiry.kind == "exhibit" and not enquiry.handled
+    assert enquiry.tier_interest is None
+    committee = next(m for m in mail.outbox if m.subject.startswith("New exhibit"))
     assert treasurer.email in committee.to and "events@example.com" in committee.to
     assert any(m.to == ["ann@acme.test"] for m in mail.outbox)
 

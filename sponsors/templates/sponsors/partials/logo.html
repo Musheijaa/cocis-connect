@@ -1,4 +1,4 @@
-{% load media %}{% comment %}One sponsor logo. Pass `sponsor` and `size` (xl|lg|md|sm). Sizes follow tier rank (FR-11).{% endcomment %}
+{% load media %}{% comment %}One sponsor logo. Pass `sponsor` and `size` (xl|lg|md|sm). Every partner on a page gets the same size.{% endcomment %}
 {% with s=sponsor %}
 <a href="{% if s.website %}{{ s.website }}{% else %}#{% endif %}" rel="noopener sponsored" target="_blank" class="logo-{{ size }} flex items-center justify-center rounded-md border border-slate-200 bg-white px-3 no-underline" title="{{ s.name }}">
   {% if s.logo %}
