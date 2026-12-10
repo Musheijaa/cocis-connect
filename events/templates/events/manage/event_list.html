@@ -30,7 +30,6 @@
               <form method="post" action="{% url 'events_manage:submit' event.slug %}">{% csrf_token %}<button class="btn btn-primary min-h-10 text-sm" type="submit">Submit for approval</button></form>
             {% elif event.status == "published" %}
               <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:edit' event.slug %}">Edit</a>
-              <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'tickets_manage:checkin' event.slug %}">Check-in</a>
               <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:attendees' event.slug %}">Attendees</a>
               <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'events_manage:announcements' event.slug %}">Announcements</a>
               <a class="btn btn-secondary min-h-10 text-sm" href="{% url 'archive_manage:event_gallery' event.slug %}">Gallery</a>

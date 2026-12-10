@@ -53,31 +53,19 @@ def test_logo_needs_alt_text():
 
 
 def test_home_explore_cards_show_live_data(client, career_week):
-    from datetime import timedelta
-
-    from django.utils import timezone
-
-    from tickets.models import TicketType
-
-    dinner = career_week.dinner_event
-    TicketType.objects.create(
-        event=dinner,
-        name="Couple",
-        price_ugx=200_000,
-        admits=2,
-        installment_deposit_ugx=50_000,
-        balance_due_at=dinner.starts_at - timedelta(days=7),
-        sales_start=timezone.now() - timedelta(days=1),
-        sales_end=dinner.starts_at,
-    )
-    html = client.get(reverse("core:home")).content.decode()
-    assert 'aria-labelledby="explore-heading"' in html
     from django.utils.html import escape
 
+    from ticketing.tests.factories import connect
+
+    dinner = career_week.dinner_event
+    html = client.get(reverse("core:home")).content.decode()
+    assert 'aria-labelledby="explore-heading"' in html
     assert escape(career_week.fair_event.title) in html
-    assert escape(career_week.dinner_event.title) in html
-    assert "Dinner tickets ·" in html and "200,000" in html and "Pay in installments" in html
-    assert reverse("tickets:buy", args=[dinner.slug]) in html
+    assert "Dinner tickets ·" not in html  # no tile until the partner is connected
+    connect(dinner)
+    html = client.get(reverse("core:home")).content.decode()
+    assert escape(dinner.title) in html and "Dinner tickets ·" in html
+    assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
     assert reverse("events:calendar") in html and reverse("sponsors:partners") in html
 
 
@@ -128,12 +116,10 @@ def test_header_has_no_donate_button(client, career_week):
     assert "Donate" not in header
 
 
-def test_home_cards_show_the_installments_flyer_and_the_football_gallery_photo(
+def test_home_cards_show_the_dinner_face_and_the_football_gallery_photo(
     career_week, tmp_path, settings
 ):
-    """User request: Dinner card = installments flyer; Football card = latest gallery photo."""
-    from datetime import timedelta
-
+    """Dinner card = the Dinner's face (first flyer); Football card = latest gallery photo."""
     from django.core.files.base import ContentFile
     from django.utils import timezone
 
@@ -141,24 +127,15 @@ def test_home_cards_show_the_installments_flyer_and_the_football_gallery_photo(
     from core.home_bento import dinner_tickets
     from core.tests.test_local_photos import jpeg
     from events.models import Flyer
-    from tickets.models import TicketType
+    from ticketing.tests.factories import connect
 
     settings.MEDIA_ROOT = str(tmp_path)
     dinner = career_week.dinner_event
-    TicketType.objects.create(
-        event=dinner,
-        name="Single",
-        price_ugx=120_000,
-        installment_deposit_ugx=20_000,
-        balance_due_at=dinner.starts_at - timedelta(days=7),
-        sales_start=timezone.now() - timedelta(days=1),
-        sales_end=dinner.starts_at,
-    )
-    for order, label in enumerate(["Tickets", "Installments"], start=1):
-        f = Flyer(event=dinner, label=label, alt_text=f"{label} flyer", order=order)
-        f.image.save(f"{label}.jpg", ContentFile(jpeg()), save=False)
-        f.save()
-    assert dinner_tickets(career_week, timezone.now())["image"].alt == "Installments flyer"
+    connect(dinner)
+    f = Flyer(event=dinner, label="Tickets", alt_text="Tickets flyer", order=1)
+    f.image.save("Tickets.jpg", ContentFile(jpeg()), save=False)
+    f.save()
+    assert dinner_tickets(career_week, timezone.now())["image"].alt == "Tickets flyer"
 
     photo = GalleryImage(series=career_week, alt_text="Champions poster")
     photo.image.save("champ.jpg", ContentFile(jpeg()), save=False)

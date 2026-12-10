@@ -14,8 +14,7 @@ from core.models import AuditLog
 from events.models import RSVP, Announcement
 from events.tests.factories import make_event
 from payments.models import Donation
-from tickets.services import mark_order_paid
-from tickets.tests.factories import make_ticket_type, order_for, paid_event
+from ticketing.tests.factories import paid_event, sale
 
 pytestmark = pytest.mark.django_db
 
@@ -30,14 +29,14 @@ def rows(response) -> list[dict]:
 @pytest.fixture
 def sold(organiser, treasurer):
     event = paid_event(organiser, title="Gala")
-    tt = make_ticket_type(event, name="Guest")
-    order = order_for(event, tt, 2)
-    mark_order_paid(order, actor=treasurer, reason="cash")
+    sale(event, quantity=2, buyer_name="Grace Buyer")
+    sale(event, buyer_name="Peter Pending", status="pending", paid_ugx=0)
+    sale(event, buyer_name="Rita Refunded", status="refunded")
     RSVP.objects.create(event=event, name="=HYPERLINK(evil)", email="r@example.com", attended=True)
     return event
 
 
-@pytest.mark.parametrize("kind", ["attendees", "tickets", "payments"])
+@pytest.mark.parametrize("kind", ["attendees"])
 def test_organiser_cannot_see_another_organisers_attendees(
     client, sold, other_organiser, student, approver, kind
 ):
@@ -57,18 +56,21 @@ def test_owner_treasurer_and_super_admin_export(client, request, sold, fixture):
     assert response["Content-Type"].startswith("text/csv")
     data = rows(response)
     assert [r["source"] for r in data] == ["RSVP", "Ticket", "Ticket"]
+    page = client.get(reverse("events_manage:attendees", args=[sold.slug])).content.decode()
+    assert "Grace Buyer" in page and "Rita Refunded" not in page
     assert data[0]["name"] == "'=HYPERLINK(evil)"  # CSV injection neutralised
-    assert data[0]["attended"] == "yes"
+    assert data[0]["attended_or_payment"] == "yes"
+    assert {r["name"] for r in data[1:]} == {"Grace Buyer", "Peter Pending"}  # not refunded
+    assert data[1]["seats"] in ("2", "1")
     assert AuditLog.objects.filter(action="export.downloaded").exists()
 
 
-def test_tickets_and_payments_csv_content(client, sold, organiser):
+def test_retired_ticket_exports_are_404(client, sold, organiser):
     client.force_login(organiser)
-    tickets = rows(client.get(reverse("events_manage:export", args=[sold.slug, "tickets"])))
-    assert len(tickets) == 2 and {t["ticket_type"] for t in tickets} == {"Guest"}
-    payments = rows(client.get(reverse("events_manage:export", args=[sold.slug, "payments"])))
-    assert payments[0]["kind"] == "Order" and payments[0]["amount_ugx"] == "100000"
-    assert payments[0]["status"] == "Paid"
+    for kind in ("tickets", "payments"):
+        assert (
+            client.get(reverse("events_manage:export", args=[sold.slug, kind])).status_code == 404
+        )
 
 
 def test_unknown_export_is_404(client, sold, organiser):
@@ -95,8 +97,7 @@ def test_treasurer_global_exports(client, sold, treasurer, organiser, career_wee
         assert client.get(reverse(f"payments_manage:{name}")).status_code == 200
     donations = rows(client.get(reverse("payments_manage:export_donations")))
     assert donations[0]["amount_ugx"] == "50000" and donations[0]["status"] == "Received"
-    payments = rows(client.get(reverse("payments_manage:export_payments")))
-    assert payments[0]["event"] == "Gala"
+    assert rows(client.get(reverse("payments_manage:export_payments"))) == []
 
 
 def test_mark_rsvp_attended(client, sold, organiser):

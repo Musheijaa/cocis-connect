@@ -103,7 +103,6 @@ def event_detail(
     cover_url = event.cover_image.url if event.cover_image else ""
     from elections.context import election_context
     from sponsors.visibility import event_sponsors
-    from tickets.services import types_on_sale
 
     logos = event_sponsors(event)
     context = {
@@ -116,7 +115,6 @@ def event_detail(
         # events, approvers to the queue (no links to pages they can't open).
         "preview_manage_url": _preview_manage_url(request.user, event),
         "programme": list(event.programme_items.all()),
-        "ticket_types": types_on_sale(event, now),
         "election": election_context(event),
         "announcements": list(event.announcements.live(now)),
         "rsvp_form": (

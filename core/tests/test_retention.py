@@ -15,9 +15,8 @@ from core.retention import last_purgeable_fy_end, purge_personal_data
 from events.models import RSVP, ReminderSent
 from payments.models import Donation, Payment
 from sponsors.models import SponsorEnquiry
-from tickets.models import Order, Ticket
-from tickets.services import mark_order_paid
-from tickets.tests.factories import make_ticket_type, order_for, paid_event
+from ticketing.models import PartnerSale
+from ticketing.tests.factories import paid_event, sale
 
 pytestmark = pytest.mark.django_db
 EAT = ZoneInfo("Africa/Kampala")
@@ -46,16 +45,14 @@ def old_and_new(organiser, treasurer):
     old = paid_event(organiser, title="Old gala")
     new = paid_event(organiser, title="New gala")
     for event in (old, new):
-        tt = make_ticket_type(event)
-        order = order_for(event, tt, 2)
-        mark_order_paid(order, actor=treasurer, reason="cash")
+        sale(event, quantity=2, buyer_name="Grace Buyer", reg_number="21/U/9")
         RSVP.objects.create(
             event=event, name="Ann", email=f"ann-{event.pk}@example.com", reg_number="21/U/1"
         )
         ReminderSent.objects.create(event=event, recipient_email="ann@example.com", kind="3h")
         Payment.objects.create(
             provider="flutterwave",
-            order=order,
+            provider_ref=f"FLW-{event.pk}",
             status="successful",
             raw_payload={"customer": {"email": "grace@example.com"}},
         )
@@ -70,18 +67,16 @@ def old_and_new(organiser, treasurer):
 
 def test_dry_run_changes_nothing(old_and_new):
     report = purge_personal_data(today=date(2028, 7, 1))
-    assert (
-        report.counts["orders"] == 1
-        and report.counts["tickets"] == 2
-        and report.counts["rsvps"] == 1
-    )
-    assert not Order.objects.filter(email__endswith="anonymised.invalid").exists()
+    assert report.counts["ticket_sales"] == 1 and report.counts["rsvps"] == 1
+    assert not PartnerSale.objects.filter(buyer_name="Removed").exists()
 
 
 def test_apply_anonymises_old_records_only_and_keeps_money(old_and_new, career_week):
     old, new = old_and_new
     Payment.objects.update(created_at=datetime(2027, 5, 2, tzinfo=EAT))
-    Payment.objects.filter(order__event=new).update(created_at=datetime(2027, 8, 2, tzinfo=EAT))
+    Payment.objects.filter(provider_ref=f"FLW-{new.pk}").update(
+        created_at=datetime(2027, 8, 2, tzinfo=EAT)
+    )
     Donation.objects.create(
         series=career_week,
         name="Bob",
@@ -102,23 +97,22 @@ def test_apply_anonymises_old_records_only_and_keeps_money(old_and_new, career_w
 
     report = purge_personal_data(apply=True, today=date(2028, 7, 1))
 
-    old_order, new_order = Order.objects.get(event=old), Order.objects.get(event=new)
-    assert old_order.buyer_name == "Removed" and old_order.email.endswith("@anonymised.invalid")
-    assert old_order.phone == "" and old_order.total_ugx == 100_000 and old_order.status == "paid"
-    assert new_order.email == "grace@example.com"
-    assert set(Ticket.objects.filter(order=old_order).values_list("holder_name", flat=True)) == {
-        "Removed"
-    }
+    old_sale = PartnerSale.objects.get(link__event=old)
+    new_sale = PartnerSale.objects.get(link__event=new)
+    assert old_sale.buyer_name == "Removed" and old_sale.buyer_email == ""
+    assert old_sale.buyer_phone == "" and old_sale.reg_number == "" and old_sale.raw == {}
+    assert old_sale.paid_ugx == 100_000 and old_sale.status == "paid"  # money kept
+    assert new_sale.buyer_email == "grace@example.com"
     assert RSVP.objects.get(event=old).email.endswith("@anonymised.invalid")
     assert RSVP.objects.get(event=new).name == "Ann"
-    assert Payment.objects.get(order=old_order).raw_payload == {}
-    assert Payment.objects.get(order=new_order).raw_payload != {}
+    assert Payment.objects.get(provider_ref=f"FLW-{old.pk}").raw_payload == {}
+    assert Payment.objects.get(provider_ref=f"FLW-{new.pk}").raw_payload != {}
     donation = Donation.objects.get()
     assert donation.name == "" and donation.message == "" and donation.amount_ugx == 20_000
     assert not ReminderSent.objects.filter(event=old).exists()
     assert list(SponsorEnquiry.objects.values_list("company", flat=True)) == ["New Co"]
     entry = AuditLog.objects.get(action="retention.purged")
-    assert entry.changes["orders"] == 1 and entry.changes["enquiries"] == 1
+    assert entry.changes["ticket_sales"] == 1 and entry.changes["enquiries"] == 1
     # Running again finds nothing new.
     assert purge_personal_data(today=date(2028, 7, 1)).total == 0
     assert report.total > 0

@@ -3,7 +3,7 @@ caption, and attendees=True to link each event's attendee list (Treasurer).{% en
 <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
   <table class="w-full min-w-[36rem] text-left text-sm">
     <caption class="sr-only">{{ caption }}</caption>
-    <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="px-5 py-3 font-medium">Event</th><th scope="col" class="px-3 py-3 font-medium">When</th><th scope="col" class="px-3 py-3 text-right font-medium">RSVPs</th><th scope="col" class="px-3 py-3 text-right font-medium">Tickets</th><th scope="col" class="px-3 py-3 text-right font-medium">Checked in</th><th scope="col" class="px-5 py-3"><span class="sr-only">Actions</span></th></tr></thead>
+    <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="px-5 py-3 font-medium">Event</th><th scope="col" class="px-3 py-3 font-medium">When</th><th scope="col" class="px-3 py-3 text-right font-medium">RSVPs</th><th scope="col" class="px-3 py-3 text-right font-medium">Tickets <span class="sr-only">(sold by the ticketing partner)</span></th><th scope="col" class="px-5 py-3"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody class="divide-y divide-slate-200">
       {% for r in rows %}
       <tr>
@@ -11,8 +11,7 @@ caption, and attendees=True to link each event's attendee list (Treasurer).{% en
         <td class="whitespace-nowrap px-3 py-3 text-slate-700">{{ r.event.starts_at|date:"D j M, H:i" }}</td>
         <td class="px-3 py-3 text-right tabular-nums">{{ r.rsvps }}</td>
         <td class="px-3 py-3 text-right tabular-nums">{{ r.tickets }}</td>
-        <td class="px-3 py-3 text-right tabular-nums">{{ r.checked_in }}</td>
-        <td class="whitespace-nowrap px-5 py-3 text-right">{% if r.can_check_in %}<a href="{% url 'tickets_manage:checkin' r.event.slug %}">Check-in</a>{% endif %}{% if caption == "Your upcoming events" %} · <a href="{% url 'events_manage:attendees' r.event.slug %}">Attendees</a>{% endif %}</td>
+        <td class="whitespace-nowrap px-5 py-3 text-right">{% if caption == "Your upcoming events" %}<a href="{% url 'events_manage:attendees' r.event.slug %}">Attendees</a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

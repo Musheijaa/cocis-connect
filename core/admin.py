@@ -57,8 +57,6 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                 "fields": (
                     "donation_presets",
                     "donation_minimum_ugx",
-                    "gateway_order_hold_minutes",
-                    "manual_order_hold_hours",
                     "manual_payment_instructions",
                 )
             },

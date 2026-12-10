@@ -27,7 +27,7 @@
       </ol>
       {% endif %}
       <p class="mt-9 flex flex-wrap gap-3">
-        {% if ticket_types %}<a class="btn btn-gold min-h-12 px-7" href="#tickets">Get your seat <span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
+        {% if not event.is_past %}<a class="btn btn-gold min-h-12 px-7" href="#tickets">Get your seat <span class="size-5" aria-hidden="true">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
         <a class="btn btn-ghost-gold min-h-12 px-7" href="#awards">The awards</a>
       </p>
     </div>
@@ -44,53 +44,18 @@
     {% endif %}
   </section>
 
-  {# ---------- Tickets ---------- #}
-  {% if ticket_types %}
+  {# ---------- Tickets: sold by the ticketing partner, whose module sits here ---------- #}
+  {% if not event.is_past %}
   <section id="tickets" aria-labelledby="dinner-tickets" class="scroll-mt-28 border-t border-[#d4a64a]/15 py-16 lg:py-24">
     <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
       <div class="text-center">
-        <p class="gala-kicker">Ticketing</p>
-        <h2 id="dinner-tickets" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">Choose your seat</h2>
+        <p class="gala-kicker">Tickets</p>
+        <h2 id="dinner-tickets" class="font-gala gold-text mt-3 text-4xl font-semibold sm:text-5xl">Get your seat</h2>
         <div class="gold-rule mx-auto mt-6 max-w-xs" aria-hidden="true"></div>
       </div>
-      <ul class="mt-12 space-y-5">
-        {% for tt in ticket_types %}<li class="drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]">{% url 'tickets:buy' event.slug as buy_url %}{% include "tickets/partials/price_card.html" with tt=tt cta_url=buy_url %}</li>{% endfor %}
-      </ul>
+      <div class="mt-12">{% include "ticketing/partials/slot.html" with event=event dark=True %}</div>
     </div>
   </section>
-
-  {% with first=ticket_types.0 %}{% if first.allows_installments %}
-  {# How installments work, with the installments flyer folded until asked for. #}
-  <section aria-labelledby="installments-heading" class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
-    <div class="rounded-3xl bg-white/[0.04] p-7 ring-1 ring-[#d4a64a]/25 sm:p-10">
-      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-        <div>
-          <p class="gala-kicker">Don't let your wallet keep you away</p>
-          <h2 id="installments-heading" class="font-gala mt-3 text-3xl font-semibold text-[#f7e7b4] sm:text-4xl">Pay in installments</h2>
-          <p class="mt-3 text-[#f6ead2]/80">Every ticket can be paid in parts. The Treasurer records each payment and you get an email every time.</p>
-          {% if flyers|length > 1 %}<div class="mt-6">{% include "events/partials/flyers.html" with flyers=flyers|slice:"1:" dark=True folded=True %}</div>{% endif %}
-        </div>
-        <ol class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <li class="rounded-2xl bg-black/20 p-5 ring-1 ring-white/10">
-            <span class="font-gala gold-text text-4xl font-bold">01</span>
-            <p class="mt-2 font-semibold text-[#f7e7b4]">Reserve</p>
-            <p class="mt-1 text-sm text-[#f6ead2]/80">Choose your ticket and pick "Pay in installments" at checkout.</p>
-          </li>
-          <li class="rounded-2xl bg-black/20 p-5 ring-1 ring-white/10">
-            <span class="font-gala gold-text text-4xl font-bold">02</span>
-            <p class="mt-2 font-semibold text-[#f7e7b4]">Pay the deposit</p>
-            <p class="mt-1 text-sm text-[#f6ead2]/80">From {{ first.installment_deposit_ugx|ugx }}. Your seat is held from then on.</p>
-          </li>
-          <li class="rounded-2xl bg-black/20 p-5 ring-1 ring-white/10">
-            <span class="font-gala gold-text text-4xl font-bold">03</span>
-            <p class="mt-2 font-semibold text-[#f7e7b4]">Clear the balance</p>
-            <p class="mt-1 text-sm text-[#f6ead2]/80">By {{ first.balance_due_at|date:"j F" }}. Your e-ticket arrives by email.</p>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
-  {% endif %}{% endwith %}
   {% endif %}
 
   {# ---------- About the night ---------- #}

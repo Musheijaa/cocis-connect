@@ -74,9 +74,12 @@ class SecurityHeadersMiddleware:
         response = self.get_response(request)
         if settings.CONTENT_SECURITY_POLICY:
             response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
-        camera = "(self)" if request.path.startswith("/manage/checkin/") else "()"
+        # The ticketing partner's module may take card payments inside its frame.
+        partner = " ".join(f'"{o}"' for o in getattr(settings, "TICKETING_EMBED_ORIGINS", []))
+        payment = f"({partner})" if partner else "()"
         response.headers.setdefault(
             "Permissions-Policy",
-            f"camera={camera}, microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+            f"camera=(), microphone=(), geolocation=(), payment={payment}, usb=(), "
+            "interest-cohort=()",
         )
         return response

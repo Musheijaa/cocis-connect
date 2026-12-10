@@ -18,6 +18,7 @@ def site(request: HttpRequest) -> dict[str, Any]:
         "admin_url": settings.ADMIN_SITE_URL or settings.SITE_URL,
         "user_is_committee": is_committee(request.user),
         "football_url": _football_url(),
+        "ticketing_partner": settings.TICKETING_PARTNER_NAME,
     }
 
 

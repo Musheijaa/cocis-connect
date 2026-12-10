@@ -28,9 +28,10 @@ what is going on. One public place, kept up to date by the people running the ev
 that.
 
 Every event here is published by a student committee and checked by an approver from the \
-college before it goes live. Visitors never need an account: you can browse, buy a ticket, \
-RSVP, donate or ask to exhibit without signing up. Committees sign in to post their events, \
-sell tickets, check guests in at the door and share the photos afterwards.
+college before it goes live. Visitors never need an account: you can browse, RSVP, donate or \
+ask to exhibit without signing up. Tickets for paid events are sold through our ticketing \
+partner, right on the event page. Committees sign in to post their events and updates, see who \
+is coming and share the photos afterwards.
 
 The site belongs to the students. Each graduating class looks after it for a year and hands it \
 on to the next, so the calendar, the photos and the record of winners keep growing from one \
@@ -110,8 +111,7 @@ It is also Industry Connect: guests from companies and organisations join the cl
 tables, so the conversations started at the Fair can carry on over dinner. The night ends with \
 music and dancing.
 
-Tickets are sold on this page once sales open, and can be paid in installments: pay a deposit \
-to hold your seat and clear the balance before the deadline.""",
+Tickets are sold on this page through our ticketing partner once sales open.""",
     "football-tournament-2026": """\
 Thirteen teams, one for each programme and year of study, play for the CoCIS trophy. Group \
 games come first; the top two in each group reach the quarter-finals, followed by the \
@@ -142,18 +142,17 @@ floor, and the day ended with time to meet and talk. The photos below capture th
 # (series slug or None for the About page, question, answer)
 QUESTIONS: list[tuple[str | None, str, str]] = [
     (None, "Do I need an account to use the site?",
-     "No. Anyone can browse events, buy a ticket, RSVP, donate or ask to exhibit without signing "
-     "up. Accounts are for committee members who publish and run events."),
+     "No. Anyone can browse events, RSVP, donate or ask to exhibit without signing up. "
+     "Accounts are for committee members who publish and run events."),
     (None, "How do I get my event on the site?",
      "Ask the site's Super-admin to give you an organiser role. You can then create your event "
      "as a draft and submit it. An approver from the college checks it and publishes it, and "
      "you get an email at each step."),
-    (None, "I bought a ticket. Where is it?",
-     "Your e-ticket is emailed to you with a QR code as soon as your payment is confirmed. The "
-     "email also has a link to view the ticket online. Show the QR code at the door, on your "
-     "phone or printed."),
+    (None, "Who sells the tickets?",
+     "Tickets for paid events are sold by our ticketing partner, whose ticket module appears on "
+     "the event page. They take the payment, send your ticket and answer questions about it."),
     (None, "What do you do with my personal details?",
-     "We ask only for what we need to run the event, such as your name and email for a ticket, "
+     "We ask only for what we need to run the event, such as your name and email for an RSVP, "
      "and keep it only as long as needed. The privacy notice explains everything, including how "
      "to ask for your data to be removed."),
     ("career-week-2027", "Who can come to the Career Fair?",
@@ -162,9 +161,6 @@ QUESTIONS: list[tuple[str | None, str, str]] = [
     ("career-week-2027", "Who can come to the Finalists' Dinner?",
      "The Dinner is for the Class of 2027 and their guests, with invited guests from industry. "
      "Everyone needs a ticket, sold on the Dinner page once sales open."),
-    ("career-week-2027", "Can I pay for my Dinner ticket in installments?",
-     "Yes. Pay a deposit to hold your seat, then clear the balance before the deadline. Your "
-     "e-ticket arrives once the ticket is paid in full."),
     ("career-week-2027", "How do I get my project into the Fair?",
      "Sign in and submit your project from the Career Fair page: a summary, a photo and links "
      "to a demo or code. The organisers review every entry before it appears."),
@@ -182,6 +178,25 @@ QUESTIONS: list[tuple[str | None, str, str]] = [
     ("decides-2026", "Can I vote online?",
      "No. Voting is in person on polling day. This site only shares information about the "
      "elections."),
+]  # fmt: skip
+
+# FAQs that described our own ticket sales, retired when the ticketing partner took over
+# (Dec 2026). Removed by question text, so a committee's own FAQs are never touched.
+RETIRED_QUESTIONS = (
+    "I bought a ticket. Where is it?",
+    "Can I pay for my Dinner ticket in installments?",
+)
+# (question, old answer, new answer): updated only if nobody has edited the old answer.
+REWORDED = [
+    ("Do I need an account to use the site?",
+     "No. Anyone can browse events, buy a ticket, RSVP, donate or ask to exhibit without signing "
+     "up. Accounts are for committee members who publish and run events.",
+     QUESTIONS[0][2]),
+    ("What do you do with my personal details?",
+     "We ask only for what we need to run the event, such as your name and email for a ticket, "
+     "and keep it only as long as needed. The privacy notice explains everything, including how "
+     "to ask for your data to be removed.",
+     QUESTIONS[3][2]),
 ]  # fmt: skip
 
 # (event slug, title, body, pinned): factual notices from the committee.
@@ -217,6 +232,9 @@ class Command(BaseCommand):
             EventSeries.objects.filter(slug=slug).update(about=text)
         for slug, text in EVENT_BODY.items():
             Event.objects.filter(slug=slug).update(body=text)
+        Question.objects.filter(question__in=RETIRED_QUESTIONS).delete()
+        for question, old, new in REWORDED:
+            Question.objects.filter(question=question, answer=old).update(answer=new)
         added = 0
         for order, (slug, question, answer) in enumerate(QUESTIONS):
             series = EventSeries.objects.filter(slug=slug).first() if slug else None

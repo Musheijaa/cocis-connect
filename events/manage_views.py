@@ -220,12 +220,12 @@ def announcement_delete(request: HttpRequest, slug: str, pk: int) -> HttpRespons
 
 @require(perms.event_check(perms.can_view_attendees))
 def attendees(request: HttpRequest, slug: str) -> HttpResponse:
-    from tickets.models import Order, Ticket
+    from ticketing.models import PartnerSale
+    from ticketing.services import LIVE
 
     event = get_object_or_404(Event, slug=slug)
-    tickets = Ticket.objects.filter(
-        ticket_type__event=event, is_void=False, order__status=Order.Status.PAID
-    ).select_related("ticket_type", "order")
+    # Ticket buyers as reported by the ticketing partner (we sell no tickets ourselves).
+    tickets = PartnerSale.objects.filter(link__event=event, status__in=LIVE).order_by("buyer_name")
     return render(
         request,
         "events/manage/attendees.html",
@@ -244,7 +244,7 @@ def rsvp_attended(request: HttpRequest, slug: str, pk: int) -> HttpResponse:
     return redirect("events_manage:attendees", slug=slug)
 
 
-EXPORTS = {"attendees": "attendees_csv", "tickets": "tickets_csv", "payments": "payments_csv"}
+EXPORTS = {"attendees": "attendees_csv"}
 
 
 @require(perms.event_check(perms.can_view_attendees))

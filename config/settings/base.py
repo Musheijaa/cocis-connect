@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "programme",
     "sponsors",
     "tickets",
+    "ticketing",
     "payments",
     "football",
     "elections",
@@ -165,18 +166,27 @@ X_FRAME_OPTIONS = "DENY"
 # S3 media domain) and payment-page hosts come from the environment.
 _CSP_IMG = " ".join(env.list("CSP_IMG_HOSTS", default=[]))
 _CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=["https://*.flutterwave.com"]))
+# Ticketing partner (ticketing app): their module is embedded on event pages, so its addresses
+# are allowed to frame/script/connect. The webhook secret signs the sales they send us.
+TICKETING_PARTNER_NAME: str = env("TICKETING_PARTNER_NAME", default="")
+TICKETING_EMBED_ORIGINS: list[str] = env.list("TICKETING_EMBED_ORIGINS", default=[])
+TICKETING_WEBHOOK_SECRET: str = env("TICKETING_WEBHOOK_SECRET", default="")
+TICKETING_WEBHOOK_TOLERANCE_SECONDS = 300
+_TKT = " ".join(TICKETING_EMBED_ORIGINS)
+_NONE = "'none'"
 CONTENT_SECURITY_POLICY: str = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self'",
+        f"script-src 'self' {_TKT}".strip(),
         "style-src 'self' 'unsafe-inline'",
-        f"img-src 'self' data: blob: {_CSP_IMG}".strip(),
+        " ".join(["img-src 'self' data: blob:", _CSP_IMG, _TKT]).strip(),
         "font-src 'self'",
-        "connect-src 'self'",
+        f"connect-src 'self' {_TKT}".strip(),
+        f"frame-src {_TKT or _NONE}",
         "media-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",
-        f"form-action 'self' {_CSP_FORM}".strip(),
+        f"form-action 'self' {_CSP_FORM} {_TKT}".strip(),
         "frame-ancestors 'none'",
     ]
 )

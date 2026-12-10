@@ -134,7 +134,7 @@ def seed_events(stdout=None) -> None:
         order_in_series=2,
         title="Finalists' Dinner and Industry Connect 2027",
         type=Event.Type.AWARDS,
-        # Open to anyone: Single, Couple and Alumni tickets (Dinner poster, Dec 2026).
+        # Open to anyone; tickets are sold by the ticketing partner (Dec 2026).
         audience=Event.Audience.ALL,
         # Red carpet from 3 PM (Dinner poster).
         starts_at=eat(2027, 3, 20, 15),

@@ -21,7 +21,7 @@ def test_load_site_copy_fills_pages_and_is_idempotent(organiser):
     assert SiteSettings.load().about.startswith("CoCIS Connect is")
     series.refresh_from_db()
     assert "Career Week" in series.about
-    assert Question.objects.filter(series=series).count() == 6
+    assert Question.objects.filter(series=series).count() == 5
     assert Question.objects.filter(series__isnull=True).count() == 4
     assert Announcement.objects.count() == 3  # the debate notice needs its event
 
@@ -35,3 +35,19 @@ def test_about_page_shows_story_and_questions(client):
     assert "Second paragraph." in html and "Do I need an account?" in html
     home = client.get(reverse("core:home")).content.decode()
     assert "First paragraph." in home and "Second paragraph." not in home
+
+
+def test_load_site_copy_retires_the_old_ticket_faqs(organiser):
+    """Tickets moved to the ticketing partner (PLAN 10 Dec): old FAQs go, edited ones stay."""
+    from core.management.commands.load_site_copy import REWORDED
+
+    old = Question.objects.create(question="I bought a ticket. Where is it?", answer="QR code")
+    question, old_answer, new_answer = REWORDED[0]
+    stale = Question.objects.create(question=question, answer=old_answer)
+    mine = Question.objects.create(question=REWORDED[1][0], answer="Our own words.")
+    call_command("load_site_copy", stdout=io.StringIO())
+    assert not Question.objects.filter(pk=old.pk).exists()
+    stale.refresh_from_db()
+    mine.refresh_from_db()
+    assert stale.answer == new_answer and "buy a ticket" not in stale.answer
+    assert mine.answer == "Our own words."  # a committee's edit is kept

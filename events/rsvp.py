@@ -22,12 +22,13 @@ REMINDER_WINDOWS: list[tuple[str, timedelta]] = [
 
 
 def rsvp_open(event: Event, now: datetime | None = None) -> bool:
-    """Free events only (no tickets needed), published, not started yet."""
+    """Free events only (no tickets needed: not paid, not sold by the ticketing partner),
+    published, not started yet."""
     now = now or timezone.now()
     return (
         event.status == Event.Status.PUBLISHED
         and not event.is_paid
-        and not event.ticket_types.exists()
+        and not hasattr(event, "ticketing")
         and not event.has_started(now)
     )
 
@@ -80,15 +81,11 @@ class Recipient:
 
 
 def recipients(event: Event) -> list[Recipient]:
-    """RSVPs plus buyers of paid, non-void tickets: one reminder per email address."""
-    from tickets.models import Order
-
+    """RSVPs: one reminder per email address. Ticket buyers hear from the ticketing partner,
+    who holds their details for that purpose."""
     seen: dict[str, Recipient] = {}
     for r in event.rsvps.all():
         seen.setdefault(r.email.lower(), Recipient(r.email, r.name))
-    paid = Order.objects.filter(event=event, status=Order.Status.PAID, tickets__is_void=False)
-    for o in paid.distinct():
-        seen.setdefault(o.email.lower(), Recipient(o.email, o.buyer_name))
     return list(seen.values())
 
 

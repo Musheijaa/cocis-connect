@@ -13,8 +13,7 @@ from core.models import EmailOutbox
 from events.models import RSVP, ReminderSent
 from events.rsvp import send_reminders
 from events.tests.factories import make_event
-from tickets.services import mark_order_paid
-from tickets.tests.factories import make_ticket_type, order_for, paid_event
+from ticketing.tests.factories import connect, paid_event, sale
 
 pytestmark = pytest.mark.django_db
 
@@ -67,7 +66,7 @@ def test_rsvp_only_for_free_upcoming_published_events(client, organiser, kind):
         event = make_event(organiser, is_paid=True)
     elif kind == "ticketed":
         event = make_event(organiser)
-        make_ticket_type(event, price_ugx=0)
+        connect(event)  # sold by the ticketing partner
     elif kind == "started":
         event = make_event(organiser, starts_in=timedelta(hours=-1))
     else:
@@ -127,16 +126,11 @@ def test_late_rsvp_gets_only_the_3h_reminder(organiser):
     assert send_reminders(now + timedelta(minutes=30)) == 0
 
 
-def test_ticket_buyers_reminded_once_per_email_and_not_for_refunded_or_pending(
-    organiser, treasurer
-):
+def test_only_rsvps_are_reminded_ticket_buyers_hear_from_the_partner(organiser):
     now = timezone.now()
     event = paid_event(organiser, starts_at=now + timedelta(hours=30))
-    tt = make_ticket_type(event, sales_end=event.starts_at)
-    paid = order_for(event, tt, 2)  # two tickets, one buyer email
-    mark_order_paid(paid, actor=treasurer, reason="test")
-    order_for(event, tt, 1, buyer={"name": "P", "email": "pending@example.com", "phone": "0700"})
-    RSVP.objects.create(event=event, name="Grace", email="GRACE@example.com")  # same person
+    sale(event, quantity=2, buyer_email="buyer@example.com")
+    RSVP.objects.create(event=event, name="Grace", email="GRACE@example.com")
     assert send_reminders(now) == 1
     assert list(ReminderSent.objects.values_list("recipient_email", flat=True)) == [
         "grace@example.com"
@@ -145,4 +139,4 @@ def test_ticket_buyers_reminded_once_per_email_and_not_for_refunded_or_pending(
 
 def test_command_runs(organiser, capsys):
     call_command("send_reminders")
-    assert "Queued 0 reminder(s) and 0 installment reminder(s)." in capsys.readouterr().out
+    assert "Queued 0 reminder(s)." in capsys.readouterr().out

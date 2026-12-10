@@ -3,7 +3,6 @@ from __future__ import annotations
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.urls import reverse
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
 
@@ -39,11 +38,11 @@ def home(request: HttpRequest) -> HttpResponse:
         featured = None  # EL-04, even if set directly in the database
     hero_ticket_url = ""
     if featured is not None:
-        from programme.context import next_ticketed_event
+        from programme.context import next_ticketed_event, ticket_url
 
         ticketed = next_ticketed_event(featured, now)
         if ticketed is not None:
-            hero_ticket_url = reverse("tickets:buy", args=[ticketed.slug])
+            hero_ticket_url = ticket_url(ticketed)
     context = {
         # Only the first photo loads with the page; the rest load one by one as they show.
         "hero_slides": list(HeroSlide.objects.filter(is_active=True)[:MAX_SLIDES]),

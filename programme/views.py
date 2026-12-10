@@ -134,7 +134,6 @@ def exhibitors(request: HttpRequest, series_slug: str) -> HttpResponse:
 
 def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
     from events.calendar import countdown_parts
-    from tickets.services import types_on_sale
 
     series = _career_week(series_slug)
     ctx = career_week_context(series, "dinner", event=series.dinner_event)
@@ -144,7 +143,6 @@ def dinner(request: HttpRequest, series_slug: str) -> HttpResponse:
     ctx.update(
         event=event,
         categories=list(event.award_categories.prefetch_related("nominees__project")),
-        ticket_types=types_on_sale(event),
         flyers=list(event.flyers.all()),
         evening=list(event.programme_items.all()),
         countdown_parts=countdown_parts(event.starts_at, timezone.now()),

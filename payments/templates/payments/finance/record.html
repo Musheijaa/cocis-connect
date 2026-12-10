@@ -13,7 +13,7 @@
     <fieldset><legend class="mb-2 font-medium">{{ form.paid_for.label }}</legend><div class="flex flex-wrap gap-x-6 gap-y-2">{% for radio in form.paid_for %}<label class="flex items-center gap-2">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div></fieldset>
     {% for field in form %}{% if field.name != "paid_for" %}
     <div class="field" data-field="{{ field.name }}">
-      <label for="{{ field.id_for_label }}" class="mb-1 block font-medium">{{ field.label }}{% if field.name == "order_ref" or field.name == "donation_ref" or field.name == "sponsorship" %}<span class="font-normal text-slate-600"> (if paying for one)</span>{% endif %}</label>
+      <label for="{{ field.id_for_label }}" class="mb-1 block font-medium">{{ field.label }}{% if field.name == "donation_ref" or field.name == "sponsorship" %}<span class="font-normal text-slate-600"> (if paying for one)</span>{% endif %}</label>
       {{ field }}
       {% if field.help_text %}<p class="mt-1 text-sm text-slate-600">{{ field.help_text }}</p>{% endif %}
       {% for e in field.errors %}<p class="mt-1 text-sm font-medium text-feature">{{ e }}</p>{% endfor %}

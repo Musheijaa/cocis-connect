@@ -1,5 +1,6 @@
 """FR-15 impact report: page views, RSVPs, tickets sold, check-ins, donations, sponsors.
-Totals only: no names or emails."""
+Totals only: no names or emails. Ticket figures come from the ticketing partner's sales; the
+partner runs the door, so check-ins here are RSVP attendance only."""
 
 from __future__ import annotations
 
@@ -11,7 +12,8 @@ from core.pageviews import views_for
 from events.models import RSVP, Event, EventSeries
 from payments.models import Donation
 from sponsors.models import Sponsorship
-from tickets.models import Order, Ticket
+from ticketing.models import PartnerSale
+from ticketing.services import LIVE
 
 
 @dataclass
@@ -63,19 +65,16 @@ class Report:
 
 def event_figures(event: Event) -> EventFigures:
     rsvps = RSVP.objects.filter(event=event)
-    tickets = Ticket.objects.filter(
-        ticket_type__event=event, is_void=False, order__status=Order.Status.PAID
-    )
-    revenue = Order.objects.filter(event=event, status=Order.Status.PAID).aggregate(
-        t=Sum("total_ugx")
-    )
+    sales = PartnerSale.objects.filter(link__event=event)
+    sold = sales.filter(status=PartnerSale.Status.PAID).aggregate(t=Sum("quantity"))
+    revenue = sales.filter(status__in=LIVE).aggregate(t=Sum("paid_ugx"))
     return EventFigures(
         event=event,
         page_views=views_for([event]),
         rsvps=rsvps.count(),
         rsvp_attended=rsvps.filter(attended=True).count(),
-        tickets_sold=tickets.count(),
-        tickets_checked_in=tickets.filter(checked_in_at__isnull=False).count(),
+        tickets_sold=sold["t"] or 0,
+        tickets_checked_in=0,
         ticket_revenue_ugx=revenue["t"] or 0,
     )
 

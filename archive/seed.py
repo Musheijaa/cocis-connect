@@ -70,9 +70,8 @@ NEWS = [
     (
         "finalists-dinner-2027",
         2,
-        "Dinner tickets: pay in installments",
-        "Single, Couple and Alumni tickets are on sale. Pay a deposit to hold your seat and clear "
-        "the balance before the deadline. Your e-ticket arrives once you have paid in full.",
+        "Dinner tickets",
+        "Tickets for the Dinner are sold on the Dinner page through our ticketing partner.",
     ),
     (
         "career-fair-2027",

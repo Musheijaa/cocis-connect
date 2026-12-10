@@ -1,4 +1,5 @@
-"""Never trust the browser; verify server-side; webhooks signed and idempotent."""
+"""Never trust the browser; verify server-side; webhooks signed and idempotent. Donations are
+the only thing paid online here (tickets are sold by the ticketing partner)."""
 
 from __future__ import annotations
 
@@ -10,13 +11,11 @@ from django.test import RequestFactory, override_settings
 from django.urls import reverse
 
 from core.models import AuditLog
-from payments.models import Payment
+from payments.models import Donation, Payment
 from payments.providers.base import VerifyResult
 from payments.providers.fake import FakeProvider
 from payments.providers.flutterwave import FlutterwaveProvider
 from payments.services import confirm_payment
-from tickets.models import Order, Ticket
-from tickets.tests.factories import make_ticket_type, order_for, paid_event
 
 pytestmark = pytest.mark.django_db
 
@@ -29,51 +28,60 @@ def fake_results():
 
 
 @pytest.fixture
-def order(organiser):
-    event = paid_event(organiser)
-    return order_for(
-        event, make_ticket_type(event, price_ugx=50_000), 2, provider="fake", online=True
+def donation(career_week):
+    return Donation.objects.create(
+        series=career_week,
+        name="Old Boy",
+        email="alum@example.com",
+        phone="0700000000",
+        amount_ugx=100_000,
+        provider="fake",
     )
 
 
-def ok(order, amount=None, currency="UGX", ref="FLW-1"):
+def ok(donation, amount=None, currency="UGX", ref="FLW-1"):
     return VerifyResult(
-        reference=order.reference,
+        reference=donation.reference,
         successful=True,
-        amount_ugx=order.total_ugx if amount is None else amount,
+        amount_ugx=donation.amount_ugx if amount is None else amount,
         currency=currency,
         provider_ref=ref,
         status="successful",
     )
 
 
-def test_return_url_ignores_the_browser_until_verified(client, order, fake_results):
-    url = reverse("payments:return", args=["fake"]) + f"?tx_ref={order.reference}&status=successful"
+def test_return_url_ignores_the_browser_until_verified(client, donation, fake_results):
+    url = (
+        reverse("payments:return", args=["fake"])
+        + f"?tx_ref={donation.reference}&status=successful"
+    )
     response = client.get(url)
-    assert response.url == order.get_absolute_url()
-    order.refresh_from_db()
-    assert (
-        order.status == Order.Status.PENDING
-    )  # the browser said "successful"; the provider didn't
-    fake_results[order.reference] = ok(order)
+    assert response.url == donation.get_absolute_url()
+    donation.refresh_from_db()
+    assert donation.status == Donation.Status.PENDING  # the browser said so; the provider didn't
+    fake_results[donation.reference] = ok(donation)
     client.get(url)
-    order.refresh_from_db()
-    assert order.status == Order.Status.PAID and order.tickets.count() == 2
+    donation.refresh_from_db()
+    assert donation.status == Donation.Status.PAID
 
 
-def test_amount_or_currency_mismatch_is_not_paid(order):
-    assert confirm_payment(ok(order, amount=1_000), provider="fake") == "mismatch"
-    assert confirm_payment(ok(order, currency="USD"), provider="fake") == "mismatch"
-    order.refresh_from_db()
-    assert order.status == Order.Status.PENDING
+def test_unknown_reference_on_return_is_404(client):
+    url = reverse("payments:return", args=["fake"]) + "?tx_ref=ORD-OLD123"
+    assert client.get(url).status_code == 404
+
+
+def test_amount_or_currency_mismatch_is_not_paid(donation):
+    assert confirm_payment(ok(donation, amount=1_000), provider="fake") == "mismatch"
+    assert confirm_payment(ok(donation, currency="USD"), provider="fake") == "mismatch"
+    donation.refresh_from_db()
+    assert donation.status == Donation.Status.PENDING
     assert AuditLog.objects.filter(action="payment.mismatch").count() == 2
 
 
-def test_verify_is_idempotent_no_double_tickets(order):
-    assert confirm_payment(ok(order), provider="fake") == "paid"
-    assert confirm_payment(ok(order), provider="fake") == "already_paid"
-    assert Ticket.objects.filter(order=order).count() == 2
-    assert AuditLog.objects.filter(action="order.paid").count() == 1
+def test_verify_is_idempotent_one_receipt(donation):
+    assert confirm_payment(ok(donation), provider="fake") == "paid"
+    assert confirm_payment(ok(donation), provider="fake") == "already_paid"
+    assert AuditLog.objects.filter(action="donation.paid").count() == 1
 
 
 def post_webhook(client, body, signature="ok"):
@@ -85,37 +93,17 @@ def post_webhook(client, body, signature="ok"):
     )
 
 
-def test_webhook_signature_and_replay(client, order, fake_results):
-    fake_results[order.reference] = ok(order)
-    assert (
-        post_webhook(client, {"id": 7, "tx_ref": order.reference}, signature="bad").status_code
-        == 401
-    )
-    order.refresh_from_db()
-    assert order.status == Order.Status.PENDING
-    assert post_webhook(client, {"id": 7, "tx_ref": order.reference}).json()["status"] == "paid"
-    assert (
-        post_webhook(client, {"id": 7, "tx_ref": order.reference}).json()["status"]
-        == "duplicate_event"
-    )
-    assert (
-        post_webhook(client, {"id": 8, "tx_ref": order.reference}).json()["status"]
-        == "already_paid"
-    )
-    assert Ticket.objects.filter(order=order).count() == 2
-    assert Payment.objects.filter(order=order).count() == 2
-
-
-def test_webhook_for_expired_order_is_honoured_and_flagged(order, fake_results):
-    from datetime import timedelta
-
-    from django.utils import timezone
-    from freezegun import freeze_time
-
-    with freeze_time(timezone.now() + timedelta(hours=1)):
-        assert confirm_payment(ok(order), provider="fake") == "paid"
-    entry = AuditLog.objects.get(action="order.paid")
-    assert entry.changes["after_hold_expired"] is True
+def test_webhook_signature_and_replay(client, donation, fake_results):
+    ref = donation.reference
+    fake_results[ref] = ok(donation)
+    assert post_webhook(client, {"id": 7, "tx_ref": ref}, signature="bad").status_code == 401
+    donation.refresh_from_db()
+    assert donation.status == Donation.Status.PENDING
+    assert post_webhook(client, {"id": 7, "tx_ref": ref}).json()["status"] == "paid"
+    assert post_webhook(client, {"id": 7, "tx_ref": ref}).json()["status"] == "duplicate_event"
+    assert post_webhook(client, {"id": 8, "tx_ref": ref}).json()["status"] == "already_paid"
+    assert Payment.objects.filter(donation=donation).count() == 2
+    assert AuditLog.objects.filter(action="donation.paid").count() == 1
 
 
 # --- Flutterwave adapter (no network: httpx.MockTransport) -----------------------------------
@@ -132,7 +120,7 @@ def flw(handler) -> FlutterwaveProvider:
 
 
 @override_settings(**FLW)
-def test_flutterwave_start_sends_ugx_and_returns_link(order):
+def test_flutterwave_start_sends_ugx_and_returns_link(donation):
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -143,39 +131,40 @@ def test_flutterwave_start_sends_ugx_and_returns_link(order):
             200, json={"status": "success", "data": {"link": "https://checkout.test/abc"}}
         )
 
-    result = flw(handler).start(order, "https://site.test/payments/return/flutterwave/")
+    result = flw(handler).start(donation, "https://site.test/payments/return/flutterwave/")
     assert result.redirect_url == "https://checkout.test/abc"
     assert seen["url"] == "https://flw.test/v3/payments" and seen["auth"] == "Bearer FLWSECK_TEST-x"
     assert seen["body"]["currency"] == "UGX" and seen["body"]["amount"] == 100_000
-    assert seen["body"]["tx_ref"] == order.reference
+    assert seen["body"]["tx_ref"] == donation.reference
     assert "mobilemoneyuganda" in seen["body"]["payment_options"]
 
 
+def _flw_data(donation, status="successful"):
+    return {
+        "status": "success",
+        "data": {
+            "id": 991,
+            "tx_ref": donation.reference,
+            "status": status,
+            "amount": 100000,
+            "currency": "UGX",
+        },
+    }
+
+
 @override_settings(**FLW)
-def test_flutterwave_verify_and_signed_webhook(rf: RequestFactory, order):
+def test_flutterwave_verify_and_signed_webhook(rf: RequestFactory, donation):
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.params["tx_ref"] == order.reference
-        return httpx.Response(
-            200,
-            json={
-                "status": "success",
-                "data": {
-                    "id": 991,
-                    "tx_ref": order.reference,
-                    "status": "successful",
-                    "amount": 100000,
-                    "currency": "UGX",
-                },
-            },
-        )
+        assert request.url.params["tx_ref"] == donation.reference
+        return httpx.Response(200, json=_flw_data(donation))
 
     provider = flw(handler)
-    result = provider.verify(order.reference)
+    result = provider.verify(donation.reference)
     assert result.successful and result.amount_ugx == 100_000 and result.provider_ref == "991"
     body = json.dumps(
         {
             "event": "charge.completed",
-            "data": {"id": 991, "tx_ref": order.reference, "status": "successful", "amount": 1},
+            "data": {"id": 991, "tx_ref": donation.reference, "status": "successful", "amount": 1},
         }
     )
     unsigned = rf.post("/", body, content_type="application/json")
@@ -189,23 +178,9 @@ def test_flutterwave_verify_and_signed_webhook(rf: RequestFactory, order):
 
 
 @override_settings(**FLW)
-def test_flutterwave_failed_verify(order):
-    provider = flw(
-        lambda r: httpx.Response(
-            200,
-            json={
-                "status": "success",
-                "data": {
-                    "id": 1,
-                    "tx_ref": order.reference,
-                    "status": "failed",
-                    "amount": 100000,
-                    "currency": "UGX",
-                },
-            },
-        )
-    )
+def test_flutterwave_failed_verify(donation):
+    provider = flw(lambda r: httpx.Response(200, json=_flw_data(donation, "failed")))
     assert (
-        confirm_payment(provider.verify(order.reference), provider="flutterwave")
+        confirm_payment(provider.verify(donation.reference), provider="flutterwave")
         == "not_successful"
     )

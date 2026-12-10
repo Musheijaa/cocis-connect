@@ -3,7 +3,7 @@
 # On a plain server, use crontab instead (see docs/HANDOVER.md).
 while true; do
   python manage.py send_outbox || true
-  for cmd in send_reminders expire_orders; do
+  for cmd in send_reminders; do
     if python manage.py help "$cmd" >/dev/null 2>&1; then
       python manage.py "$cmd" || true
     fi

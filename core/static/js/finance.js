@@ -1,12 +1,12 @@
-// Record payment: show only the field for what the payment is for (order, donation or
-// sponsorship). Without JavaScript all three show and the server picks the right one.
+// Record payment: show only the field for what the payment is for (donation or
+// sponsorship). Without JavaScript both show and the server picks the right one.
 (function () {
   var form = document.querySelector("[data-paid-for-form]");
   if (!form) return;
-  var map = { order: "order_ref", donation: "donation_ref", sponsorship: "sponsorship" };
+  var map = { donation: "donation_ref", sponsorship: "sponsorship" };
   function sync() {
     var checked = form.querySelector('input[name="paid_for"]:checked');
-    var want = checked ? map[checked.value] : "order_ref";
+    var want = checked ? map[checked.value] : "donation_ref";
     Object.keys(map).forEach(function (k) {
       var box = form.querySelector('[data-field="' + map[k] + '"]');
       if (box) box.hidden = map[k] !== want;

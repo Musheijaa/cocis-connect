@@ -1,4 +1,4 @@
-"""Provider registry. PAYMENT_PROVIDER in .env picks the provider for new orders."""
+"""Provider registry. PAYMENT_PROVIDER in .env picks the provider for new donations."""
 
 from __future__ import annotations
 

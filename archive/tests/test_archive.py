@@ -22,8 +22,7 @@ from football.models import Tournament
 from payments.models import Donation
 from programme.models import AwardCategory, Nominee, Project
 from sponsors.tests.test_sponsors import sponsorship, tiers  # noqa: F401
-from tickets.services import check_in, mark_order_paid
-from tickets.tests.factories import make_ticket_type, order_for, paid_event
+from ticketing.tests.factories import paid_event, sale
 
 pytestmark = pytest.mark.django_db
 AGO = timedelta(days=-30)
@@ -162,10 +161,8 @@ def test_record_view_creates_then_increments(organiser):
 def busy_series(organiser, treasurer, tiers):  # noqa: F811
     series = EventSeries.objects.create(name="Week 2027", slug="week-2027", year=2027)
     event = paid_event(organiser, title="Gala", series=series)
-    tt = make_ticket_type(event, price_ugx=40_000)
-    order = order_for(event, tt, 3)
-    mark_order_paid(order, actor=treasurer, reason="cash")
-    check_in(event, order.tickets.first().code, organiser)
+    sale(event, quantity=3, price_ugx=40_000)  # reported by the ticketing partner
+    sale(event, quantity=1, price_ugx=40_000, status="refunded")  # not counted
     talk = make_event(organiser, title="Talk", series=series)
     RSVP.objects.create(event=talk, name="A", email="a@example.com", attended=True)
     RSVP.objects.create(event=talk, name="B", email="b@example.com")
@@ -197,7 +194,8 @@ def test_impact_series_report_totals(client, busy_series, approver):
     from archive.impact import series_report
 
     r = series_report(series)
-    assert (r.page_views, r.rsvps, r.tickets_sold, r.check_ins) == (12, 2, 3, 2)
+    # Check-ins are RSVP attendance only: the partner runs the door for ticket holders.
+    assert (r.page_views, r.rsvps, r.tickets_sold, r.check_ins) == (12, 2, 3, 1)
     assert (r.ticket_revenue_ugx, r.donations_count, r.donations_ugx) == (120_000, 1, 20_000)
     assert [s.sponsor.name for s in r.sponsors] == ["Kivu Cloud"]
     assert "UGX 120,000" in html and "Kivu Cloud" in html and "a@example.com" not in html

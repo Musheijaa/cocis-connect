@@ -181,16 +181,11 @@ class SiteSettings(TimeStampedModel):
     donation_minimum_ugx = models.PositiveBigIntegerField(
         default=5000, validators=[MinValueValidator(1)]
     )
-    gateway_order_hold_minutes = models.PositiveIntegerField(
-        default=15, help_text="How long a pending online order reserves its tickets."
-    )
-    manual_order_hold_hours = models.PositiveIntegerField(
-        default=72, help_text="How long a pending manual-payment order reserves its tickets."
-    )
     manual_payment_instructions = models.TextField(
-        default="Pay the order total by Mobile Money or bank transfer to the committee "
-        "treasurer, quoting your order reference. Your tickets are emailed once the "
-        "treasurer confirms payment.",
+        default="Send your donation by Mobile Money or bank transfer to the committee "
+        "treasurer, quoting your donation reference. Your receipt is emailed once the "
+        "treasurer confirms the money has arrived.",
+        help_text="Shown to donors when online payment is off.",
     )
 
     class Meta:

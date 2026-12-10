@@ -30,43 +30,6 @@ def _sum(qs, field: str) -> int:
     return qs.aggregate(t=Sum(field))["t"] or 0
 
 
-def money_in_by_day(now: datetime, event: Any = None, days: int = CHART_DAYS) -> list[Day]:
-    """Money received per day (EAT): orders paid online and every offline payment the Treasurer
-    recorded (installments and roster contributions included); with no event, donations too.
-    Never counts one payment twice."""
-    from django.db.models import Q
-
-    from payments.models import Donation, OfflinePayment
-    from tickets.models import Order
-
-    today = timezone.localtime(now, EAT).date()
-    start = today - timedelta(days=days - 1)
-    since = datetime.combine(start, datetime.min.time(), EAT)
-    totals = {start + timedelta(days=i): 0 for i in range(days)}
-    orders = Order.objects.filter(status=Order.Status.PAID, paid_at__gte=since).exclude(
-        provider__in=("manual", "free")
-    )
-    offline = OfflinePayment.objects.counted().filter(created_at__gte=since)
-    rows: list[tuple[datetime, int]] = []
-    if event is not None:
-        orders = orders.filter(event=event)
-        offline = offline.filter(Q(order__event=event) | Q(roster_entry__event=event))
-    else:
-        rows += (
-            Donation.objects.filter(status=Donation.Status.PAID, paid_at__gte=since)
-            .exclude(provider="manual")
-            .values_list("paid_at", "amount_ugx")
-        )
-    rows += orders.values_list("paid_at", "total_ugx")
-    rows += offline.values_list("created_at", "amount_ugx")
-    for at, amount in rows:
-        d = timezone.localtime(at, EAT).date()
-        if d in totals:
-            totals[d] += amount
-    peak = max(totals.values()) or 1
-    return [Day(d, a, round(a * 100 / peak)) for d, a in totals.items()]
-
-
 def the_dinner() -> Any:
     """The Dinner the Treasurer looks after: the featured series' Dinner, else the latest Career
     Week with one, else the next event with a contribution target."""
@@ -85,55 +48,42 @@ def the_dinner() -> Any:
 
 
 def dinner_block(now: datetime) -> dict[str, Any] | None:
-    """The Treasurer's overview: money and seats for the Dinner only (user decision)."""
-    from payments.models import OfflinePayment
-    from tickets.contributions import summary
-    from tickets.models import Order, PaymentNotice, Ticket, TicketType
+    """The Treasurer's overview: the Dinner only (user decision). Tickets are sold by the
+    ticketing partner, so the figures come from the sales they report to us."""
+    from ticketing.models import PartnerSale
+    from ticketing.services import LIVE, summary
 
     event = the_dinner()
     if event is None:
         return None
-    orders = Order.objects.filter(event=event)
-    paid = orders.filter(status=Order.Status.PAID)
-    installments = orders.filter(
-        pay_in_installments=True, status=Order.Status.PENDING, deposit_paid_at__isnull=False
-    )
-    received = OfflinePayment.objects.counted().filter(order__in=installments).total()
-    tickets = Ticket.objects.filter(ticket_type__event=event, is_void=False, order__status="paid")
-    types = []
-    for tt in TicketType.objects.filter(event=event).order_by("price_ugx"):
-        sold = tickets.filter(ticket_type=tt).count()
-        types.append(
-            {
-                "type": tt,
-                "sold": sold,
-                "left": None if tt.quantity_total is None else max(tt.quantity_total - sold, 0),
-            }
-        )
-    contrib = summary(event) if event.contribution_target_ugx else None
-    chart = money_in_by_day(now, event)
+    link = getattr(event, "ticketing", None)  # None until the partner is connected
     days_to_go = (
         timezone.localtime(event.starts_at, EAT).date() - timezone.localtime(now, EAT).date()
     ).days
+    types: list[dict[str, Any]] = []
+    if link is not None:
+        rows = (
+            PartnerSale.objects.filter(link=link, status__in=LIVE)
+            .values("ticket_type")
+            .annotate(
+                qty=Sum("quantity"),
+                paid=Sum("paid_ugx"),
+                total=Sum("total_ugx"),
+            )
+            .order_by("ticket_type")
+        )
+        types = [
+            {"name": r["ticket_type"] or "Ticket", "qty": r["qty"], "paid": r["paid"],
+             "owed": r["total"] - r["paid"]}  # fmt: skip
+            for r in rows
+        ]
     return {
         "event": event,
         "days_to_go": days_to_go,
-        "notices": PaymentNotice.objects.filter(
-            order__event=event, status=PaymentNotice.Status.PENDING
-        ).count(),
-        "tickets_paid": _sum(paid, "total_ugx"),
-        "seats": tickets.count(),
-        "checked_in": tickets.filter(checked_in_at__isnull=False).count(),
-        "installments_received": received,
-        "installments_outstanding": _sum(installments, "total_ugx") - received,
-        "installment_orders": installments.count(),
-        "manual_waiting": orders.filter(
-            status=Order.Status.PENDING, provider="manual", deposit_paid_at__isnull=True
-        ).count(),
+        "link": link,
+        "connected": bool(link and (link.embed_ready or link.link_url)),
+        "s": summary(link) if link else None,
         "types": types,
-        "contrib": contrib,
-        "chart": chart,
-        "chart_total": sum(d.amount for d in chart),
     }
 
 
@@ -143,7 +93,7 @@ def site_block(now: datetime) -> dict[str, Any]:
     from events.models import RSVP, Event
     from football.models import Match, Tournament
     from sponsors.models import Sponsor, SponsorEnquiry
-    from tickets.models import Ticket
+    from ticketing.models import PartnerSale
 
     week_ago = timezone.localtime(now, EAT).date() - timedelta(days=6)
     counts = dict(Event.objects.values_list("status").annotate(n=Count("pk")))
@@ -189,7 +139,7 @@ def site_block(now: datetime) -> dict[str, Any]:
             for t in top
         ],
         "rsvps": RSVP.objects.count(),
-        "tickets": Ticket.objects.filter(is_void=False, order__status="paid").count(),
+        "tickets": _sum(PartnerSale.objects.filter(status=PartnerSale.Status.PAID), "quantity"),
         "sponsors": Sponsor.objects.count(),
         "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
         "football": football,
@@ -197,21 +147,18 @@ def site_block(now: datetime) -> dict[str, Any]:
 
 
 def _event_rows(events, user: Any = None) -> list[dict[str, Any]]:
-    from tickets.models import Ticket
-    from tickets.permissions import can_check_in
+    from ticketing.models import PartnerSale
 
     rows = []
-    for e in events.annotate(
-        rsvp_count=Count("rsvps", distinct=True),
-    ):
-        tickets = Ticket.objects.filter(ticket_type__event=e, is_void=False, order__status="paid")
+    for e in events.annotate(rsvp_count=Count("rsvps", distinct=True)):
         rows.append(
             {
                 "event": e,
                 "rsvps": e.rsvp_count,
-                "tickets": tickets.count(),
-                "checked_in": tickets.filter(checked_in_at__isnull=False).count(),
-                "can_check_in": user is not None and can_check_in(user, e),
+                "tickets": _sum(
+                    PartnerSale.objects.filter(link__event=e, status=PartnerSale.Status.PAID),
+                    "quantity",
+                ),
             }
         )
     return rows

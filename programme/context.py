@@ -40,18 +40,26 @@ def subnav(series: EventSeries) -> list[NavItem]:
 
 
 def next_ticketed_event(series: EventSeries, now: datetime) -> Event | None:
-    """CW-06: 'Buy ticket' goes to the next event of the series with tickets on sale."""
-    candidates = (
+    """CW-06: 'Buy ticket' goes to the next event of the series whose tickets the ticketing
+    partner sells (a connected embed or ticket page). We sell no tickets ourselves."""
+    from django.db.models import Q
+
+    return (
         series.public_events()
         .not_ended(now)
-        .filter(ticket_types__sales_start__lte=now, ticket_types__sales_end__gt=now)
-        .distinct()
+        .filter(ticketing__isnull=False)
+        .exclude(Q(ticketing__embed_url="") & Q(ticketing__link_url=""))
         .order_by("starts_at")
+        .first()
     )
-    for event in candidates:
-        if any(t.on_sale(now) for t in event.ticket_types.all()):
-            return event
-    return None
+
+
+def ticket_url(event: Event) -> str:
+    """Where the partner's ticket module sits for this event: the Dinner page or the event page."""
+    series = event.series
+    if series is not None and series.dinner_event_id == event.pk:
+        return reverse("programme:dinner", args=[series.slug]) + "#tickets"
+    return event.get_absolute_url() + "#tickets"
 
 
 def action_bar(series: EventSeries, now: datetime) -> list[Action]:
@@ -59,9 +67,7 @@ def action_bar(series: EventSeries, now: datetime) -> list[Action]:
     actions = []
     ticketed = next_ticketed_event(series, now)
     if ticketed is not None:
-        actions.append(
-            Action("ticket", "Buy ticket", reverse("tickets:buy", args=[ticketed.slug]), True)
-        )
+        actions.append(Action("ticket", "Buy ticket", ticket_url(ticketed), True))
     actions += [
         Action("donate", "Donate", reverse("programme:donate", args=[series.slug])),
         Action("exhibit", "Exhibit", involved + "#exhibit"),

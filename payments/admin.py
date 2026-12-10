@@ -1,8 +1,19 @@
 from django.contrib import admin
 
-from tickets.admin import ReadOnlyAdmin
-
 from .models import Donation, OfflinePayment, Payment
+
+
+class ReadOnlyAdmin(admin.ModelAdmin):
+    """Money records are changed only through the Treasurer pages, which audit every change."""
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        return False
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        return False
 
 
 @admin.register(Payment)
@@ -10,7 +21,6 @@ class PaymentAdmin(ReadOnlyAdmin):
     list_display = (
         "provider",
         "provider_ref",
-        "order",
         "donation",
         "status",
         "amount_ugx",
@@ -24,9 +34,8 @@ class OfflinePaymentAdmin(ReadOnlyAdmin):
     list_display = (
         "amount_ugx",
         "method",
-        "order",
         "donation",
-        "roster_entry",
+        "sponsorship",
         "recorded_by",
         "created_at",
     )

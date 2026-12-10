@@ -84,7 +84,6 @@ def seeded():
 
 def public_pages() -> list[str]:
     cw = EventSeries.objects.get(kind=EventSeries.Kind.CAREER_WEEK)
-    fair = cw.fair_event
     pages = [
         "/",
         "/events/",
@@ -104,7 +103,6 @@ def public_pages() -> list[str]:
         f"/{cw.slug}/dinner/",
         f"/{cw.slug}/get-involved/",
         f"/{cw.slug}/donate/",
-        f"/events/{fair.slug}/tickets/",
     ]
     pages += [e.get_absolute_url() for e in Event.objects.published()]
     pages += [p.get_absolute_url() for p in Project.objects.accepted()[:2]]

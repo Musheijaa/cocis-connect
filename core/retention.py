@@ -62,18 +62,15 @@ def _querysets(cutoff_dt: datetime, enquiry_dt: datetime) -> dict:
     from events.models import RSVP, ReminderSent
     from payments.models import Donation, Payment
     from sponsors.models import SponsorEnquiry
-    from tickets.models import ContributionRoster, Order, ReminderLog, Ticket
+    from ticketing.models import PartnerSale
 
     anon = f"@{ANON_DOMAIN}"
     return {
-        "orders": Order.objects.filter(event__ends_at__lte=cutoff_dt).exclude(email__endswith=anon),
-        "tickets": Ticket.objects.filter(ticket_type__event__ends_at__lte=cutoff_dt).exclude(
-            holder_name=REMOVED
+        # Ticket buyers reported by the ticketing partner: same rule as RSVPs.
+        "ticket_sales": PartnerSale.objects.filter(link__event__ends_at__lte=cutoff_dt).exclude(
+            buyer_name=REMOVED
         ),
         "rsvps": RSVP.objects.filter(event__ends_at__lte=cutoff_dt).exclude(email__endswith=anon),
-        "roster": ContributionRoster.objects.filter(event__ends_at__lte=cutoff_dt).exclude(
-            full_name=REMOVED
-        ),
         "donations": Donation.objects.filter(created_at__lte=cutoff_dt).exclude(
             email__endswith=anon
         ),
@@ -81,9 +78,6 @@ def _querysets(cutoff_dt: datetime, enquiry_dt: datetime) -> dict:
             raw_payload={}
         ),
         "reminder_log": ReminderSent.objects.filter(event__ends_at__lte=cutoff_dt),
-        "installment_reminder_log": ReminderLog.objects.filter(
-            order__event__ends_at__lte=cutoff_dt
-        ),
         "enquiries": SponsorEnquiry.objects.filter(created_at__lte=enquiry_dt),
     }
 
@@ -103,20 +97,13 @@ def purge_personal_data(
     if not apply or report.total == 0:
         return report
     with transaction.atomic():
-        for order in qs["orders"].only("pk"):
-            type(order).objects.filter(pk=order.pk).update(
-                buyer_name=REMOVED,
-                email=f"order-{order.pk}@{ANON_DOMAIN}",
-                phone="",
-                status_note="",
-            )
-            order.lines.update(holder_name=REMOVED, guest_name="", reg_number="")
-        qs["tickets"].update(holder_name=REMOVED, guest_name="", reg_number="")
+        qs["ticket_sales"].update(
+            buyer_name=REMOVED, buyer_email="", buyer_phone="", reg_number="", raw={}
+        )
         for rsvp in qs["rsvps"].only("pk"):
             type(rsvp).objects.filter(pk=rsvp.pk).update(
                 name=REMOVED, email=f"rsvp-{rsvp.pk}@{ANON_DOMAIN}", reg_number="", user=None
             )
-        qs["roster"].update(full_name=REMOVED, reg_number="", email="")
         for donation in qs["donations"].only("pk"):
             type(donation).objects.filter(pk=donation.pk).update(
                 name="",
@@ -127,7 +114,6 @@ def purge_personal_data(
             )
         qs["payment_payloads"].update(raw_payload={})
         qs["reminder_log"].delete()
-        qs["installment_reminder_log"].delete()
         qs["enquiries"].delete()
         audit(
             actor,

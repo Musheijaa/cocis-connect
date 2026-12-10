@@ -8,7 +8,6 @@ import pytest
 from core.models import SiteSettings
 from events.models import Event, EventSeries
 from events.tests.factories import make_event
-from tickets.models import TicketType
 
 EAT = ZoneInfo("Africa/Kampala")
 FAIR_START = datetime(2027, 3, 18, 9, tzinfo=EAT)
@@ -50,25 +49,6 @@ def career_week(db, organiser):
     )
     series.fair_event, series.dinner_event = fair, dinner
     series.save()
-    TicketType.objects.create(
-        event=dinner,
-        name="Finalist",
-        price_ugx=0,
-        sales_start=SALES_START,
-        sales_end=DINNER_END,
-        max_per_order=1,
-        requires_reg_number=True,
-        counts_toward_contribution=True,
-    )
-    TicketType.objects.create(
-        event=dinner,
-        name="Guest",
-        price_ugx=0,
-        quantity_total=100,
-        sales_start=SALES_START,
-        sales_end=DINNER_END,
-        max_per_order=4,
-    )
     settings_obj = SiteSettings.load()
     settings_obj.featured_series = series
     settings_obj.save()

@@ -10,7 +10,7 @@
 
   <section id="ticket" class="card scroll-mt-24" aria-labelledby="ticket-h">
     <h2 id="ticket-h" class="text-xl">Buy a ticket</h2>
-    <p class="mt-2 text-slate-700">Finalists and guests buy tickets for {% if dinner %}the {{ dinner.title }}{% else %}the Dinner{% endif %}. Finalist tickets count towards the class contribution.</p>
+    <p class="mt-2 text-slate-700">Finalists and guests buy tickets for {% if dinner %}the {{ dinner.title }}{% else %}the Dinner{% endif %} through our ticketing partner, on the Dinner page. Finalist tickets count towards the class contribution.</p>
     {% for action in actions %}{% if action.key == "ticket" %}<p class="mt-3"><a class="btn btn-primary" href="{{ action.url }}">Buy a ticket</a></p>{% endif %}{% endfor %}
   </section>
 

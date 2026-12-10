@@ -1,4 +1,6 @@
-"""Confirm payments from providers and record offline payments. Idempotent throughout."""
+"""Confirm donation payments from providers and record offline payments (donations and
+sponsorships). Ticket money is handled by the ticketing partner (ticketing app), not here.
+Idempotent throughout."""
 
 from __future__ import annotations
 
@@ -9,17 +11,17 @@ from django.utils import timezone
 
 from core.audit import audit
 from core.emails import queue_email
-from tickets.models import ContributionRoster, Order
-from tickets.services import PurchaseError, mark_order_paid
 
 from .models import Donation, OfflinePayment, Payment
 from .providers.base import VerifyResult
 
 
-def _payable(reference: str) -> Order | Donation | None:
-    if reference.startswith("D-"):
-        return Donation.objects.filter(reference=reference).first()
-    return Order.objects.filter(reference=reference).first()
+class PurchaseError(Exception):
+    """A payment can't be taken or recorded; the message is shown to the user."""
+
+
+def _payable(reference: str) -> Donation | None:
+    return Donation.objects.filter(reference=reference).first()
 
 
 def confirm_payment(result: VerifyResult, *, provider: str, event_id: str = "") -> str:
@@ -32,8 +34,7 @@ def confirm_payment(result: VerifyResult, *, provider: str, event_id: str = "") 
                 provider=provider,
                 provider_ref=result.provider_ref,
                 provider_event_id=event_id or None,
-                order=payable if isinstance(payable, Order) else None,
-                donation=payable if isinstance(payable, Donation) else None,
+                donation=payable,
                 status=result.status or ("successful" if result.successful else "failed"),
                 amount_ugx=max(result.amount_ugx, 0),
                 currency=result.currency[:3],
@@ -57,14 +58,9 @@ def confirm_payment(result: VerifyResult, *, provider: str, event_id: str = "") 
             },
         )
         return "mismatch"
-    if isinstance(payable, Order):
-        changed = mark_order_paid(
-            payable, actor=None, reason=f"verified by {provider}", provider_ref=result.provider_ref
-        )
-    else:
-        changed = mark_donation_paid(
-            payable, actor=None, reason=f"verified by {provider}", provider_ref=result.provider_ref
-        )
+    changed = mark_donation_paid(
+        payable, actor=None, reason=f"verified by {provider}", provider_ref=result.provider_ref
+    )
     return "paid" if changed else "already_paid"
 
 
@@ -126,21 +122,8 @@ def _second_approver_emails(recorder: Any) -> list[str]:
     return sorted(set(approvers.values_list("email", flat=True)))
 
 
-def order_balance(order: Order) -> int:
-    return max(order.total_ugx - order.offline_payments.counted().total(), 0)
-
-
-def order_minimum(order: Order) -> int:
-    """Smallest part-payment for an order: each ticket's minimum installment, added up."""
-    return sum(
-        line.ticket_type.min_installment_ugx for line in order.lines.select_related("ticket_type")
-    )
-
-
 def _remaining(payment: OfflinePayment) -> int | None:
     """How much is still owed on the payment's target (None = no limit)."""
-    if payment.order_id:
-        return order_balance(payment.order)
     if payment.donation_id:
         return max(
             payment.donation.amount_ugx - payment.donation.offline_payments.counted().total(), 0
@@ -163,13 +146,6 @@ def _check_amount(payment: OfflinePayment) -> None:
                 f"UGX {amount:,} is more than the UGX {remaining:,} still owed. "
                 "Record the balance only."
             )
-    if payment.order_id:
-        minimum = order_minimum(payment.order)
-        if amount < minimum and amount != remaining:
-            raise PaymentRuleError(
-                f"The smallest part-payment for this order is UGX {minimum:,}, unless the "
-                "payment clears the balance."
-            )
 
 
 @transaction.atomic
@@ -179,17 +155,13 @@ def record_offline_payment(
     amount_ugx: int,
     method: str,
     note: str = "",
-    order: Order | None = None,
     donation: Donation | None = None,
-    roster_entry: ContributionRoster | None = None,
     sponsorship: Any = None,
     reference: str = "",
     received_on: Any = None,
-    allow_oversell: bool = False,
 ) -> OfflinePayment:
-    """Treasurer records money received by hand. It counts exactly like an online payment: the
-    balance, reveal stage, receipt and contribution total update, and the full ticket is issued
-    when nothing is left to pay. Above SiteSettings.second_approval_threshold_ugx it waits for a
+    """Treasurer records money received by hand for a donation or a sponsorship. It counts
+    exactly like an online payment. Above SiteSettings.second_approval_threshold_ugx it waits for a
     second Treasurer or the Super-admin (approve_offline_payment) before it counts."""
     from core.models import SiteSettings
 
@@ -197,22 +169,12 @@ def record_offline_payment(
     received_on = received_on or today
     if received_on > today:
         raise PaymentRuleError("The date received can't be in the future.")
-    if order is not None:
-        order = Order.objects.select_for_update().get(pk=order.pk)
-        if order.status in (Order.Status.PAID, Order.Status.REFUNDED):
-            raise PurchaseError(
-                f"Order {order.reference} is already {order.get_status_display().lower()}."
-            )
-        if (order.status == Order.Status.CANCELLED or order.is_expired) and not allow_oversell:
-            _check_stock_for_late_order(order)
     if donation is not None:
         donation = Donation.objects.select_for_update().get(pk=donation.pk)
     if sponsorship is not None:
         sponsorship = type(sponsorship).objects.select_for_update().get(pk=sponsorship.pk)
     payment = OfflinePayment(
-        order=order,
         donation=donation,
-        roster_entry=roster_entry,
         sponsorship=sponsorship,
         amount_ugx=amount_ugx,
         method=method,
@@ -220,7 +182,6 @@ def record_offline_payment(
         received_on=received_on,
         note=note,
         recorded_by=actor,
-        event=order.event if order else (roster_entry.event if roster_entry else None),
     )
     payment.full_clean()
     _check_amount(payment)
@@ -250,13 +211,9 @@ def record_offline_payment(
 
 
 def _target_label(payment: OfflinePayment) -> str:
-    if payment.order_id:
-        return payment.order.reference
     if payment.donation_id:
         return payment.donation.reference
-    if payment.sponsorship_id:
-        return f"sponsorship {payment.sponsorship}"
-    return str(payment.roster_entry)
+    return f"sponsorship {payment.sponsorship}"
 
 
 def _ask_for_second_approval(payment: OfflinePayment) -> None:
@@ -296,12 +253,6 @@ def approve_offline_payment(payment: OfflinePayment, actor: Any) -> OfflinePayme
         raise PaymentRuleError("This payment isn't waiting for approval.")
     if not can_second_approve(actor, payment):
         raise PaymentRuleError("A different Treasurer or the Super-admin must approve this.")
-    if payment.order_id:
-        order = Order.objects.select_for_update().get(pk=payment.order_id)
-        if order.status in (Order.Status.PAID, Order.Status.REFUNDED):
-            raise PaymentRuleError(
-                f"Order {order.reference} is already {order.get_status_display().lower()}."
-            )
     _check_amount(payment)  # the balance may have changed since it was recorded
     payment.status = OfflinePayment.Status.COUNTED
     payment.approved_by = actor
@@ -320,7 +271,7 @@ def approve_offline_payment(payment: OfflinePayment, actor: Any) -> OfflinePayme
 @transaction.atomic
 def reverse_offline_payment(payment: OfflinePayment, actor: Any, reason: str) -> OfflinePayment:
     """A correction: a new reversing entry with a reason; the original stops counting. Payments
-    are never deleted. A fully paid order or donation is refunded instead (tickets voided)."""
+    are never deleted."""
     reason = (reason or "").strip()
     if not reason:
         raise PaymentRuleError("Give a reason for the correction.")
@@ -330,22 +281,12 @@ def reverse_offline_payment(payment: OfflinePayment, actor: Any, reason: str) ->
         OfflinePayment.Status.PENDING_APPROVAL,
     ):
         raise PaymentRuleError("This payment has already been reversed.")
-    if payment.order_id:
-        order = Order.objects.select_for_update().get(pk=payment.order_id)
-        if order.status == Order.Status.PAID:
-            raise PaymentRuleError(
-                f"Order {order.reference} is fully paid and its tickets are issued: refund the "
-                "order instead."
-            )
     if payment.donation_id and payment.donation.status == Donation.Status.PAID:
         raise PaymentRuleError("This donation is marked received: it can't be reversed here.")
     old = payment.status
     reversal = OfflinePayment.objects.create(
-        order_id=payment.order_id,
         donation_id=payment.donation_id,
-        roster_entry_id=payment.roster_entry_id,
         sponsorship_id=payment.sponsorship_id,
-        event_id=payment.event_id,
         amount_ugx=payment.amount_ugx,
         method=payment.method,
         reference=payment.reference,
@@ -370,13 +311,6 @@ def reverse_offline_payment(payment: OfflinePayment, actor: Any, reason: str) ->
 
 
 def _after_reversal(payment: OfflinePayment, actor: Any) -> None:
-    if payment.order_id:
-        order = Order.objects.get(pk=payment.order_id)
-        received = order.offline_payments.counted().total()
-        if order.deposit_paid_at and received < order.deposit_ugx:
-            order.deposit_paid_at = None
-            order.save(update_fields=["deposit_paid_at", "updated_at"])
-            audit(actor, "order.deposit_withdrawn", order, changes={"received_ugx": received})
     if payment.sponsorship_id:
         _sync_sponsorship(payment.sponsorship, actor)
 
@@ -410,75 +344,9 @@ def _sync_sponsorship(sponsorship: Any, actor: Any) -> None:
 def _apply(payment: OfflinePayment, actor: Any) -> None:
     """Effects of a payment that now counts (same as an online payment)."""
     method = payment.method
-    if payment.order_id:
-        order = Order.objects.get(pk=payment.order_id)
-        received = order.offline_payments.counted().total()
-        if received >= order.total_ugx:
-            mark_order_paid(order, actor=actor, reason=f"offline payment ({method})")
-        elif order.pay_in_installments:
-            _installment_received(order, received, actor)
-        else:
-            queue_email(
-                order.email,
-                f"Payment received: {order.event.title} ({order.reference})",
-                "payments/emails/part_payment_received",
-                {
-                    "order": order,
-                    "payment": payment,
-                    "received": received,
-                    "balance": order.total_ugx - received,
-                },
-            )
     if payment.donation_id:
         donation = payment.donation
         if donation.offline_payments.counted().total() >= donation.amount_ugx:
             mark_donation_paid(donation, actor=actor, reason=f"offline payment ({method})")
     if payment.sponsorship_id:
         _sync_sponsorship(payment.sponsorship, actor)
-
-
-def _installment_received(order: Order, received: int, actor: Any) -> None:
-    """Part payment on an installment order: hold the seat once the deposit is in, and tell the
-    buyer what is left to pay."""
-    from django.utils import timezone
-
-    from tickets.installments import reveal
-
-    first_hold = order.deposit_paid_at is None and received >= order.deposit_ugx
-    if first_hold:
-        order.deposit_paid_at = timezone.now()
-        order.save(update_fields=["deposit_paid_at", "updated_at"])
-        audit(
-            actor,
-            "order.deposit_received",
-            order,
-            changes={"received_ugx": received, "deposit_ugx": order.deposit_ugx},
-        )
-    queue_email(
-        order.email,
-        f"Payment received: {order.event.title} ({order.reference})",
-        "tickets/emails/installment_received",
-        {
-            "order": order,
-            "received": received,
-            "balance": order.total_ugx - received,
-            "seat_held": order.deposit_paid_at is not None,
-            "reveal": reveal(order, received),
-        },
-    )
-
-
-def _check_stock_for_late_order(order: Order) -> None:
-    """PLAN.md Q3: an expired manual order can still be paid if stock remains."""
-    now = timezone.now()
-    needed: dict[int, int] = {}
-    for line in order.lines.all():
-        needed[line.ticket_type_id] = needed.get(line.ticket_type_id, 0) + 1
-    for line in order.lines.select_related("ticket_type").distinct():
-        tt = line.ticket_type
-        remaining = tt.remaining(now)
-        if remaining is not None and remaining < needed[tt.pk]:
-            raise PurchaseError(
-                f"This order's hold expired and only {remaining} {tt.name} ticket(s) remain. "
-                "Tick 'issue anyway' to confirm you accept the oversell."
-            )

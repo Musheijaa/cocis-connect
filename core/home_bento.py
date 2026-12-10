@@ -43,27 +43,15 @@ def _card_image(obj: Any) -> CardImage | None:
 
 
 def dinner_tickets(series, now: datetime) -> dict | None:
+    """The Dinner tickets tile: shown once the ticketing partner's module is connected."""
     if series is None:
         return None
-    from programme.context import next_ticketed_event
-    from tickets.services import types_on_sale
+    from programme.context import next_ticketed_event, ticket_url
 
     event = next_ticketed_event(series, now)
     if event is None:
         return None
-    types = [t for t in types_on_sale(event, now) if t.price_ugx]
-    if not types:
-        return None
-    installments = any(t.allows_installments for t in types)
-    # The card advertises installments, so it shows the installments flyer when there is one
-    # (user request, Dec 2026); otherwise the event's face (first flyer or cover).
-    flyer = event.flyers.filter(label__iexact="installments").first() if installments else None
-    return {
-        "event": event,
-        "types": sorted(types, key=lambda t: t.price_ugx),
-        "installments": installments,
-        "image": _card_image(flyer) or _card_image(event.face),
-    }
+    return {"event": event, "url": ticket_url(event), "image": _card_image(event.face)}
 
 
 def next_match(now: datetime) -> dict | None:

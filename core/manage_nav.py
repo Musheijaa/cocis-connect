@@ -47,7 +47,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     from events.models import Event, EventSeries
     from programme.permissions import can_manage_dinner, can_manage_fair
     from sponsors.models import SponsorEnquiry
-    from tickets.models import PaymentNotice
 
     user: Any = request.user
     organiser = has_role(user, Role.ORGANISER)
@@ -70,6 +69,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                 ("core:people", "core:person", "core:invite"),
             ),
             NavItem("Site images", reverse("core:images"), "globe", ("core:images",)),
+            NavItem("Ticketing", reverse("ticketing:index"), "ticket", ("ticketing:",)),
         ]
     if treasurer:
         from payments.finance_views import default_series
@@ -100,12 +100,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                             ("finance:record",),
                         ),
                         NavItem(
-                            "Installments",
-                            reverse("finance:instalments", args=[fs.slug]),
-                            "clock",
-                            ("finance:instalments",),
-                        ),
-                        NavItem(
                             "Sponsorships",
                             reverse("finance:sponsorships", args=[fs.slug]),
                             "handshake",
@@ -128,43 +122,13 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
 
         d = the_dinner()
         if d is not None:
+            # Tickets are sold by the ticketing partner: their sales show here.
             items = [
                 NavItem(
-                    "Orders & notices",
-                    reverse("payments_manage:dashboard"),
+                    "Ticket sales",
+                    reverse("ticketing:sales", args=[d.slug]),
                     "ticket",
-                    ("payments_manage:dashboard", "payments_manage:order"),
-                    badge=PaymentNotice.objects.filter(
-                        order__event=d, status=PaymentNotice.Status.PENDING
-                    ).count(),
-                ),
-            ]
-            if d.contribution_target_ugx:
-                items.append(
-                    NavItem(
-                        "Contributions",
-                        reverse("payments_manage:contributions", args=[d.slug]),
-                        "chart",
-                        ("payments_manage:contributions",),
-                    )
-                )
-            items += [
-                NavItem(
-                    "Ticket types",
-                    reverse("tickets_manage:ticket_types"),
-                    "cog",
-                    (
-                        "tickets_manage:ticket_types",
-                        "tickets_manage:ticket_type_new",
-                        "tickets_manage:ticket_type_edit",
-                        "tickets_manage:ticket_type_delete",
-                    ),
-                ),
-                NavItem(
-                    "Check-in",
-                    reverse("tickets_manage:checkin", args=[d.slug]),
-                    "shield",
-                    ("tickets_manage:checkin",),
+                    ("ticketing:",),
                 ),
                 NavItem(
                     "Guest list",
@@ -196,7 +160,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                     "events_manage:edit",
                     "events_manage:announcements",
                     "events_manage:attendees",
-                    "tickets_manage:checkin",
                     "elections_manage:",
                     "archive_manage:event_gallery",
                 ),
@@ -288,20 +251,11 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
                     if dinner_only
                     else [
                         NavItem(
-                            "Payments",
-                            reverse("payments_manage:dashboard"),
+                            "Ticket sales",
+                            reverse("ticketing:index"),
                             "ticket",
-                            ("payments_manage:dashboard", "payments_manage:order"),
-                            badge=PaymentNotice.objects.filter(
-                                status=PaymentNotice.Status.PENDING
-                            ).count(),
-                        ),
-                        NavItem(
-                            "Ticket types",
-                            reverse("tickets_manage:ticket_types"),
-                            "cog",
-                            ("tickets_manage:",),
-                        ),
+                            ("ticketing:",),
+                        )
                     ]
                 )
                 + [

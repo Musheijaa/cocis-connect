@@ -1,4 +1,4 @@
-"""ManualProvider: the order stays pending and shows payment instructions. The Treasurer
+"""ManualProvider: the donation stays pending and shows payment instructions. The Treasurer
 marks it paid by recording an OfflinePayment. Works on day one with no gateway account."""
 
 from __future__ import annotations

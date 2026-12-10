@@ -28,9 +28,10 @@ def test_organiser_sees_events_but_not_money_or_approvals(client, organiser):
     html = page(client, organiser)
     assert reverse("events_manage:list") in html
     assert "Your events" in html
-    assert reverse("payments_manage:dashboard") not in html
+    assert reverse("payments_manage:donations") not in html
+    assert reverse("ticketing:index") not in html
     assert reverse("events_manage:approvals") not in html
-    assert "Payments to confirm" not in html
+    assert "Received for tickets" not in html
     assert "Recent activity" not in html
 
 
@@ -39,8 +40,10 @@ def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
     dinner = career_week.dinner_event
     assert "Here's how the Dinner is going." in html
     assert escape(dinner.title) in html
-    assert "Payments to confirm" in html and "Dinner money received, last 14 days" in html
-    assert reverse("tickets_manage:checkin", args=[dinner.slug]) in html
+    # Ticket figures come from the ticketing partner (none reported yet).
+    assert "Received for tickets" in html and "Tickets are sold by the ticketing partner" in html
+    assert reverse("ticketing:sales", args=[dinner.slug]) in html
+    assert reverse("events_manage:attendees", args=[dinner.slug]) in html
     assert "The site" not in html and "Coming up" not in html
     assert reverse("events_manage:approvals") not in html
     assert reverse("admin:index") not in html
@@ -49,8 +52,9 @@ def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
 def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_week):
     html = page(client, super_admin)
     assert "The whole site at a glance." in html
-    assert "Dinner money received" not in html and "Payments to confirm" not in html
-    assert reverse("payments_manage:dashboard") not in html
+    assert "Received for tickets" not in html
+    assert reverse("payments_manage:donations") not in html
+    assert reverse("ticketing:index") in html  # connects the partner's module
     # ...but every content page is in the menu (user decision: edits all content).
     assert reverse("events_manage:list") in html and reverse("events_manage:approvals") in html
     assert reverse("programme_manage:awards", args=[career_week.slug]) in html
@@ -60,7 +64,7 @@ def test_approver_sees_queue_not_money(client, approver):
     html = page(client, approver)
     assert "Waiting for your approval" in html
     assert reverse("events_manage:approvals") in html
-    assert reverse("payments_manage:dashboard") not in html
+    assert reverse("payments_manage:donations") not in html
     assert reverse("events_manage:create") not in html
 
 
@@ -91,3 +95,15 @@ def test_admin_is_separate_from_public_site(client, organiser):
     assert "site-header" not in html  # no public header or nav
     assert reverse("sponsors:partners") not in html
     assert "back-to-top" not in html
+
+
+def test_treasurer_dinner_figures_from_partner_sales(client, treasurer, career_week):
+    from ticketing.tests.factories import sale
+
+    dinner = career_week.dinner_event
+    sale(dinner, quantity=2, price_ugx=60_000, ticket_type="Couple")
+    sale(dinner, price_ugx=120_000, paid_ugx=20_000, status="partial", ticket_type="Single")
+    html = page(client, treasurer)
+    assert "UGX 140,000" in html  # received: 120,000 + 20,000
+    assert "UGX 100,000" in html  # still owed on the Single
+    assert "Seats by ticket" in html and "Couple" in html

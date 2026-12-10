@@ -1,0 +1,24 @@
+{% comment %}Where the ticketing partner's module sits on an event page.
+Usage: include with event=... dark=True|False. Shows their module when it is connected, else a
+quiet "coming soon" note. Nothing here sells tickets itself.{% endcomment %}
+{% with link=event.ticketing %}
+<div class="ticket-slot{% if dark %} ticket-slot--dark{% endif %}" id="tickets-slot">
+  {% if link and link.embed_ready %}
+    {% if link.embed_kind == "iframe" %}
+      <iframe class="ticket-frame" src="{{ link.embed_url }}" title="Buy tickets for {{ event.title }}" loading="lazy"
+              sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+              referrerpolicy="strict-origin-when-cross-origin" allow="payment"></iframe>
+    {% else %}
+      <div id="partner-ticketing" data-event-ref="{{ link.partner_event_ref }}"></div>
+      <script src="{{ link.embed_url }}" async></script>
+    {% endif %}
+    {% if link.link_url %}<p class="ticket-slot-note">Trouble seeing the tickets? <a href="{{ link.link_url }}" rel="noopener" target="_blank">Open the ticket page in a new tab</a>.</p>{% endif %}
+  {% elif link and link.link_url %}
+    <p class="ticket-slot-title">Tickets</p>
+    <a class="btn btn-primary mt-3" href="{{ link.link_url }}" rel="noopener" target="_blank">Get tickets</a>
+  {% else %}
+    <p class="ticket-slot-title">Tickets coming soon</p>
+    <p class="ticket-slot-note">Tickets will be on sale here shortly{% if ticketing_partner %} through our ticketing partner, {{ ticketing_partner }}{% endif %}.</p>
+  {% endif %}
+</div>
+{% endwith %}

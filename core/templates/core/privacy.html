@@ -8,7 +8,7 @@
 
   <h2 class="text-xl">What we collect, and why</h2>
   <ul class="list-disc space-y-2 pl-6">
-    <li><strong>Tickets:</strong> name, email and phone of the buyer, the name of each ticket holder, and a registration number where a ticket type requires it (e.g. Finalist tickets). We use these to issue tickets, check people in and send reminders 48 hours and 3 hours before the event.</li>
+    <li><strong>Tickets:</strong> tickets for paid events are sold by our ticketing partner{% if ticketing_partner %}, {{ ticketing_partner }}{% endif %}, through their module on the event page. They collect and process your details and payment under their own privacy terms. They send us each sale: the buyer's name, email and phone, a registration number where the ticket needs one, the ticket type and the amount paid. We use this only for the guest list and to track the class contribution. We do not email ticket buyers; the partner does.</li>
     <li><strong>RSVPs to free events:</strong> name, email and, optionally, registration number, to confirm your place, send the two reminders and record attendance.</li>
     <li><strong>Football teams:</strong> the captain's account, and each player's name, registration number and shirt number. Registration numbers are seen only by the captain and the tournament organisers; names and shirt numbers appear on the public team page.</li>
     <li><strong>Fair projects:</strong> the team name, member names and project details you submit, shown publicly once accepted.</li>
@@ -23,10 +23,10 @@
 
   <h2 class="text-xl">Who can see it</h2>
   <p>Attendee details are visible only to the organisers of that event, the committee Treasurer and site administrators. Every download of attendee or payment lists is logged. Impact reports for lecturers and College administrators contain totals only. We do not sell or share personal data with sponsors.</p>
-  <p>Emails are sent through our mail provider. Payments go through the payment provider shown at checkout. Files and photos may be stored with a cloud storage provider.</p>
+  <p>Emails are sent through our mail provider. Donations are paid through the payment provider shown when you donate, and tickets through our ticketing partner. Files and photos may be stored with a cloud storage provider.</p>
 
   <h2 class="text-xl">How long we keep it</h2>
-  <p>Ticket, RSVP and payment records are kept for the event's financial year plus one year for accounting, then deleted or anonymised. Enquiries are deleted after two years.</p>
+  <p>Ticket sale, RSVP and payment records are kept for the event's financial year plus one year for accounting, then deleted or anonymised. Enquiries are deleted after two years.</p>
 
   <h2 class="text-xl">Your rights</h2>
   <p>You may ask to see, correct or delete your personal data, or object to its use, by emailing <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>. You may also complain to the Personal Data Protection Office (PDPO).</p>

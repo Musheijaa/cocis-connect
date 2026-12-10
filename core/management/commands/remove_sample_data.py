@@ -65,19 +65,9 @@ def clear_sample_data(owner: Any) -> dict[str, int]:
     from elections.models import ElectionPosition
     from events.models import RSVP, Announcement, Event, EventSeries, ReminderSent
     from football.models import Match, MatchEvent, Player
-    from payments.models import Donation, OfflinePayment, Payment
+    from payments.models import Donation, FinanceDigest, OfflinePayment, Payment
     from programme.models import Nominee, PitchSlot, Project
     from sponsors.models import Exhibitor, Sponsor, SponsorEnquiry, Sponsorship
-    from tickets.models import (
-        ContributionRoster,
-        FinanceDigest,
-        Order,
-        OrderLine,
-        PaymentNotice,
-        ReminderLog,
-        Ticket,
-        TicketType,
-    )
 
     counts: dict[str, int] = {}
 
@@ -85,18 +75,11 @@ def clear_sample_data(owner: Any) -> dict[str, int]:
         counts[label] = qs.count()
         qs.delete()
 
-    # Money and tickets: every row is test data before launch.
+    # Money: every row is test data before launch.
     gone("offline payments", OfflinePayment.objects.all())
     gone("gateway payments", Payment.objects.all())
-    gone("payment notices", PaymentNotice.objects.all())
-    gone("reminder logs", ReminderLog.objects.all())
-    gone("tickets", Ticket.objects.all())
-    gone("order lines", OrderLine.objects.all())
-    gone("orders", Order.objects.all())
     gone("donations", Donation.objects.all())
-    gone("contribution roster", ContributionRoster.objects.all())
     gone("finance digests", FinanceDigest.objects.all())
-    gone("ticket types", TicketType.objects.all())
     gone("RSVPs", RSVP.objects.all())
     gone("reminders sent", ReminderSent.objects.all())
 

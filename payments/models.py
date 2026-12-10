@@ -11,8 +11,10 @@ from django.db import models
 from django.urls import reverse
 
 from core.models import TimeStampedModel
-from events.models import Event, EventSeries
-from tickets.models import CODE_ALPHABET, ContributionRoster, Order
+from events.models import EventSeries
+
+# No 0/O or 1/I/L: references are read aloud and typed from receipts.
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 
 class Donation(TimeStampedModel):
@@ -77,9 +79,6 @@ class Payment(TimeStampedModel):
     provider_ref = models.CharField(max_length=100, blank=True)
     # Unique per provider notification: replays are ignored (idempotency).
     provider_event_id = models.CharField(max_length=150, unique=True, null=True, blank=True)
-    order = models.ForeignKey(
-        Order, null=True, blank=True, on_delete=models.PROTECT, related_name="payments"
-    )
     donation = models.ForeignKey(
         Donation, null=True, blank=True, on_delete=models.PROTECT, related_name="payments"
     )
@@ -122,21 +121,8 @@ class OfflinePayment(TimeStampedModel):
         REVERSED = "reversed", "Reversed"
         REVERSAL = "reversal", "Reversing entry"
 
-    event = models.ForeignKey(
-        Event, null=True, blank=True, on_delete=models.PROTECT, related_name="offline_payments"
-    )
-    order = models.ForeignKey(
-        Order, null=True, blank=True, on_delete=models.PROTECT, related_name="offline_payments"
-    )
     donation = models.ForeignKey(
         Donation, null=True, blank=True, on_delete=models.PROTECT, related_name="offline_payments"
-    )
-    roster_entry = models.ForeignKey(
-        ContributionRoster,
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="offline_payments",
     )
     sponsorship = models.ForeignKey(
         "sponsors.Sponsorship",
@@ -178,30 +164,8 @@ class OfflinePayment(TimeStampedModel):
         constraints = [
             models.CheckConstraint(
                 condition=(
-                    models.Q(
-                        order__isnull=False,
-                        donation__isnull=True,
-                        roster_entry__isnull=True,
-                        sponsorship__isnull=True,
-                    )
-                    | models.Q(
-                        order__isnull=True,
-                        donation__isnull=False,
-                        roster_entry__isnull=True,
-                        sponsorship__isnull=True,
-                    )
-                    | models.Q(
-                        order__isnull=True,
-                        donation__isnull=True,
-                        roster_entry__isnull=False,
-                        sponsorship__isnull=True,
-                    )
-                    | models.Q(
-                        order__isnull=True,
-                        donation__isnull=True,
-                        roster_entry__isnull=True,
-                        sponsorship__isnull=False,
-                    )
+                    models.Q(donation__isnull=False, sponsorship__isnull=True)
+                    | models.Q(donation__isnull=True, sponsorship__isnull=False)
                 ),
                 name="offline_payment_exactly_one_target",
             ),
@@ -217,13 +181,20 @@ class OfflinePayment(TimeStampedModel):
 
     @property
     def target(self) -> Any:
-        return self.order or self.donation or self.roster_entry or self.sponsorship
+        return self.donation or self.sponsorship
 
     def clean(self) -> None:
-        targets = [self.order_id, self.donation_id, self.roster_entry_id, self.sponsorship_id]
-        if sum(t is not None for t in targets) != 1:
-            raise ValidationError(
-                "Record the payment against exactly one order, donation, person or sponsorship."
-            )
+        if (self.donation_id is None) == (self.sponsorship_id is None):
+            raise ValidationError("Record the payment against exactly one donation or sponsorship.")
         if self.amount_ugx is not None and self.amount_ugx <= 0:
             raise ValidationError({"amount_ugx": "Enter an amount above zero."})
+
+
+class FinanceDigest(models.Model):
+    """One row per day the Treasurers' money summary was sent: never twice for a day."""
+
+    day = models.DateField(unique=True)
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return str(self.day)

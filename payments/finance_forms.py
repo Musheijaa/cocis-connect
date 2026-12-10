@@ -7,22 +7,18 @@ from typing import Any
 from django import forms
 from django.utils import timezone
 
-from tickets.models import Order
-
 from .models import Donation, OfflinePayment
 
 
 class OfflinePaymentForm(forms.Form):
     FOR = (
-        ("order", "A ticket order"),
         ("donation", "A donation"),
         ("sponsorship", "A sponsorship"),
     )
 
     paid_for = forms.ChoiceField(
-        choices=FOR, widget=forms.RadioSelect, initial="order", label="Payment for"
+        choices=FOR, widget=forms.RadioSelect, initial="donation", label="Payment for"
     )
-    order_ref = forms.CharField(label="Order reference", required=False, max_length=20)
     donation_ref = forms.CharField(label="Donation reference", required=False, max_length=20)
     sponsorship = forms.ModelChoiceField(queryset=None, required=False)
     amount_ugx = forms.IntegerField(label="Amount (UGX)", min_value=1, max_value=10_000_000_000)
@@ -57,15 +53,8 @@ class OfflinePaymentForm(forms.Form):
     def clean(self) -> dict[str, Any]:
         data = super().clean()
         kind = data.get("paid_for")
-        data["order"] = data["donation"] = None
-        if kind == "order":
-            ref = (data.get("order_ref") or "").strip().upper()
-            order = Order.objects.filter(reference=ref, event__series=self.series).first()
-            if order is None:
-                self.add_error("order_ref", "No order with that reference in this series.")
-            data["order"] = order
-            data["sponsorship"] = None
-        elif kind == "donation":
+        data["donation"] = None
+        if kind == "donation":
             ref = (data.get("donation_ref") or "").strip().upper()
             donation = Donation.objects.filter(reference=ref, series=self.series).first()
             if donation is None:
@@ -83,9 +72,3 @@ class ReasonForm(forms.Form):
         max_length=500,
         help_text="Why this payment is being corrected. Kept in the audit log.",
     )
-
-
-class DoorPaymentForm(forms.Form):
-    amount_ugx = forms.IntegerField(label="Amount (UGX)", min_value=1, max_value=10_000_000_000)
-    method = forms.ChoiceField(choices=OfflinePayment.Method.choices, initial="cash")
-    reference = forms.CharField(label="Receipt / reference", required=False, max_length=100)

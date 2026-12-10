@@ -6,11 +6,9 @@
 <div class="container-page mt-2 space-y-6">
   {% include "payments/finance/_tabs.html" with active="payments" %}
   <form method="get" class="card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Filter payments">
-    <div class="sm:col-span-2"><label for="q" class="mb-1 block text-sm font-medium">Search</label><input id="q" name="q" type="search" value="{{ f.q }}" placeholder="Name, phone, email or order ref"></div>
+    <div class="sm:col-span-2"><label for="q" class="mb-1 block text-sm font-medium">Search</label><input id="q" name="q" type="search" value="{{ f.q }}" placeholder="Name, phone, email or reference"></div>
     <div><label for="from" class="mb-1 block text-sm font-medium">From</label><input id="from" name="from" type="date" value="{{ f.from }}"></div>
     <div><label for="to" class="mb-1 block text-sm font-medium">To</label><input id="to" name="to" type="date" value="{{ f.to }}"></div>
-    <div><label for="event" class="mb-1 block text-sm font-medium">Event</label><select id="event" name="event"><option value="">All</option>{% for e in events %}<option value="{{ e.pk }}"{% if f.event == e.pk|stringformat:"d" %} selected{% endif %}>{{ e.title }}</option>{% endfor %}</select></div>
-    <div><label for="ticket_type" class="mb-1 block text-sm font-medium">Ticket type</label><select id="ticket_type" name="ticket_type"><option value="">All</option>{% for t in ticket_types %}<option value="{{ t.pk }}"{% if f.ticket_type == t.pk|stringformat:"d" %} selected{% endif %}>{{ t.name }} · {{ t.event.title|truncatechars:24 }}</option>{% endfor %}</select></div>
     <div><label for="method" class="mb-1 block text-sm font-medium">Method</label><select id="method" name="method"><option value="">All</option>{% for v, l in methods %}<option value="{{ v }}"{% if f.method == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div><label for="status" class="mb-1 block text-sm font-medium">Status</label><select id="status" name="status"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}"{% if f.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
     <div class="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4"><button class="btn btn-primary min-h-10" type="submit">Filter</button><a class="btn btn-secondary min-h-10" href="{% url 'finance:payments' series.slug %}">Clear</a><a class="btn btn-secondary min-h-10" href="{% url 'finance:export' series.slug 'payments' %}?{{ query }}">Download CSV</a></div>
@@ -25,8 +23,8 @@
         <tr{% if not r.counts %} class="text-slate-500"{% endif %}>
           <td class="whitespace-nowrap px-4 py-2.5">{{ r.at|date:"j M Y" }}</td>
           <td class="px-3 py-2.5">{{ r.kind }}</td>
-          <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{% if r.kind == "Online ticket" or r.kind == "Installment" or r.kind == "Offline" %}<a href="{% url 'payments_manage:order' r.ref %}">{{ r.ref }}</a>{% else %}{{ r.ref }}{% endif %}</td>
-          <td class="px-3 py-2.5">{{ r.name|default:"—" }}{% if r.event %}<span class="block text-xs text-slate-500">{{ r.event|truncatechars:34 }}</span>{% endif %}</td>
+          <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{{ r.ref }}</td>
+          <td class="px-3 py-2.5">{{ r.name|default:"—" }}</td>
           <td class="whitespace-nowrap px-3 py-2.5">{{ r.phone|default:"—" }}</td>
           <td class="px-3 py-2.5">{{ r.method }}{% if r.reference %}<span class="block font-mono text-xs text-slate-500">{{ r.reference }}</span>{% endif %}</td>
           <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums{% if r.status_key == 'reversed' or r.status_key == 'reversal' %} line-through{% endif %}">{{ r.amount|ugx }}</td>

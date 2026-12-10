@@ -1,4 +1,0 @@
-{% extends "core/manage/base.html" %}
-{% block title %}Pay at the door · {{ event.title }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'tickets_manage:checkin' event.slug %}">Check-in</a></p><h1>Pay at the door</h1></div></section>{% endblock %}
-{% block content %}<div class="container-page max-w-md"><div id="result" aria-live="assertive"></div>{% include "tickets/manage/door_results.html" %}<p class="mt-4"><a href="{% url 'tickets_manage:checkin' event.slug %}">Back to check-in</a></p></div>{% endblock %}

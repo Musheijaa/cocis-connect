@@ -40,7 +40,6 @@ def test_removes_samples_and_keeps_the_real_structure(tmp_path, settings):
     from football.models import Match, Player, Team
     from programme.models import AwardCategory, Nominee, Project
     from sponsors.models import Sponsor, SponsorTier
-    from tickets.models import Order, TicketType
 
     _seed(tmp_path, settings)
     me = User.objects.create_superuser(email="owner@cocis.test", password="x-Strong-Pass-1")
@@ -56,7 +55,6 @@ def test_removes_samples_and_keeps_the_real_structure(tmp_path, settings):
     assert not Sponsor.objects.exists() and SponsorTier.objects.count() == 4
     assert not Project.objects.exists() and not Nominee.objects.exists()
     assert AwardCategory.objects.exists()
-    assert not TicketType.objects.exists() and not Order.objects.exists()
     assert not RSVP.objects.exists()
     assert ElectionPosition.objects.exists()
     assert not ElectionPosition.objects.exclude(candidate_names="").exists()

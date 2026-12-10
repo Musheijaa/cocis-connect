@@ -1,0 +1,12 @@
+{% extends "core/manage/base.html" %}
+{% block title %}Connect ticketing · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:index' %}">Ticketing</a></p><h1>Connect {{ event.title }}</h1><p class="overview-lede">Enter what the ticketing partner gives you for this event. Their module then shows on the event page.</p></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-4">
+  <form method="post" class="card max-w-2xl" novalidate>
+    {% csrf_token %}
+    {% include "core/partials/form.html" %}
+    <div class="mt-2 flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'ticketing:index' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -19,7 +19,7 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | G4 | **WCAG 2.1 AA: automated checks only** | Tests check one h1, `lang`, alt attributes, labelled form fields and unique ids on 28 pages. Colour contrast is checked for brand colours. No screen-reader or keyboard-only audit has been done | A manual audit (NVDA / TalkBack, keyboard only) before launch |
 | G5 | **Flutterwave is tested with recorded responses, not a live sandbox** | No sandbox keys in this environment | Put TEST keys in `.env` and do one MoMo and one card purchase (HANDOVER §6) |
 | G6 | **Pesapal**: only the method names are ready (`initiate_payment` / `query_status`) | Out of scope for v1 (spec §8) | Add `payments/providers/pesapal.py` with the same interface |
-| G7 | **Gateway refunds** are recorded on the site, but the money goes back outside it | Spec has no refund flow (PLAN Q7) | Call the provider's refund API from `refund_order` |
+| G7 | **Donation refunds** happen outside the site | Spec has no refund flow (PLAN Q7); ticket refunds are the ticketing partner's | Add a refund step for donations if ever needed |
 | G8 | **Off-site backup copy** isn't automated | Depends on where the committee keeps backups | `rclone` cron line (HANDOVER §5) |
 | G9 | **HSTS preload** is off | One-way commitment; the final domain isn't chosen | Turn on once the domain is final (HANDOVER §4) |
 | G10 | **Official Makerere colours and logo** aren't confirmed | Logo use needs PR Office approval; colours are from DICTS guidelines, deepened for contrast | Confirm with the College, then set them in Site settings |
@@ -37,15 +37,15 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | FR-05 Add to calendar | ✅ | `.ics` and Google Calendar link |
 | FR-06 RSVP | ✅ ⇄ | Visitors as well as students can RSVP (PLAN 8 Dec, Milestone 8 defaults); duplicate email rejected; confirmation email; consent |
 | FR-07 Reminders | ✅ | `send_reminders`, 48 h and 3 h windows, never twice (unique `ReminderSent`) |
-| FR-08 Contribution tracking | ✅ | Online + offline totals, target, %, roster of who has and hasn't paid (PLAN Q2) |
-| FR-09 Exports | ✅ | Attendees, tickets, payments per event (Organiser of that event, Treasurer, Super-admin); all payments and donations (Treasurer); audited; CSV-injection safe |
+| FR-08 Contribution tracking | ✅ ⇄ | Ticket money and the class contribution come from the ticketing partner's reported sales (target, %, who has paid, part-paid or not yet); donations and sponsorships online + offline (PLAN 10 Dec) |
+| FR-09 Exports | ✅ | Attendees (RSVPs + partner buyers) and ticket sales per event (Organiser of that event, Treasurer, Super-admin); all offline payments and donations (Treasurer); audited; CSV-injection safe |
 | FR-10 Partners | ✅ | Grouped by tier rank, tier cards with benefits and slots left, enquiry form |
 | FR-11 Logo placement | ✅ | Size and placement from tier data; Gold "Presented by" on all series pages |
 | FR-12 Exhibitors | ✅ | Searchable directory |
 | FR-13 Announcements | ✅ | Organiser page per event; pinned ones on Home and the event page |
 | FR-14 Archive | ✅ | `/archive/` by year with photos; galleries; winners; sponsor thank-yous |
 | FR-15 Impact report | ✅ ⇄ | Per event and per series, print-friendly; access for Super-admin and Approvers ("admins only", PLAN 8 Dec) |
-| FR-16 Organiser area | ✅ | `/manage/`: own events, drafts, approvals queue, payments; ticket types and prices for the Treasurer (PLAN 8 Dec) |
+| FR-16 Organiser area | ✅ | `/manage/`: own events, drafts, approvals queue, payments; Ticketing (connect the partner) for the Treasurer and Super-admin (PLAN 10 Dec) |
 | FR-17 Approval flow | ✅ | draft → pending → published / rejected with reason; emails on each change; published edits audited |
 | FR-18 Search | ✅ | Events, accepted projects, publicly shown sponsors; every word must match |
 
@@ -58,7 +58,7 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 | CW-03 Fair | ✅ | Projects by programme, pitching schedule, exhibitors teaser, project pages |
 | CW-04 Dinner | ✅ | Categories, nominees once published, winners, "Pitched at the Career Fair" links |
 | CW-05 Sub-nav | ✅ | |
-| CW-06 Action bar | ✅ | Sticky on mobile, header buttons on desktop; Buy ticket goes to the next event on sale |
+| CW-06 Action bar | ✅ | Sticky on mobile, header buttons on desktop; Buy ticket goes to the partner's module on the next connected event |
 | CW-07 Get involved | ✅ | |
 | CW-08 Project submission | ✅ | Signed-in students; organiser acceptance required |
 | CW-09 Sponsor logos | ✅ | Gold on all pages; Platinum and Silver on their allocated events |
@@ -95,18 +95,20 @@ These are the items marked ◐, ✗ or ⇄ below, in one place.
 
 ## Payments, tickets and check-in (§8)
 
+Tickets are sold by a ticketing partner from Dec 2026 (PLAN 10 Dec, docs/TICKETING_INTEGRATION.md).
+
 | Item | Status | Notes |
 |---|---|---|
-| Provider protocol, ManualProvider default | ✅ | |
+| Provider protocol, ManualProvider default | ✅ | Donations |
 | Flutterwave adapter | ◐ | G5, G6 |
 | Paid only after verify / signed webhook; idempotent | ✅ | Amount and currency checked; replays ignored |
-| 15-minute stock hold, no overselling | ✅ | `select_for_update`, tested with threads on PostgreSQL; manual orders hold longer (PLAN Q3) |
-| E-tickets: code, QR, HTML email + PDF, `/tickets/<code>/` | ✅ | |
-| Contributions from paid tickets | ✅ | |
+| Stock holds, e-tickets (QR + PDF), door check-in | ⇄ | Done by the ticketing partner; our versions removed |
+| Partner module on event pages | ✅ | iframe or script from allow-listed origins; "coming soon" until connected |
+| Partner sales webhook + events feed | ✅ | HMAC-SHA256 signed, 5-minute window, idempotent, stale updates ignored |
+| Contributions from paid tickets | ✅ ⇄ | From the partner's reported sales; ticket types that count are set per event |
 | Donations | ✅ | Presets and minimum from settings; anonymous option; donor wall shows non-anonymous only |
 | Sponsorship invoicing | ✅ | Enquiry emails the committee; Treasurer records payments |
-| Check-in | ✅ | QR + manual code; green / amber / red |
-| Refunds | ◐ | G7 |
+| Refunds | ⇄ | Ticket refunds by the partner (their status `refunded` stops counting) |
 
 ## Non-functional (NFR)
 

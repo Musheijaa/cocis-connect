@@ -23,8 +23,8 @@
     <p class="eyebrow">Who it's for</p>
     <h2 id="who-h" class="mt-1 text-2xl">Something for everyone at CoCIS</h2>
     <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span><h3>Students</h3><p>Find every event in one calendar, RSVP to free ones, buy tickets, follow the football and read up on the candidates at election time. Finalists can put their project in the Career Fair.</p><a href="{% url 'events:calendar' %}">Browse events</a></li>
-      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span><h3>Committees</h3><p>Publish your event, post updates, sell tickets, check guests in at the door with a phone and share the photos afterwards, all from one place.</p><a href="{% url 'accounts:login' %}">Committee sign-in</a></li>
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span><h3>Students</h3><p>Find every event in one calendar, RSVP to free ones, get tickets for paid ones, follow the football and read up on the candidates at election time. Finalists can put their project in the Career Fair.</p><a href="{% url 'events:calendar' %}">Browse events</a></li>
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span><h3>Committees</h3><p>Publish your event, post updates, see who is coming and share the photos afterwards, all from one place. Tickets for paid events are sold through our ticketing partner.</p><a href="{% url 'accounts:login' %}">Committee sign-in</a></li>
       <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="briefcase" %}</span><h3>Employers</h3><p>Meet finalists at the Career Fair, see what they have built and talk to them about internships and graduate roles. Exhibiting is free.</p>{% if site_settings.featured %}<a href="{% url 'programme:get_involved' site_settings.featured.slug %}">Ask to exhibit</a>{% endif %}</li>
       <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="heart" %}</span><h3>Alumni and friends</h3><p>See what today's students are doing, come to the events and support the class with a donation by Mobile Money or card.</p>{% if site_settings.featured %}<a href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a>{% else %}<a href="{% url 'sponsors:partners' %}">Our partners</a>{% endif %}</li>
     </ul>
@@ -36,7 +36,7 @@
     <ol class="steps mt-6">
       <li><span class="step-n" aria-hidden="true">1</span><h3>A committee writes the event</h3><p>Date, venue, what it is about and whether it needs tickets. It stays a private draft until they are ready.</p></li>
       <li><span class="step-n" aria-hidden="true">2</span><h3>The college checks it</h3><p>An approver from the college reviews the draft and publishes it, or sends it back with a reason.</p></li>
-      <li><span class="step-n" aria-hidden="true">3</span><h3>Everyone can see it</h3><p>The event appears in the calendar with sharing links, reminders, tickets or RSVP, and a check-in list for the door.</p></li>
+      <li><span class="step-n" aria-hidden="true">3</span><h3>Everyone can see it</h3><p>The event appears in the calendar with sharing links, reminders, and an RSVP form or the ticketing partner's tickets.</p></li>
       <li><span class="step-n" aria-hidden="true">4</span><h3>It lives on</h3><p>Afterwards the photos, winners and thank-yous go into the archive for the next class to see.</p></li>
     </ol>
   </section>

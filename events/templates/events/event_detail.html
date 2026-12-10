@@ -68,15 +68,10 @@
 
   <div class="container-page mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr]">
     <div class="space-y-8">
-      {% if ticket_types and event.is_public and not is_past %}
-      <section id="tickets" class="card scroll-mt-24" aria-labelledby="tickets-heading">
-        <h2 id="tickets-heading" class="text-xl">Tickets</h2>
-        <ul class="mt-3 divide-y divide-slate-200">
-          {% for tt in ticket_types %}
-          <li class="flex flex-wrap justify-between gap-2 py-2"><span class="font-semibold">{{ tt.name }}</span><span>{% if tt.price_ugx %}{{ tt.price_ugx|ugx }}{% else %}Free{% endif %}</span></li>
-          {% endfor %}
-        </ul>
-        <a class="btn btn-primary mt-4" href="{% url 'tickets:buy' event.slug %}">Get tickets</a>
+      {% if event.is_public and not is_past and event.is_paid or event.is_public and not is_past and event.ticketing %}
+      <section id="tickets" class="scroll-mt-24" aria-labelledby="tickets-heading">
+        <h2 id="tickets-heading" class="mb-3 text-xl">Tickets</h2>
+        {% include "ticketing/partials/slot.html" with event=event %}
       </section>
       {% endif %}
 

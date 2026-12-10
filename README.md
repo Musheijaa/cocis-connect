@@ -48,7 +48,7 @@ make test-local    # pytest against that database
 .venv/bin/python manage.py runserver
 ```
 
-Tests use PostgreSQL rather than SQLite, because ticket-stock locking (`select_for_update`) must be tested against a real database.
+Tests use PostgreSQL rather than SQLite, because the money code's row locking (`select_for_update`) must be tested against a real database.
 
 ## Environment variables
 
@@ -82,12 +82,12 @@ Roles are Django groups, which the Super-admin assigns under People and roles. E
 
 | Role | Can |
 |---|---|
-| Visitor (no login) | Browse, buy tickets, donate, RSVP to free events, send sponsor enquiries |
-| Student (any signed-in user) | Also see own tickets, submit a Fair project, register a football team as captain |
-| Organiser | Own events (including elections pages), announcements, galleries, attendees, CSV exports, check-in; football tournaments they are named on |
-| Treasurer | Organiser rights, plus all payments, donations, contributions, sponsorships and exports (see the Treasurer guide below) |
+| Visitor (no login) | Browse, donate, RSVP to free events, send sponsor enquiries; buy tickets through the ticketing partner's module on event pages |
+| Student (any signed-in user) | Also submit a Fair project, register a football team as captain |
+| Organiser | Own events (including elections pages), announcements, galleries, attendees (RSVPs and the partner's ticket buyers), ticket sales, CSV exports; football tournaments they are named on |
+| Treasurer | Organiser rights, plus donations, sponsorships, offline payments and exports; ticket sales and the class contribution from the ticketing partner; connecting the partner's module (see the Treasurer guide below) |
 | Approver | Publish or reject submitted events; impact reports |
-| Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); second approval of large payments (no other money pages); tiers and site settings in the Django admin |
+| Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); second approval of large payments; **Ticketing** (connect the partner's module to an event); tiers and site settings in the Django admin |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.
 
@@ -97,31 +97,30 @@ The Treasurer's pages are under **Finance** in the admin menu (`/manage/finance/
 
 ![Finance dashboard](docs/img/treasurer/dashboard.png)
 
-**Dashboard.** Money collected (online and offline), tickets sold, balances still owed, donations, sponsorship by tier against the target, and the Dinner contributions. Pick another series at the top. Exports at the bottom give CSVs in whole UGX with EAT times; their totals match the dashboard.
+**Tickets are sold by our ticketing partner**, not by this site (December 2026; see
+[docs/TICKETING_INTEGRATION.md](docs/TICKETING_INTEGRATION.md)). Their module sits on the event
+and Dinner pages. They report every sale to us, and the Treasurer sees those sales under
+**Ticket sales**: received, still owed, seats, and the class contribution against its target, with a
+CSV. The partner handles ticket payments, reminders to buyers and the door.
 
-**Payments.** Every payment, online and offline, with filters (dates, event, ticket type, method, status) and a search box (name, phone, email, reference). Any counted offline payment can be **reversed** here: give a reason. Nothing is ever deleted; a reversal is a second, negative entry. A fully paid order is refunded from its order page instead.
+**Dashboard.** Money recorded here (online donations and offline payments), donations, sponsorship by tier against the target, and, shown on their own, the ticket money and class contribution reported by the partner. Pick another series at the top. Exports at the bottom give CSVs in whole UGX with EAT times; their totals match the dashboard.
+
+**Payments.** Every donation and offline payment, with filters (dates, method, status) and a search box (name, phone, email, reference). Any counted offline payment can be **reversed** here: give a reason. Nothing is ever deleted; a reversal is a second, negative entry.
 
 ![Payments list](docs/img/treasurer/payments.png)
 
-**Record payment.** Cash, bank or Mobile Money you received by hand, for a ticket order, a donation or a sponsorship. It counts exactly like an online payment: the balance, the ticket reveal, the contribution total and the receipt all update, and the full ticket with its QR code is emailed only when nothing is left to pay. Rules:
-- at least the ticket's minimum installment, unless the amount clears the balance;
+**Record payment.** Cash, bank or Mobile Money you received by hand, for a donation or a sponsorship. It counts exactly like an online payment: the donation receipt and the sponsorship status update. Rules:
 - never more than what is owed;
 - not dated in the future;
 - above **UGX 500,000** (Site settings → second approval threshold) it waits for a second person: another Treasurer or the Super-admin, never the person who recorded it. Until then it does not count.
 
 ![Record a payment](docs/img/treasurer/record.png)
 
-**Installments.** Everyone paying in parts: paid, balance, progress, last payment, days left, reminders sent. Filter by state, tick people and press **Send reminder to ticked**. Each person gets at most one reminder a day; reminders asked for between 21:00 and 07:00 EAT wait until 07:00. You also get a copy of every "balance overdue" notice.
-
-![Installment tracker](docs/img/treasurer/instalments.png)
-
 **Second approvals.** Large payments waiting for a second person. The badge in the menu counts them.
 
 ![Second approvals](docs/img/treasurer/approvals.png)
 
-**At the door.** On the check-in page, "Pay at the door" finds a guest by name, phone or order reference, takes what they still owe and lets you check them in.
-
-**Daily summary.** Every morning from 07:00 EAT each Treasurer gets an email with yesterday's money in, by method, and what is still owed.
+**Daily summary.** Every morning from 07:00 EAT each Treasurer gets an email with yesterday's money in, by method.
 
 The Treasurer cannot publish or approve events, change roles or settings, or touch election results. Every money action is in the audit log.
 
@@ -129,7 +128,7 @@ The Treasurer cannot publish or approve events, change roles or settings, or tou
 
 ## Scheduled jobs
 
-`send_outbox` (email retries), `send_reminders` (48 h and 3 h event reminders, never sent twice; installment reminders; the Treasurers' daily summary from 07:00 EAT) and `expire_orders` (release unpaid ticket holds) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`. On Railway they will run as a separate cron service (set up in the deployment step).
+`send_outbox` (email retries), `send_reminders` (48 h and 3 h reminders to RSVPs, never sent twice; the Treasurers' daily summary from 07:00 EAT) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`. On Railway they will run as a separate cron service (set up in the deployment step).
 
 ## Backups
 
@@ -156,7 +155,8 @@ events/     series, events, programme, announcements, calendar, .ics, approval f
 events/     … plus RSVP, reminders, attendees and CSV exports
 programme/  Career Week: series pages, Up next, Fair projects and pitching, Dinner awards, recap
 sponsors/   tiers (data), sponsors, sponsorships, logo placement, exhibitors, enquiries, /manage/sponsors
-tickets/    ticket types, orders, stock holds, e-tickets (QR + PDF), check-in, contributions
+ticketing/  the ticketing partner: embed slot, signed sales webhook, events feed, Ticket sales pages
+tickets/    retired (Dec 2026): kept only for the migrations that drop its tables
 payments/   payment providers (manual, Flutterwave), webhooks, donations, offline payments, Treasurer area
 football/   tournaments, teams and squads, fixtures, live scores, league table, bracket, stats
 elections/  CoCIS Decides: voting details, positions and candidate names on an elections event

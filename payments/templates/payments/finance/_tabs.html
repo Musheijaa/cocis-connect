@@ -1,8 +1,8 @@
-{% comment %}Finance sub-navigation. Pass series and active (dashboard|payments|record|instalments|sponsorships).{% endcomment %}
+{% comment %}Finance sub-navigation. Pass series and active (dashboard|payments|record|sponsorships).{% endcomment %}
 <nav class="finance-tabs print:hidden" aria-label="Finance">
   {% url 'finance:dashboard' series.slug as u %}<a href="{{ u }}"{% if active == "dashboard" %} aria-current="page"{% endif %}>Dashboard</a>
   {% url 'finance:payments' series.slug as u %}<a href="{{ u }}"{% if active == "payments" %} aria-current="page"{% endif %}>Payments</a>
   {% url 'finance:record' series.slug as u %}<a href="{{ u }}"{% if active == "record" %} aria-current="page"{% endif %}>Record payment</a>
-  {% url 'finance:instalments' series.slug as u %}<a href="{{ u }}"{% if active == "instalments" %} aria-current="page"{% endif %}>Installments</a>
+  <a href="{% url 'ticketing:index' %}">Ticket sales</a>
   {% url 'finance:sponsorships' series.slug as u %}<a href="{{ u }}"{% if active == "sponsorships" %} aria-current="page"{% endif %}>Sponsorships</a>
 </nav>

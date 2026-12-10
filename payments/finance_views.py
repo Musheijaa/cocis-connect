@@ -15,9 +15,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.roles import Role, has_role, is_super_admin
 from core.permissions import require
-from events.models import Event, EventSeries
-from tickets.models import Order, TicketType
-from tickets.services import PurchaseError
+from events.models import EventSeries
 
 from . import finance
 from .finance_forms import OfflinePaymentForm, ReasonForm
@@ -25,6 +23,7 @@ from .models import OfflinePayment
 from .permissions import is_treasurer
 from .services import (
     PaymentRuleError,
+    PurchaseError,
     approve_offline_payment,
     can_second_approve,
     record_offline_payment,
@@ -97,8 +96,6 @@ def payments(request: HttpRequest, series: str) -> HttpResponse:
             "page": page,
             "count": len(rows),
             "total_counted": sum(r.amount for r in rows if r.counts),
-            "events": Event.objects.filter(series=s).order_by("starts_at"),
-            "ticket_types": TicketType.objects.filter(event__series=s).select_related("event"),
             "methods": [
                 ("momo", "Mobile Money"),
                 ("cash", "Cash"),
@@ -116,14 +113,7 @@ def payments(request: HttpRequest, series: str) -> HttpResponse:
 def record(request: HttpRequest, series: str) -> HttpResponse:
     s = _series(series)
     initial: dict[str, Any] = {}
-    if ref := request.GET.get("order"):
-        initial.update(paid_for="order", order_ref=ref)
-        order = Order.objects.filter(reference=ref).first()
-        if order is not None:
-            from .services import order_balance
-
-            initial["amount_ugx"] = order_balance(order) or None
-    elif ref := request.GET.get("donation"):
+    if ref := request.GET.get("donation"):
         initial.update(paid_for="donation", donation_ref=ref)
     elif pk := request.GET.get("sponsorship"):
         initial.update(paid_for="sponsorship", sponsorship=pk)
@@ -138,7 +128,6 @@ def record(request: HttpRequest, series: str) -> HttpResponse:
                 reference=d["reference"],
                 received_on=d["received_on"],
                 note=d["note"],
-                order=d["order"],
                 donation=d["donation"],
                 sponsorship=d["sponsorship"],
             )
@@ -197,9 +186,7 @@ def _label(p: OfflinePayment) -> str:
 def approvals(request: HttpRequest) -> HttpResponse:
     pending = (
         OfflinePayment.objects.filter(status=OfflinePayment.Status.PENDING_APPROVAL)
-        .select_related(
-            "order__event", "donation", "sponsorship__sponsor", "roster_entry", "recorded_by"
-        )
+        .select_related("donation", "sponsorship__sponsor", "recorded_by")
         .order_by("created_at")
     )
     rows = [
@@ -224,43 +211,6 @@ def approve(request: HttpRequest, pk: int) -> HttpResponse:
     else:
         messages.success(request, f"UGX {payment.amount_ugx:,} approved: it now counts.")
     return redirect("finance:approvals")
-
-
-@require(is_treasurer)
-def instalments(request: HttpRequest, series: str) -> HttpResponse:
-    s = _series(series)
-    if request.method == "POST":
-        ids = [int(i) for i in request.POST.getlist("order") if i.isdigit()]
-        orders = list(Order.objects.filter(pk__in=ids, event__series=s).select_related("event"))
-        if not orders:
-            messages.error(request, "Tick at least one person to remind.")
-        else:
-            sent, skipped = finance.send_manual_reminders(orders, request.user)
-            later = finance.next_allowed_send(timezone.now())
-            msg = f"{sent} reminder{'s' if sent != 1 else ''} queued"
-            if later and sent:
-                msg += f" for {timezone.localtime(later):%H:%M} (quiet hours 21:00–07:00)"
-            if skipped:
-                msg += f"; {skipped} skipped (already reminded today, or nothing owed)"
-            messages.success(request, msg + ".")
-        return redirect(request.get_full_path())
-    state = request.GET.get("state", "")
-    rows = finance.tracker_rows(s)
-    counts = {key: sum(1 for r in rows if r.state == key) for key in finance.TrackerRow.STATES}
-    if state in finance.TrackerRow.STATES:
-        rows = [r for r in rows if r.state == state]
-    return render(
-        request,
-        "payments/finance/instalments.html",
-        {
-            "series": s,
-            "rows": rows,
-            "state": state,
-            "states": finance.TrackerRow.STATES,
-            "counts": counts,
-            "quiet": finance.next_allowed_send(timezone.now()),
-        },
-    )
 
 
 @require(is_treasurer)
@@ -293,7 +243,7 @@ def sponsorships(request: HttpRequest, series: str) -> HttpResponse:
 
 # --- CSV exports: UGX as plain integers, times in EAT --------------------------------------------
 
-EXPORTS = ("payments", "instalments", "donations", "sponsorships", "contributions")
+EXPORTS = ("payments", "donations", "sponsorships")
 
 
 def _eat(dt: Any) -> str:
@@ -317,8 +267,6 @@ def export(request: HttpRequest, series: str, kind: str) -> HttpResponse:
                 "Name",
                 "Phone",
                 "Email",
-                "Event",
-                "Ticket types",
                 "Method",
                 "Amount (UGX)",
                 "Status",
@@ -336,48 +284,12 @@ def export(request: HttpRequest, series: str, kind: str) -> HttpResponse:
                     r.name,
                     r.phone,
                     r.email,
-                    r.event,
-                    r.ticket_types,
                     r.method,
                     r.amount,
                     r.status,
                     "yes" if r.counts else "no",
                     r.reference,
                     r.note,
-                ]
-            )
-    elif kind == "instalments":
-        w.writerow(
-            [
-                "Order",
-                "Holder",
-                "Phone",
-                "Ticket type",
-                "Price (UGX)",
-                "Paid (UGX)",
-                "Balance (UGX)",
-                "%",
-                "Last payment",
-                "Days to clear-by",
-                "Reminders sent",
-                "State",
-            ]
-        )
-        for r in finance.tracker_rows(s):
-            w.writerow(
-                [
-                    r.order.reference,
-                    r.order.buyer_name,
-                    r.order.phone,
-                    r.ticket_types,
-                    r.price,
-                    r.paid,
-                    r.balance,
-                    r.percent,
-                    r.last_paid or "",
-                    "" if r.days_left is None else r.days_left,
-                    r.reminders,
-                    r.state_label,
                 ]
             )
     elif kind == "donations":
@@ -410,7 +322,7 @@ def export(request: HttpRequest, series: str, kind: str) -> HttpResponse:
                     "yes" if d.is_anonymous else "no",
                 ]
             )
-    elif kind == "sponsorships":
+    else:  # sponsorships
         from sponsors.models import Sponsorship
 
         w.writerow(
@@ -433,28 +345,4 @@ def export(request: HttpRequest, series: str, kind: str) -> HttpResponse:
                     sp.in_kind_description,
                 ]
             )
-    else:  # contributions
-        from tickets.contributions import summary
-
-        dinner = s.dinner_event
-        if dinner is None or not dinner.contribution_target_ugx:
-            raise Http404
-        c = summary(dinner)
-        w.writerow(
-            ["Name", "Reg number", "Tickets (UGX)", "Offline (UGX)", "Total (UGX)", "Status"]
-        )
-        for row in c.rows:
-            w.writerow(
-                [
-                    row.entry.full_name,
-                    row.entry.reg_number,
-                    row.paid_tickets_ugx,
-                    row.paid_offline_ugx,
-                    row.total,
-                    row.status,
-                ]
-            )
-        w.writerow([])
-        w.writerow(["Collected (UGX)", c.collected])
-        w.writerow(["Target (UGX)", c.target])
     return response

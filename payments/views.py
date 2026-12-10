@@ -17,7 +17,6 @@ from core.models import SiteSettings
 from core.sharing import og_context, share_links
 from events.models import EventSeries
 from programme.context import career_week_context
-from tickets.models import Order
 
 from .forms import DonationForm
 from .models import Donation
@@ -32,9 +31,7 @@ def payment_return(request: HttpRequest, provider: str) -> HttpResponse:
     if provider not in PROVIDERS or provider == "manual":
         raise Http404
     reference = request.GET.get("tx_ref", "")[:30]
-    order = Order.objects.filter(reference=reference).first()
-    donation = None if order else Donation.objects.filter(reference=reference).first()
-    payable = order or donation
+    payable = Donation.objects.filter(reference=reference).first()
     if payable is None:
         raise Http404
     try:

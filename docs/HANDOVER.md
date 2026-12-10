@@ -27,7 +27,7 @@ New developers: start with the README quick start. It should take less than 15 m
 | Students and visitors | Everyone else | Sign up at `/accounts/signup/`, or no account at all |
 
 - Every role change, payment change and event status change is written to the audit log (Admin → Audit logs).
-- Only Approvers publish events. Only the Treasurer sets budgets, targets and ticket prices, and records offline payments and sponsorships.
+- Only Approvers publish events. Only the Treasurer sets budgets and targets, and records offline payments and sponsorships. Ticket prices are set with the ticketing partner.
 
 ## 2. Yearly handover checklist
 
@@ -51,14 +51,14 @@ Do this when the new committee takes over, in this order.
    - [ ] On the series, set "Fair event" and "Dinner event". This drives the Fair and Dinner pages and Up next.
    - [ ] The Treasurer sets the budgets and the sponsorship and contribution targets on the events.
    - [ ] Sponsor tiers: check names, minimums, slots and benefits (Admin → Sponsor tiers). Tiers are data, so editing them is safe.
-   - [ ] The Treasurer sets up ticket types at Manage → Payments → Ticket types: price in whole UGX, sales window, quantity, and whether it needs a reg number or counts toward the contribution target. Every change is logged.
+   - [ ] Agree the ticket types and prices with the ticketing partner. Then, at Manage → Ticketing → the event → Connect, enter their event ID and embed address, and the ticket types that count toward the class contribution ([TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md)). Check that `TICKETING_EMBED_ORIGINS` and `TICKETING_WEBHOOK_SECRET` are set and that a test sale shows up under Ticket sales.
    - [ ] Award categories and nominees: in the manage area, under the Dinner.
 4. **Archive last year**
    - [ ] Upload the remaining photos to last year's events (My events → Gallery). Alt text is required.
    - [ ] Mark the award winners. The series page turns into a recap automatically once all its events are over.
 5. **Before going live each year**
    - [ ] Run `make restore-check` on a recent backup.
-   - [ ] Test one order end to end in the payment sandbox, then switch to live keys.
+   - [ ] Test one donation end to end in the payment sandbox, then switch to live keys. Ask the ticketing partner to send a test sale.
    - [ ] Re-read the privacy notice (`/privacy/`) and get it reviewed if anything changed.
 
 ## 3. Running each programme
@@ -67,8 +67,8 @@ Do this when the new committee takes over, in this order.
 1. An organiser creates it at Manage → My events → New event, then submits it for approval.
 2. An Approver publishes it or returns it with a reason. The organiser is emailed each time.
 3. After publishing, organisers edit it directly, and each edit is audited.
-4. Organisers then use the buttons on their event: Announcements (pin one to put it on the Home page), Attendees (with CSV downloads), Check-in (`/manage/checkin/<event>/`) and Gallery.
-5. Free events with no ticket types get an RSVP form automatically. Reminders go out 48 hours and 3 hours before the start.
+4. Organisers then use the buttons on their event: Announcements (pin one to put it on the Home page), Attendees (RSVPs and the partner's ticket buyers, with a CSV download) and Gallery.
+5. Free events (not paid and not connected to the ticketing partner) get an RSVP form automatically. Reminders go out 48 hours and 3 hours before the start.
 
 **Football tournament**
 - The Super-admin creates the tournament in the admin and names its organisers.
@@ -81,9 +81,9 @@ Do this when the new committee takes over, in this order.
 3. After the count, paste the commission's results link into "Official results".
 4. The site shuffles candidate names on every page load, shows no sponsors on election pages and never features an election on the Home page.
 
-**Check-in at the door**
-- On the check-in page, the phone camera scans QR codes. If the camera or network is poor, type the 10-character code.
-- Green means valid. Amber means already checked in (it shows when). Red means invalid, or a ticket for another event.
+**Paid events (tickets)**
+- The ticketing partner sells the tickets, sends them to buyers and checks guests in at the door. Their module shows on the event page once it is connected under Manage → Ticketing.
+- Their sales arrive through a signed webhook. The Treasurer and the event's organisers see them under Ticket sales; see [TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md).
 
 ## 4. Deploying and operating
 
@@ -127,9 +127,8 @@ Never run `make seed` in production. The command refuses unless `DEBUG` is on.
   ```
   */15 * * * * cd /srv/cocis-events-hub && docker compose exec -T web python manage.py send_outbox
   */15 * * * * cd /srv/cocis-events-hub && docker compose exec -T web python manage.py send_reminders
-  */15 * * * * cd /srv/cocis-events-hub && docker compose exec -T web python manage.py expire_orders
   ```
-- All three are safe to run repeatedly. Reminders are never sent twice, and the outbox retries failed emails with backoff.
+- Both are safe to run repeatedly. Reminders are never sent twice, and the outbox retries failed emails with backoff.
 
 **HSTS preload**
 - Production sends HSTS for one year, but does not set preload.
@@ -158,12 +157,12 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 ## 6. Payments, email and storage
 
 **Payments**
-- `PAYMENT_PROVIDER=manual` (the default): orders wait with the manual-payment instructions. The Treasurer confirms each one in Manage → Payments, which issues and emails the tickets. Sponsorships are always invoiced and recorded offline.
+- These settings are for **donations** only. Tickets are paid through the ticketing partner.
+- `PAYMENT_PROVIDER=manual` (the default): donations wait with the manual-payment instructions. The Treasurer records each one under Donations, which emails the receipt. Sponsorships are always invoiced and recorded offline.
 - `PAYMENT_PROVIDER=flutterwave`: set `FLW_SECRET_KEY`, `FLW_PUBLIC_KEY` and `FLW_WEBHOOK_HASH`. In the Flutterwave dashboard:
   - set the webhook URL to `https://<domain>/payments/webhook/flutterwave/`
   - set the secret hash to the same value as `FLW_WEBHOOK_HASH`
-- Test with TEST keys first. An order counts as paid only after the server verifies the amount and currency with the provider, never on the browser's word.
-- Refunds: the Treasurer marks an order refunded (audited) and returns the money outside the site.
+- Test with TEST keys first. A donation counts as paid only after the server verifies the amount and currency with the provider, never on the browser's word.
 
 **Email**
 - All email goes through the database outbox (Admin → Email outbox) and is retried up to 6 times.
@@ -175,7 +174,7 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 
 ## 7. Data protection duties (Uganda DPPA 2019)
 
-- **Retention:** the privacy notice promises to delete or anonymise ticket, RSVP and payment records after the financial year plus one year, and enquiries after two years. At each handover, the Super-admin:
+- **Retention:** the privacy notice promises to delete or anonymise ticket sale, RSVP and payment records after the financial year plus one year, and enquiries after two years. At each handover, the Super-admin:
   1. runs `docker compose exec web python manage.py purge_personal_data` to see what is due (this changes nothing)
   2. takes a backup with `make backup`
   3. runs the same command with `--apply`
@@ -191,8 +190,9 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 |---|---|
 | "Too many attempts" (429) for everyone | Behind a proxy without `RATELIMIT_IP_META_KEY=HTTP_X_FORWARDED_FOR`, all users share one IP |
 | Emails not arriving | Admin → Email outbox: `last_error`; is the cron profile running? |
-| Paid order still pending | The buyer presses "I've paid: check again" on their order page; check the webhook URL and hash in the provider dashboard. For manual payments, the Treasurer records it in Manage → Payments |
-| Ticket stock "sold out" but few sold | Pending orders hold stock: 15 minutes for gateway orders, the setting for manual ones. `expire_orders` releases expired holds |
+| Donation still pending | Check the webhook URL and hash in the provider dashboard. For manual payments, the Treasurer records it under Donations |
+| Ticket sales not showing | Manage → Ticketing shows the last delivery time. Check that the partner's event ID matches, and that `TICKETING_WEBHOOK_SECRET` matches theirs. Replies are explained in TICKETING_INTEGRATION.md |
+| Ticket module blank on the event page | Its origin must be in `TICKETING_EMBED_ORIGINS` (the Content-Security-Policy blocks any other) |
 | 400 Bad Request after deploy | `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` don't match the domain |
 | Styles missing in production | `collectstatic` wasn't run |
 | Changed templates but layout looks wrong | Run `make css` and commit `core/static/css/app.css` |
@@ -203,7 +203,9 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 - `events/`: events, the approval flow, RSVP, reminders, attendees and exports
 - `programme/`: Career Week pages, Fair projects, pitching, awards
 - `sponsors/`: tiers, sponsorships, logo placement, exhibitors, enquiries
-- `tickets/` and `payments/`: orders, stock holds, e-tickets, check-in, providers, webhooks, donations, the Treasurer area
+- `ticketing/`: the ticketing partner (embed slot, sales webhook, events feed, Ticket sales pages)
+- `payments/`: providers, webhooks, donations, offline payments, the Treasurer area
+- `tickets/`: retired; kept only for its migrations
 - `football/`: tournaments, fixtures, scores, table, bracket
 - `elections/`: the elections information on event pages
 - `archive/`: galleries, `/archive/`, impact reports

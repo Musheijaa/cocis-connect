@@ -109,7 +109,7 @@ def test_super_admin_edits_all_content_but_not_money(client, draft, super_admin,
     ):
         assert client.get(url).status_code == 200, url
     assert draft.title in client.get(reverse("events_manage:list")).content.decode()
-    for url in (reverse("payments_manage:dashboard"), reverse("payments_manage:donations")):
+    for url in (reverse("payments_manage:donations"), reverse("payments_manage:export_payments")):
         assert client.get(url).status_code in (302, 403), url
 
 

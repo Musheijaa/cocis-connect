@@ -76,19 +76,21 @@ def test_progress_bars_can_be_hidden(client, career_week, bars_on):
 
 @pytest.mark.parametrize("name", ["series", "fair", "dinner", "get_involved", "exhibitors"])
 def test_shared_subnav_and_action_bar_on_every_series_page(client, career_week, name):
+    from ticketing.tests.factories import connect
+
+    connect(career_week.dinner_event)  # the ticketing partner sells the Dinner
     html = page(client, name, career_week)
     for label in ("Overview", "Career Fair", "Dinner &amp; Awards", "Partners", "Get involved"):
         assert f">{label}</a>" in html
     for label in ("Buy ticket", "Donate", "Exhibit"):
         assert f">{label}</a>" in html
     assert ">Sponsor</a>" not in html  # no sponsor action on the public site (PLAN.md)
-    # Buy ticket goes to the next event with tickets on sale (the Dinner); Donate to the form.
-    assert reverse("tickets:buy", args=[career_week.dinner_event.slug]) in html
+    # Buy ticket goes to the partner's module on the Dinner page; Donate to the form.
+    assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
     assert reverse("programme:donate", args=[career_week.slug]) in html
 
 
-def test_buy_ticket_hidden_when_no_tickets_on_sale(client, career_week):
-    career_week.dinner_event.ticket_types.all().delete()
+def test_buy_ticket_hidden_until_the_partner_is_connected(client, career_week):
     html = page(client, "series", career_week)
     assert ">Buy ticket</a>" not in html and ">Donate</a>" in html
 
@@ -172,6 +174,9 @@ def test_recap_mode_after_the_week(client, career_week):
         event=career_week.dinner_event, name="Best Project", nominees_published=True
     )
     Nominee.objects.create(category=cat, name="Team Alpha", project=project, is_winner=True)
+    from ticketing.tests.factories import connect
+
+    connect(career_week.dinner_event)
     url = reverse("programme:series", args=[career_week.slug])
     with freeze_time(DINNER_END - timedelta(minutes=1)):
         html = client.get(url).content.decode()

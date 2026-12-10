@@ -337,6 +337,12 @@
   .steps h3 { @apply text-lg; }
   .steps p { @apply mt-2 text-slate-700; }
   .step-n { @apply absolute left-6 top-5 grid size-8 place-items-center rounded-full bg-brand-700 text-sm font-bold text-white; }
+  /* Ticketing partner slot (ticketing/partials/slot.html) */
+  .ticket-slot { @apply rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200; }
+  .ticket-slot--dark { @apply bg-white/5 text-[#f6ead2] ring-[#d4a64a]/30; }
+  .ticket-frame { @apply block min-h-[640px] w-full rounded-xl border-0 bg-white; }
+  .ticket-slot-title { @apply text-xl font-semibold; }
+  .ticket-slot-note { @apply mt-3 text-sm opacity-80; }
   /* Download list */
   .dl-list { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
   .dl-list a { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink no-underline ring-1 ring-slate-200 transition hover:bg-slate-50 hover:no-underline hover:ring-brand-600; }

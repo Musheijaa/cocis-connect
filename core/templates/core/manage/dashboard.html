@@ -14,61 +14,50 @@
         <p class="mt-1 text-white/80">{{ d.event.starts_at|date:"l j F Y, H:i" }} EAT · {{ d.event.venue }}</p>
       </div>
       <div class="relative z-10 flex flex-wrap gap-2">
-        <a class="btn-cta min-h-10 text-sm" href="{% url 'tickets_manage:checkin' d.event.slug %}">Check-in</a>
+        <a class="btn-cta min-h-10 text-sm" href="{% url 'ticketing:sales' d.event.slug %}">Ticket sales</a>
         <a class="btn-on-dark" href="{% url 'events_manage:attendees' d.event.slug %}">Guest list</a>
-        <a class="btn-on-dark" href="{% url 'payments_manage:dashboard' %}">Payments</a>
       </div>
     </div>
+    {% if not d.connected %}
+    <p class="callout mt-4"><span><span class="callout-title">Tickets are sold by the ticketing partner</span><span class="callout-note">Their sales show here once their module is connected to this event.{% if d.link is None %} Ask the Super-admin to connect it under Ticketing.{% endif %}</span></span></p>
+    {% endif %}
     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <a class="stat tone-amber {% if d.notices %}stat-urgent{% endif %}" href="{% url 'payments_manage:dashboard' %}#notices-h">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="inbox" %}</span>Payments to confirm</span>
-        <span class="stat-value">{{ d.notices }}</span>
-        <span class="stat-note">{% if d.notices %}Buyers say they've paid: check and confirm{% else %}Nothing waiting{% endif %}</span>
-      </a>
       <div class="stat tone-blue">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Tickets paid in full</span>
-        <span class="stat-value">{{ d.tickets_paid|ugx }}</span>
-        <span class="stat-note">{{ d.seats }} seat{{ d.seats|pluralize }}{% if d.manual_waiting %} · {{ d.manual_waiting }} order{{ d.manual_waiting|pluralize }} waiting for payment{% endif %}</span>
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Received for tickets</span>
+        <span class="stat-value">{{ d.s.received_ugx|default:0|ugx }}</span>
+        <span class="stat-note">{{ d.s.seats|default:0 }} seat{{ d.s.seats|default:0|pluralize }} paid in full</span>
+      </div>
+      <div class="stat tone-amber">
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="clock" %}</span>Still owed</span>
+        <span class="stat-value">{{ d.s.owed_ugx|default:0|ugx }}</span>
+        <span class="stat-note">{{ d.s.partial_count|default:0 }} part-paid · {{ d.s.pending_count|default:0 }} not paid yet</span>
       </div>
       <div class="stat tone-violet">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="wallet" %}</span>Installments</span>
-        <span class="stat-value">{{ d.installments_received|ugx }}</span>
-        <span class="stat-note">received on {{ d.installment_orders }} seat{{ d.installment_orders|pluralize }} · {{ d.installments_outstanding|ugx }} still to come</span>
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Sales</span>
+        <span class="stat-value">{{ d.s.orders|default:0 }}</span>
+        <span class="stat-note">reported by the ticketing partner</span>
       </div>
-      {% if d.contrib %}
-      <a class="stat tone-green" href="{% url 'payments_manage:contributions' d.event.slug %}">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Student contributions</span>
-        <span class="stat-value">{{ d.contrib.percent }}%</span>
-        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><span class="block h-full rounded-full bg-brand-600" style="width: max({{ d.contrib.bar_percent }}%, 4px)"></span></span>
-        <span class="stat-note">{{ d.contrib.collected|ugx }} of {{ d.contrib.target|ugx }} · {{ d.contrib.unpaid_count }} not paid yet</span>
-      </a>
+      {% if d.s and d.s.target_ugx %}
+      <div class="stat tone-green">
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Class contribution</span>
+        <span class="stat-value">{{ d.s.percent }}%</span>
+        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><span class="block h-full rounded-full bg-brand-600" style="width: max({{ d.s.percent }}%, 4px)"></span></span>
+        <span class="stat-note">{{ d.s.contribution_ugx|ugx }} of {{ d.s.target_ugx|ugx }}</span>
+      </div>
       {% endif %}
     </div>
-    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <figure class="card">
-        <figcaption class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-semibold text-ink">Dinner money received, last 14 days</span><span class="text-sm text-slate-600 tabular-nums">{{ d.chart_total|ugx }} in total</span></figcaption>
-        <ol class="mt-4 flex h-36 items-end gap-1.5 sm:gap-2" aria-label="Dinner money received per day">
-          {% for day in d.chart %}
-          <li class="group relative flex h-full flex-1 flex-col justify-end" title="{{ day.day|date:'D j M' }}: {{ day.amount|ugx }}">
-            <span class="block w-full rounded-t {% if day.amount %}bg-brand-600 group-hover:bg-brand-800{% else %}bg-slate-200{% endif %}" style="height: max({{ day.height }}%, 3px)"></span>
-            <span class="sr-only">{{ day.day|date:"D j M" }}: {{ day.amount|ugx }}</span>
-          </li>
-          {% endfor %}
-        </ol>
-        <div class="mt-2 flex justify-between font-mono text-[0.7rem] text-slate-500" aria-hidden="true"><span>{{ d.chart.0.day|date:"j M" }}</span><span>Today</span></div>
-      </figure>
-      <div class="card">
-        <div class="flex items-baseline justify-between gap-2"><h3 class="font-semibold text-ink">Seats by ticket</h3><a class="text-sm" href="{% url 'tickets_manage:ticket_types' %}">Edit</a></div>
-        <table class="mt-3 w-full text-sm">
-          <caption class="sr-only">Dinner seats sold by ticket type</caption>
-          <thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Ticket</th><th scope="col" class="py-1 text-right font-medium">Price</th><th scope="col" class="py-1 text-right font-medium">Sold</th><th scope="col" class="py-1 text-right font-medium">Left</th></tr></thead>
-          <tbody class="divide-y divide-slate-200">
-            {% for t in d.types %}<tr><td class="py-2">{{ t.type.name }}</td><td class="py-2 text-right tabular-nums">{{ t.type.price_ugx|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.sold }}</td><td class="py-2 text-right tabular-nums">{% if t.left is None %}—{% else %}{{ t.left }}{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="py-2 text-slate-600">No ticket types yet.</td></tr>{% endfor %}
-          </tbody>
-        </table>
-        {% if d.checked_in %}<p class="mt-3 text-sm text-slate-600">{{ d.checked_in }} checked in</p>{% endif %}
-      </div>
+    {% if d.types %}
+    <div class="card mt-4">
+      <h3 class="font-semibold text-ink">Seats by ticket</h3>
+      <table class="mt-3 w-full text-sm">
+        <caption class="sr-only">Dinner seats by ticket type, from the ticketing partner</caption>
+        <thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Ticket</th><th scope="col" class="py-1 text-right font-medium">Seats</th><th scope="col" class="py-1 text-right font-medium">Received</th><th scope="col" class="py-1 text-right font-medium">Owed</th></tr></thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for t in d.types %}<tr><td class="py-2">{{ t.name }}</td><td class="py-2 text-right tabular-nums">{{ t.qty }}</td><td class="py-2 text-right tabular-nums">{{ t.paid|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.owed|ugx }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
     </div>
+    {% endif %}
   </section>
   {% endwith %}{% endif %}
 
