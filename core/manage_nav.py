@@ -291,28 +291,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             )
         )
 
-    if admin:
-        sections.append(
-            NavSection(
-                "Site",
-                [
-                    NavItem(
-                        "Users and roles",
-                        reverse("admin:accounts_user_changelist"),
-                        "users",
-                        external=True,
-                    ),
-                    NavItem(
-                        "Site settings",
-                        reverse("admin:core_sitesettings_changelist"),
-                        "cog",
-                        external=True,
-                    ),
-                    NavItem("Django admin", reverse("admin:index"), "shield", external=True),
-                ],
-            )
-        )
-
     match = getattr(request, "resolver_match", None)
     view_name = match.view_name if match else ""
     for section in sections:

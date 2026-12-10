@@ -48,7 +48,7 @@ def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
 
 def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_week):
     html = page(client, super_admin)
-    assert "The site</h2>" not in html and "Most viewed this week" not in html
+    assert "The whole site at a glance." in html
     assert "Dinner money received" not in html and "Payments to confirm" not in html
     assert reverse("payments_manage:dashboard") not in html
     # ...but every content page is in the menu (user decision: edits all content).
@@ -67,7 +67,9 @@ def test_approver_sees_queue_not_money(client, approver):
 def test_super_admin_sees_people_and_activity(client, super_admin):
     html = page(client, super_admin)
     assert "Recent activity" in html
-    assert reverse("admin:index") in html
+    # No "Site" group in the menu (user decision); the Django admin is still at /admin/.
+    assert f'href="{reverse("admin:index")}"' not in html
+    assert reverse("admin:core_sitesettings_changelist") not in html
 
 
 def test_every_manage_page_uses_admin_layout(client, organiser):
