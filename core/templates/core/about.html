@@ -1,14 +1,62 @@
 {% extends "core/base.html" %}
+{% load text %}
 {% block title %}About · {{ site_settings.site_name }}{% endblock %}
-{% block meta_description %}{{ site_settings.about|truncatechars:160 }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">About</p><h1>{{ site_settings.site_name }}</h1></div></section>{% endblock %}
+{% block meta_description %}{{ site_settings.about|first_paragraph|truncatechars:160 }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">About</p><h1>{{ site_settings.site_name }}</h1><p class="mt-3 max-w-2xl text-lg text-white/85">Student events at the College of Computing and Information Sciences, Makerere University: run by students, open to everyone.</p></div></section>{% endblock %}
 {% block content %}
-<div class="container-page space-y-12 py-8">
-  {% include "core/partials/story.html" with text=site_settings.about heading="Why this site exists" eyebrow="Our story" id="about" %}
+<div class="container-page space-y-16 py-10">
+
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    {% include "core/partials/story.html" with text=site_settings.about heading="Why this site exists" eyebrow="Our story" id="about" %}
+    {% if figures %}
+    <aside aria-labelledby="figures-h" class="self-start rounded-3xl bg-brand-900 p-7 text-white">
+      <h2 id="figures-h" class="text-lg !text-white">On the site right now</h2>
+      <dl class="mt-5 grid grid-cols-2 gap-5">
+        {% for n, label in figures %}<div><dt class="sr-only">{{ label }}</dt><dd><span class="block text-4xl font-semibold tabular-nums text-highlight">{{ n }}</span><span class="text-sm text-white/80">{{ label }}</span></dd></div>{% endfor %}
+      </dl>
+      <a class="btn-on-dark mt-6" href="{% url 'events:calendar' %}">See what's on</a>
+    </aside>
+    {% endif %}
+  </div>
+
+  <section aria-labelledby="who-h">
+    <p class="eyebrow">Who it's for</p>
+    <h2 id="who-h" class="mt-1 text-2xl">Something for everyone at CoCIS</h2>
+    <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span><h3>Students</h3><p>Find every event in one calendar, RSVP to free ones, buy tickets, follow the football and read up on the candidates at election time. Finalists can put their project in the Career Fair.</p><a href="{% url 'events:calendar' %}">Browse events</a></li>
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span><h3>Committees</h3><p>Publish your event, post updates, sell tickets, check guests in at the door with a phone and share the photos afterwards, all from one place.</p><a href="{% url 'accounts:login' %}">Committee sign-in</a></li>
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="briefcase" %}</span><h3>Employers</h3><p>Meet finalists at the Career Fair, see what they have built and talk to them about internships and graduate roles. Exhibiting is free.</p>{% if site_settings.featured %}<a href="{% url 'programme:get_involved' site_settings.featured.slug %}">Ask to exhibit</a>{% endif %}</li>
+      <li class="audience-card"><span class="about-pillar-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="heart" %}</span><h3>Alumni and friends</h3><p>See what today's students are doing, come to the events and support the class with a donation by Mobile Money or card.</p>{% if site_settings.featured %}<a href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a>{% else %}<a href="{% url 'sponsors:partners' %}">Our partners</a>{% endif %}</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-h" class="mt-1 text-2xl">From idea to calendar</h2>
+    <ol class="steps mt-6">
+      <li><span class="step-n" aria-hidden="true">1</span><h3>A committee writes the event</h3><p>Date, venue, what it is about and whether it needs tickets. It stays a private draft until they are ready.</p></li>
+      <li><span class="step-n" aria-hidden="true">2</span><h3>The college checks it</h3><p>An approver from the college reviews the draft and publishes it, or sends it back with a reason.</p></li>
+      <li><span class="step-n" aria-hidden="true">3</span><h3>Everyone can see it</h3><p>The event appears in the calendar with sharing links, reminders, tickets or RSVP, and a check-in list for the door.</p></li>
+      <li><span class="step-n" aria-hidden="true">4</span><h3>It lives on</h3><p>Afterwards the photos, winners and thank-yous go into the archive for the next class to see.</p></li>
+    </ol>
+  </section>
+
+  {% if site_settings.programme_list %}
+  <section aria-labelledby="prog-h">
+    <p class="eyebrow">The college</p>
+    <h2 id="prog-h" class="mt-1 text-2xl">Programmes at CoCIS</h2>
+    <p class="mt-2 max-w-2xl text-slate-700">The College of Computing and Information Sciences at Makerere University, Kampala, teaches these undergraduate programmes. Students from all of them take part in the events on this site.</p>
+    <ul class="mt-5 flex flex-wrap gap-2">{% for p in site_settings.programme_list %}<li class="tag tag--on !px-3 !py-1.5 !text-sm">{{ p }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
   {% include "core/partials/faq.html" with questions=questions %}
+
   <section class="card max-w-3xl" aria-labelledby="contact-h">
     <h2 id="contact-h" class="text-xl">Get in touch</h2>
-    <p class="mt-2 text-slate-700">Questions, corrections or an event to add? {% if site_settings.contact_email %}Email <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>.{% else %}Speak to your class or committee representative.{% endif %}</p>
+    <p class="mt-2 text-slate-700">Questions, corrections or an event to add? {% if site_settings.contact_email %}Email <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>{% if site_settings.contact_phone %} or call {{ site_settings.contact_phone }}{% endif %}.{% else %}Speak to your class or committee representative.{% endif %}</p>
+    {% if site_settings.postal_address %}<p class="mt-1 text-sm text-slate-600">{{ site_settings.postal_address }}</p>{% endif %}
+    {% if site_settings.social_links %}<ul class="mt-4 flex flex-wrap gap-2">{% for icon, url, label in site_settings.social_links %}<li><a class="chip" href="{{ url }}" rel="noopener"><span class="size-4" aria-hidden="true">{% include "core/partials/icon.html" with name=icon %}</span>{{ label }}</a></li>{% endfor %}</ul>{% endif %}
   </section>
 </div>
 {% endblock %}
