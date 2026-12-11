@@ -29,3 +29,16 @@ def test_with_email_off_mail_waits_in_the_outbox_and_goes_out_later(settings):
 def test_health_check_answers_with_the_database(client):
     response = client.get("/healthz/")
     assert response.status_code == 200 and response.content == b"ok"
+
+
+def test_uploads_are_served_without_a_bucket(client, settings, tmp_path):
+    """Live on Railway, photos sit on a volume and the site serves them (DEBUG is off)."""
+    settings.MEDIA_ROOT = tmp_path
+    (tmp_path / "news").mkdir()
+    (tmp_path / "news" / "photo.webp").write_bytes(b"RIFF....WEBP")
+    response = client.get("/media/news/photo.webp")
+    assert response.status_code == 200 and "max-age=604800" in response["Cache-Control"]
+    assert b"".join(response.streaming_content) == b"RIFF....WEBP"
+    for escape in ("/media/../config/settings/base.py", "/media/..%2f..%2fconfig/settings/base.py"):
+        assert client.get(escape).status_code in (400, 404)
+    assert client.get("/media/news/missing.webp").status_code == 404

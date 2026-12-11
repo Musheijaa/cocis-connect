@@ -207,6 +207,18 @@ def not_found(request: HttpRequest, exception: Exception | None = None) -> HttpR
     )
 
 
+def media(request: HttpRequest, path: str) -> HttpResponse:
+    """An uploaded file (photo, flyer, PDF) from MEDIA_ROOT, when there is no S3 bucket.
+    django.views.static.serve refuses paths outside MEDIA_ROOT. Upload names never change once
+    saved (Django picks a new name rather than overwrite), so browsers may keep them a week."""
+    from django.conf import settings
+    from django.views.static import serve
+
+    response = serve(request, path, document_root=settings.MEDIA_ROOT)
+    response["Cache-Control"] = "public, max-age=604800"
+    return response
+
+
 def health(request: HttpRequest) -> HttpResponse:
     """For the host's health check: 200 once the app and its database answer."""
     from django.db import connection

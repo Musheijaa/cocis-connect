@@ -43,6 +43,14 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif not settings.USE_S3:
+    # Uploads kept on the server's own disk (a Railway volume) are served by the site itself.
+    # With USE_S3 they come straight from the bucket instead. First, before the catch-all routes.
+    from django.urls import re_path
+
+    from core.views import media
+
+    urlpatterns.insert(0, re_path(r"^media/(?P<path>.+)$", media, name="media"))
 
 handler403 = "core.views.forbidden"
 handler404 = "core.views.not_found"
