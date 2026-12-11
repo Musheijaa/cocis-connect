@@ -54,6 +54,32 @@ def dinner_tickets(series, now: datetime) -> dict | None:
     return {"event": event, "url": ticket_url(event), "image": _card_image(event.face)}
 
 
+def dinner_spotlight(series, now: datetime) -> dict | None:
+    """The home page's lead: the Dinner, with its instalments (bowtie) flyer, until it ends.
+    The button says "Grab your ticket" once the ticketing partner sells it."""
+    if series is None:
+        return None
+    event = getattr(series, "dinner_event", None)
+    if event is None or not event.is_public or event.has_ended(now):
+        return None
+    from django.utils import timezone
+
+    from programme.context import next_ticketed_event, ticket_url
+
+    flyers = list(event.flyers.all())
+    instalments = next((f for f in flyers if "instal" in f.label.lower()), None)
+    flyer = instalments or (flyers[0] if flyers else None)
+    days = (timezone.localdate(event.starts_at) - timezone.localdate(now)).days
+    return {
+        "event": event,
+        "flyer": _card_image(flyer) if flyer else _card_image(event.face),
+        "instalments": instalments is not None,
+        "on_sale": next_ticketed_event(series, now) == event,
+        "url": ticket_url(event),
+        "days": max(days, 0),
+    }
+
+
 def next_match(now: datetime) -> dict | None:
     from football.models import Tournament
     from football.services import up_next_match
@@ -86,8 +112,7 @@ def recent_photos(limit: int = 3) -> list:
 
 def bento(featured, now: datetime) -> dict:
     return {
-        "cw": career_week(featured, now),
-        "dinner": dinner_tickets(featured, now),
+        "spotlight": dinner_spotlight(featured, now),
         "football": next_match(now),
         "photos": recent_photos(4),
     }

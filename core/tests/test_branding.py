@@ -61,12 +61,40 @@ def test_home_explore_cards_show_live_data(client, career_week):
     html = client.get(reverse("core:home")).content.decode()
     assert 'aria-labelledby="explore-heading"' in html
     assert escape(career_week.fair_event.title) in html
-    assert "Dinner tickets ·" not in html  # no tile until the partner is connected
+    # The Dinner leads the section until it ends; the Career Week card is gone (user request).
+    assert "Grab your ticket." in html and escape(dinner.title) in html
+    assert "Flagship programme" not in html and "Explore Career Week" not in html
+    assert "See ticket prices" in html and "Ticket sales open soon" in html  # not on sale yet
+    assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
     connect(dinner)
     html = client.get(reverse("core:home")).content.decode()
-    assert escape(dinner.title) in html and "Dinner tickets ·" in html
-    assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
+    assert ">Grab your ticket <" in html and "Ticket sales open soon" not in html
     assert reverse("events:calendar") in html and reverse("sponsors:partners") in html
+
+
+def test_home_spotlight_uses_the_instalments_flyer_and_ends_with_the_dinner(
+    career_week, tmp_path, settings
+):
+    from datetime import timedelta
+
+    from django.core.files.base import ContentFile
+    from django.utils import timezone
+
+    from core.home_bento import dinner_spotlight
+    from core.tests.test_local_photos import jpeg
+    from events.models import Flyer
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    dinner = career_week.dinner_event
+    for label, order in (("Tickets", 1), ("Instalments", 2)):
+        f = Flyer(event=dinner, label=label, alt_text=f"{label} flyer", order=order)
+        f.image.save(f"{label}.jpg", ContentFile(jpeg()), save=False)
+        f.save()
+    now = dinner.starts_at - timedelta(days=10, hours=1)
+    s = dinner_spotlight(career_week, now)
+    assert s["flyer"].alt == "Instalments flyer" and s["instalments"] and s["days"] in (10, 11)
+    assert dinner_spotlight(career_week, dinner.ends_at + timedelta(minutes=1)) is None
+    assert dinner_spotlight(None, timezone.now()) is None
 
 
 def test_accent_button_is_darkened_until_readable():

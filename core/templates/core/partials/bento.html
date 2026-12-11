@@ -2,67 +2,42 @@
 {% comment %}Home "explore" mosaic. Pass bento (core.home_bento.bento). Each card has one
 stretched link; everything shown is live data.{% endcomment %}
 <section aria-labelledby="explore-heading" class="container-page mt-16 lg:mt-24">
+  {% with s=bento.spotlight %}{% if s %}
+  {# The site's main job: selling Dinner seats. The bowtie (instalments) flyer, shown whole. #}
+  <div class="section-head">
+    <div>
+      <p class="kicker">{{ s.event.title }} · {{ s.event.starts_at|date:"l j F" }}</p>
+      <h2 id="explore-heading" class="section-title">Don't miss out. Grab your ticket.</h2>
+    </div>
+  </div>
+  <article class="spotlight mt-8 grid overflow-hidden rounded-3xl bg-[#170203] text-white shadow-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    {% if s.flyer %}<a href="{{ s.url }}" class="mx-auto block w-full max-w-md lg:max-w-none">{% picture s.flyer.image s.flyer.renditions s.flyer.alt sizes="(min-width: 1024px) 45vw, 448px" css="block h-auto w-full" %}</a>{% endif %}
+    <div class="flex flex-col justify-center gap-6 p-6 sm:p-10">
+      {% if s.days %}<p class="flex items-baseline gap-3"><span class="font-mono text-6xl font-bold leading-none text-highlight sm:text-7xl">{{ s.days }}</span><span class="font-mono text-sm uppercase tracking-widest text-white/80">day{{ s.days|pluralize }} to go</span></p>{% else %}<p class="font-mono text-sm uppercase tracking-widest text-highlight">Tonight</p>{% endif %}
+      <h3 class="text-3xl leading-tight text-white sm:text-4xl">Red carpet. Awards. One night with your whole class.</h3>
+      <ul class="space-y-2 text-white/85">
+        <li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="calendar" %}</span>{{ s.event.starts_at|date:"l j F Y, H:i" }} EAT</li>
+        <li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="pin" %}</span>{{ s.event.venue }}</li>
+        {% if s.instalments %}<li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="arrow" %}</span>Pay in full, or spread it out in instalments</li>{% endif %}
+      </ul>
+      <div class="flex flex-wrap items-center gap-4">
+        <a class="btn bg-highlight px-6 py-3 text-base font-bold text-on-highlight shadow-lg transition hover:brightness-110" href="{{ s.url }}">{% if s.on_sale %}Grab your ticket{% else %}See ticket prices{% endif %} <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+        {% if not s.on_sale %}<span class="text-sm text-white/70">Ticket sales open soon</span>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% else %}
   <div class="section-head">
     <div>
       <p class="kicker">At a glance</p>
       <h2 id="explore-heading" class="section-title">What's happening</h2>
     </div>
   </div>
-  {# Row 1: the flagship programme (wide) and the next event. Row 2: three equal cards. #}
+  {% endif %}{% endwith %}
   <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-    {% with cw=bento.cw %}{% if cw %}
-    {# Career Week: photo, the two-step journey, live fundraising progress. #}
-    <article class="bento bg-brand-900 text-white md:col-span-2">
-      <div class="absolute inset-0 -z-10" aria-hidden="true">
-        {% if cw.series.hero_image %}{% picture cw.series.hero_image cw.series.hero_renditions "" sizes="(min-width: 1024px) 560px, 100vw" css="h-full w-full object-cover opacity-45" %}{% endif %}
-        <div class="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/80 to-brand-900/20"></div>
-      </div>
-      <p class="bento-kicker text-highlight">Flagship programme</p>
-      <h3 class="mt-2 text-3xl text-white sm:text-4xl">{{ cw.series.name }}</h3>
-      {% if cw.steps %}
-      <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {% for step in cw.steps %}
-        <li class="flex gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-sm">
-          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-highlight text-center leading-none text-on-highlight"><span><b class="block text-lg">{{ step.starts_at|date:"j" }}</b><span class="font-mono text-[0.75rem] uppercase">{{ step.starts_at|date:"M" }}</span></span></span>
-          <span class="min-w-0"><span class="block font-mono text-[0.75rem] uppercase tracking-widest text-white/70">Step {{ forloop.counter }} · {{ step.starts_at|date:"l" }}</span><span class="block font-semibold leading-snug">{{ step.title }}</span></span>
-        </li>
-        {% endfor %}
-      </ol>
-      {% endif %}
-      {% if cw.bars %}
-      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {% for bar in cw.bars %}
-        <div>
-          <div class="flex items-baseline justify-between gap-2 text-sm"><span class="font-semibold">{{ bar.label }}</span><span class="font-mono text-highlight">{{ bar.percent }}%</span></div>
-          <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15" role="img" aria-label="{{ bar.label }}: {{ bar.raised|ugx }} of {{ bar.target|ugx }}"><div class="h-full rounded-full bg-highlight" style="width: {{ bar.bar_percent }}%"></div></div>
-          <p class="mt-1 font-mono text-[0.75rem] text-white/70">{{ bar.raised|ugx }} of {{ bar.target|ugx }}</p>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-      <a class="bento-go text-highlight no-underline after:absolute after:inset-0" href="{{ cw.series.get_absolute_url }}">Explore {{ cw.series.name|cut:"CoCIS " }} <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-    </article>
-    {% endif %}{% endwith %}
 
     {# Up next: the next event, as an admission ticket. #}
     {% include "core/partials/up_next.html" %}
-
-    {% with d=bento.dinner %}{% if d %}
-    {# Dinner tickets: sold by the ticketing partner; the tile links to their module. #}
-    <article class="bento group bg-[#170203] !p-0 text-white">
-      {% if d.image %}
-      {# Shown whole, nothing on top of it (user request). #}
-      {% picture d.image.image d.image.renditions d.image.alt sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" css="block h-auto w-full" %}
-      {% endif %}
-      <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
-        <p class="bento-kicker text-highlight">Dinner tickets · {{ d.event.starts_at|date:"j M" }}</p>
-        <p class="mt-2 text-2xl font-extrabold leading-tight">{{ d.event.title }}</p>
-        <p class="mt-1 text-sm text-white/80">{{ d.event.venue }}</p>
-        <a class="bento-go text-highlight no-underline after:absolute after:inset-0" href="{{ d.url }}">Get your seat <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-      </div>
-    </article>
-    {% endif %}{% endwith %}
 
     {% with f=bento.football %}{% if f %}
     {# Football: the next (or live) match. #}
