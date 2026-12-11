@@ -64,11 +64,11 @@ def test_home_explore_cards_show_live_data(client, career_week):
     # The Dinner leads the section until it ends; the Career Week card is gone (user request).
     assert "Grab your ticket." in html and escape(dinner.title) in html
     assert "Flagship programme" not in html and "Explore Career Week" not in html
-    assert "See ticket prices" in html and "Ticket sales open soon" in html  # not on sale yet
+    assert "Reserve your seat" in html  # not on sale yet
     assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
     connect(dinner)
     html = client.get(reverse("core:home")).content.decode()
-    assert ">Grab your ticket <" in html and "Ticket sales open soon" not in html
+    assert ">Grab your ticket <" in html and "Reserve your seat" not in html
     assert reverse("events:calendar") in html and reverse("sponsors:partners") in html
 
 

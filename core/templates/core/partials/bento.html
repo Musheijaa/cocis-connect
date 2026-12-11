@@ -15,14 +15,8 @@ stretched link; everything shown is live data.{% endcomment %}
     <div class="flex flex-col justify-center gap-6 p-6 sm:p-10">
       {% if s.days %}<p class="flex items-baseline gap-3"><span class="font-mono text-6xl font-bold leading-none text-highlight sm:text-7xl">{{ s.days }}</span><span class="font-mono text-sm uppercase tracking-widest text-white/80">day{{ s.days|pluralize }} to go</span></p>{% else %}<p class="font-mono text-sm uppercase tracking-widest text-highlight">Tonight</p>{% endif %}
       <h3 class="text-3xl leading-tight text-white sm:text-4xl">Red carpet. Awards. One night with your whole class.</h3>
-      <ul class="space-y-2 text-white/85">
-        <li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="calendar" %}</span>{{ s.event.starts_at|date:"l j F Y, H:i" }} EAT</li>
-        <li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="pin" %}</span>{{ s.event.venue }}</li>
-        {% if s.instalments %}<li class="flex gap-3"><span class="mt-1 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="arrow" %}</span>Pay in full, or spread it out in instalments</li>{% endif %}
-      </ul>
       <div class="flex flex-wrap items-center gap-4">
-        <a class="btn bg-highlight px-6 py-3 text-base font-bold text-on-highlight shadow-lg transition hover:brightness-110" href="{{ s.url }}">{% if s.on_sale %}Grab your ticket{% else %}See ticket prices{% endif %} <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-        {% if not s.on_sale %}<span class="text-sm text-white/70">Ticket sales open soon</span>{% endif %}
+        <a class="btn bg-highlight px-6 py-3 text-base font-bold text-on-highlight shadow-lg transition hover:brightness-110" href="{{ s.url }}">{% if s.on_sale %}Grab your ticket{% else %}Reserve your seat{% endif %} <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
       </div>
     </div>
   </article>
