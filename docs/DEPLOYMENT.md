@@ -11,7 +11,7 @@ Every push and pull request runs `.github/workflows/ci.yml`:
 | **Lint** | `ruff` and `black` are clean |
 | **Tests** | The full test suite passes on PostgreSQL 16, migrations are up to date, and production settings pass `manage.py check --deploy` |
 | **Production image** | The `Dockerfile` builds exactly as Railway builds it, then the image is started like production (migrations, health check, home page over HTTPS) |
-| **Deploy to Railway** | Only for pushes to `main`, and only if all three jobs above passed. Uploads the code to Railway, which builds it; the new version runs the migrations and takes over once `/healthz/` answers, then checks the live `/healthz/` |
+| **Deploy (on Railway's side)** | Railway is connected to the GitHub repository with **Wait for CI** on: for a push to `main` it waits until the three jobs above pass, then builds the same Dockerfile. The new version runs the migrations and takes over once `/healthz/` answers. If any check fails, nothing is deployed |
 
 Nothing reaches the live site without passing every check. A failed deploy leaves the previous version running. Pull requests are checked but never deployed. Dependabot opens weekly pull requests for package, Actions and Docker updates, and each one goes through the same checks.
 
@@ -19,8 +19,8 @@ Nothing reaches the live site without passing every check. A failed deploy leave
 
 One project with two services:
 
-- **web**: built from the `Dockerfile` using `railway.json`.
-  - Each new version first runs `scripts/release.sh` (`migrate`, `createcachetable`) from `scripts/start.sh`; if that fails it never turns healthy and the old version keeps serving. (Not Railway's pre-deploy command: `railway.json` is "config as code", which Railway is retiring on 2027-01-01. The site doesn't depend on it; without it, set the health check path `/healthz/` in the service settings.)
+- **web**: deployed from the GitHub repository (branch `main`, Wait for CI on) and built from the `Dockerfile`. Those settings, the health check `/healthz/` (300 s) and the restart policy (on failure, 5 retries) are stored in the service's own settings. `railway.json` repeats them, and nothing depends on it once Railway retires it.
+  - Each new version first runs `scripts/release.sh` (`migrate`, `createcachetable`) from `scripts/start.sh`; if that fails it never turns healthy and the old version keeps serving. (Not Railway's pre-deploy command, which lived in `railway.json`, the "config as code" file Railway retires on 2027-01-01.)
   - It serves with gunicorn and is health-checked at `/healthz/`, which also checks the database.
   - It runs the 15-minute jobs (email outbox, reminders) in the background; `RUN_JOBS=false` turns that off.
   - Uploads live on a **volume** mounted at `/app/media`.
@@ -43,11 +43,9 @@ You don't need to set `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` or `SITE_URL` on R
 
 Later, when email is chosen, add `EMAIL_URL` (for example `smtp+tls://user:password@smtp.example.org:587`) and `DEFAULT_FROM_EMAIL`, then set `EMAIL_ENABLED=true`. Mail that waited in the outbox goes out on the next run.
 
-### GitHub settings the pipeline reads
+### Connection between GitHub and Railway
 
-- **Secret** `RAILWAY_TOKEN`: a Railway *project token* for the production environment (Railway → project → Settings → Tokens). Until it is set, the deploy job does nothing and says so.
-- **Variable** `PRODUCTION_URL`: for example `https://cocis-connect.up.railway.app`. Used for the after-deploy health check and the link on the GitHub "production" environment.
-- **Variable** `RAILWAY_SERVICE` (optional): the web service's name if it isn't `web`.
+Railway → web → Settings → Source: repository `Musheijaa/cocis-connect`, branch `main`, **Wait for CI** on. No token or GitHub secret is needed. To deploy by hand from a computer (for example while GitHub is down): `railway up --service web`.
 
 ## First launch (once)
 
@@ -83,4 +81,3 @@ Later, when email is chosen, add `EMAIL_URL` (for example `smtp+tls://user:passw
    - `ALLOWED_HOSTS=events.cocis.mak.ac.ug`
    - `CSRF_TRUSTED_ORIGINS=https://events.cocis.mak.ac.ug`
    - `SITE_URL=https://events.cocis.mak.ac.ug`
-3. Update the GitHub variable `PRODUCTION_URL`.

@@ -1,7 +1,7 @@
 name: CI/CD
 
-# Every push and pull request is checked. A push to main that passes every check is deployed
-# to Railway, and the live site's health is confirmed afterwards.
+# Every push and pull request is checked. Railway is connected to this repository and set to
+# wait for these checks: a push to main deploys only once every job here has passed.
 
 on:
   push:
@@ -101,41 +101,3 @@ jobs:
           curl -fsS -o /dev/null -H "Host: ci.example.up.railway.app" \
             -H "X-Forwarded-Proto: https" http://localhost:8000/
           echo "Production image serves the site."
-
-  deploy:
-    name: Deploy to Railway
-    needs: [lint, test, image]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: ${{ vars.PRODUCTION_URL }}
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Skip when Railway is not connected yet
-        id: ready
-        run: |
-          if [ -z "$RAILWAY_TOKEN" ]; then
-            echo "RAILWAY_TOKEN is not set: nothing deployed (see docs/DEPLOYMENT.md)."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Install the Railway CLI
-        if: steps.ready.outputs.go == 'true'
-        run: npm install --global @railway/cli
-      - name: Deploy (migrations run first; the site switches over once healthy)
-        if: steps.ready.outputs.go == 'true'
-        run: railway up --ci --service "${{ vars.RAILWAY_SERVICE || 'web' }}"
-      - name: The live site is healthy
-        if: steps.ready.outputs.go == 'true' && vars.PRODUCTION_URL != ''
-        run: |
-          for i in $(seq 1 30); do
-            curl -fsS "${{ vars.PRODUCTION_URL }}/healthz/" && exit 0; sleep 10
-          done
-          echo "The site did not answer /healthz/ after deploying." && exit 1
