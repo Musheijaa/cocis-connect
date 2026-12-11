@@ -8,6 +8,14 @@
   {% block meta %}{% include "core/partials/og.html" %}{% endblock %}
   <link rel="preload" href="{% static 'fonts/outfit-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/fraunces-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="{% url 'core:manifest' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% url 'core:app_icon' 'any' 192 %}">
+  <link rel="apple-touch-icon" href="{% url 'core:app_icon' 'any' 180 %}">
+  <meta name="application-name" content="{{ site_settings.site_name }}">
+  <meta name="apple-mobile-web-app-title" content="{{ site_settings.site_name }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="{{ app_theme_colour }}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% if theme_css %}<style>{{ theme_css }}</style>{% endif %}
   <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
