@@ -1,5 +1,7 @@
 """Production settings. `python manage.py check --deploy --settings=config.settings.prod` must pass."""
 
+from urllib.parse import urlsplit
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F401,F403
@@ -10,14 +12,19 @@ SECRET_KEY = env("SECRET_KEY")  # required: no default in production
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
-# Railway: its generated web address is trusted automatically, and its health checker (which
-# calls /healthz/ over plain HTTP from inside Railway) is let in.
-RAILWAY_PUBLIC_DOMAIN = env("RAILWAY_PUBLIC_DOMAIN", default="")
-if RAILWAY_PUBLIC_DOMAIN:
-    ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
-    CSRF_TRUSTED_ORIGINS.append(f"https://{RAILWAY_PUBLIC_DOMAIN}")
-    if not env("SITE_URL", default=""):
-        SITE_URL = f"https://{RAILWAY_PUBLIC_DOMAIN}"
+# The site's own addresses are trusted automatically: Railway's generated domain, the public
+# address (SITE_URL) and the admin's own address (ADMIN_SITE_URL), so moving to a custom domain
+# only needs SITE_URL and ADMIN_SITE_URL. Railway's health checker (plain HTTP from inside
+# Railway) is let in too.
+for _url in (
+    f"https://{env('RAILWAY_PUBLIC_DOMAIN', default='')}",
+    SITE_URL,  # noqa: F405
+    ADMIN_SITE_URL,  # noqa: F405
+):
+    _host = urlsplit(_url).hostname
+    if _host and _host not in ALLOWED_HOSTS and _host not in ("localhost", "127.0.0.1"):
+        ALLOWED_HOSTS.append(_host)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{_host}")
 if env("RAILWAY_ENVIRONMENT_NAME", default=""):
     ALLOWED_HOSTS.append("healthcheck.railway.app")
 if not ALLOWED_HOSTS:

@@ -12,9 +12,15 @@ environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
 SECRET_KEY = env("SECRET_KEY", default="insecure-dev-key-change-me")
 DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS: list[str] = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
-SITE_URL: str = env("SITE_URL", default="http://localhost:8000").rstrip("/")
+# On Railway the public address defaults to the service's own domain. Worked out here, before
+# the security policy below lists the site's addresses.
+_RAILWAY_DOMAIN = env("RAILWAY_PUBLIC_DOMAIN", default="")
+SITE_URL: str = env(
+    "SITE_URL", default=f"https://{_RAILWAY_DOMAIN}" if _RAILWAY_DOMAIN else "http://localhost:8000"
+).rstrip("/")
 # The admin's own address (e.g. https://admin.example.org). Empty: the admin stays at
-# SITE_URL/manage/. Add its host to ALLOWED_HOSTS (core.middleware.AdminHostMiddleware).
+# SITE_URL/manage/. In production its host is trusted automatically; in development add it to
+# ALLOWED_HOSTS (core.middleware.AdminHostMiddleware).
 ADMIN_SITE_URL: str = env("ADMIN_SITE_URL", default="").rstrip("/")
 
 INSTALLED_APPS = [

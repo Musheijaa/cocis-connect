@@ -74,10 +74,25 @@ Railway → web → Settings → Source: repository `Musheijaa/cocis-connect`, b
   - The uploads volume can be backed up from Railway → web → Volume → Backups.
 - **Restore:** the steps in docs/HANDOVER.md ("Restore a backup") work against the Railway database's public URL.
 
-## Your own domain (later)
+## Your own domain, and a separate address for the admin
 
-1. Railway → web → Settings → Networking → Custom domain. Add, for example, `events.cocis.mak.ac.ug`, and create the CNAME record Railway shows.
-2. Add these variables:
-   - `ALLOWED_HOSTS=events.cocis.mak.ac.ug`
-   - `CSRF_TRUSTED_ORIGINS=https://events.cocis.mak.ac.ug`
-   - `SITE_URL=https://events.cocis.mak.ac.ug`
+The site can run on two addresses from the same Railway service: the public site (for example `cocisconnect.com`) and the admin side (for example `admin.cocisconnect.com`).
+- `/manage/` and `/admin/` open only on the admin address, and public pages redirect back to the public one.
+- Signing in on either hands over to the admin automatically.
+- Photos, data and settings stay in one place.
+
+Railway's free `…up.railway.app` address is limited to one per service, so the admin address needs a domain of your own (or a College subdomain).
+
+1. In Railway, open web → Settings → Networking → Custom domain. Add both names, for example `cocisconnect.com` and `admin.cocisconnect.com`.
+2. At the domain registrar, create the DNS records Railway shows for each name. Wait until Railway marks both as active; it issues the HTTPS certificates itself.
+3. Add two variables to the web service:
+   - `SITE_URL=https://cocisconnect.com`
+   - `ADMIN_SITE_URL=https://admin.cocisconnect.com`
+
+   Both hosts are trusted automatically (allowed hosts and forms); nothing else is needed. The service redeploys by itself.
+4. Check the addresses:
+   - `https://cocisconnect.com/manage/` should redirect to the admin address.
+   - Signing in at `https://cocisconnect.com/accounts/login/` should land on the admin dashboard.
+5. Send the partner the new webhook address (`https://cocisconnect.com/api/ticketing/webhook/`).
+
+For a public address only, without a separate admin, do steps 1–3 with just `SITE_URL`.
