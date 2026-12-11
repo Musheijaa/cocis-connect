@@ -68,7 +68,7 @@
           </ul>
           <ul class="footer-social mt-6 flex gap-2">{% include "core/partials/social_links.html" with link_class="footer-social-link" icons=True %}</ul>
         </div>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-10">
           <nav aria-labelledby="footer-explore">
             <h2 id="footer-explore" class="footer-heading">Explore</h2>
             <ul class="footer-list">
@@ -90,20 +90,16 @@
               <li><a class="footer-link" href="{% url 'core:search' %}">Search</a></li>
             </ul>
           </nav>
-          <nav aria-labelledby="footer-committee">
-            <h2 id="footer-committee" class="footer-heading">Committee</h2>
-            <ul class="footer-list">
-              {% if user.is_authenticated %}{% if user_is_committee %}<li><a class="footer-link" href="{% url 'core:manage' %}">Manage</a></li>{% endif %}<li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="footer-link cursor-pointer">Sign out</button></form></li>{% else %}<li><a class="footer-link" href="{% url 'accounts:login' %}">Committee sign-in</a></li>{% endif %}
-              <li><a class="footer-link" href="{% url 'core:about' %}">About this site</a></li>
-              <li><a class="footer-link" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
-              <li><a class="footer-link" href="{% url 'core:photo_credits' %}">Photo credits</a></li>
-            </ul>
-          </nav>
         </div>
       </div>
 
       <div class="flex flex-col gap-2 border-t border-white/10 py-6 pr-16 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
         <p>© {% now "Y" %} {{ site_settings.site_name }}</p>
+        <ul class="flex flex-wrap gap-x-5 gap-y-1">
+          <li><a class="footer-link inline-block py-1" href="{% url 'core:about' %}">About this site</a></li>
+          <li><a class="footer-link inline-block py-1" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
+          <li><a class="footer-link inline-block py-1" href="{% url 'core:photo_credits' %}">Photo credits</a></li>
+        </ul>
       </div>
     </div>
   </footer>{% endblock footer %}
