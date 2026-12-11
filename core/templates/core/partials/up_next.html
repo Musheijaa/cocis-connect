@@ -23,7 +23,7 @@ up_next_countdown (empty once it has started). No countdown timer (user decision
       <div>
         <p class="whitespace-nowrap font-mono text-xs font-bold uppercase tracking-widest">{{ up_next.starts_at|date:"D · M Y" }}</p>
         <p class="mt-1.5 inline-block rounded-full bg-ink px-2.5 py-0.5 font-mono text-xs font-semibold text-white">{{ up_next.starts_at|date:"H:i" }} EAT</p>
-        <p class="mt-1.5 font-mono text-[0.65rem] uppercase tracking-[0.2em]">{% if up_next.is_paid %}Ticketed{% else %}Free entry{% endif %}</p>
+        <p class="mt-1.5 font-mono text-[0.75rem] uppercase tracking-[0.2em]">{% if up_next.is_paid %}Ticketed{% else %}Free entry{% endif %}</p>
       </div>
     </div>
   </div>

@@ -12,7 +12,7 @@ and a slim footer. Every /manage/ page extends this; their blocks are unchanged.
     {% else %}
       <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-800 font-mono text-sm font-bold text-white" aria-hidden="true">{{ site_settings.monogram }}</span>
     {% endif %}
-    <span class="truncate font-sans text-lg font-extrabold tracking-tight">{{ site_settings.site_name }}</span>
+    <span class="hidden truncate font-sans text-lg font-extrabold tracking-tight sm:inline">{{ site_settings.site_name }}</span>
     <span class="admin-pill">Admin</span>
   </a>
   <div class="ml-auto flex items-center gap-2 sm:gap-4">
@@ -41,7 +41,7 @@ and a slim footer. Every /manage/ page extends this; their blocks are unchanged.
     </main>
     <footer class="manage-foot print:hidden">
       <span>{{ site_settings.site_name }} · admin</span>
-      <a href="{% url 'core:privacy' %}">Privacy</a>
+      <a class="inline-block py-2" href="{% url 'core:privacy' %}">Privacy</a>
     </footer>
   </div>
 </div>

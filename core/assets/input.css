@@ -194,11 +194,11 @@
   /* ---- Admin layout (/manage/, core/manage/base.html) -------------------------------
      Denser type than the public site (tables and forms), same fonts and colours. */
   .admin-bar { @apply sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-4 sm:px-6; }
-  .admin-pill { @apply rounded-md bg-highlight px-2 py-0.5 font-mono text-[0.7rem] font-bold uppercase tracking-widest text-on-highlight; }
+  .admin-pill { @apply rounded-md bg-highlight px-2 py-0.5 font-mono text-[0.75rem] font-bold uppercase tracking-widest text-on-highlight; }
   .admin-bar-link { @apply inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-100 hover:text-ink hover:no-underline; }
   .manage-shell { @apply grid min-h-[calc(100svh-4rem)] flex-1 grid-cols-1 bg-[#f4f6f5] lg:bg-[linear-gradient(to_right,#0c2a1a_16.5rem,#f4f6f5_16.5rem)] lg:grid-cols-[16.5rem_minmax(0,1fr)]; font-size: 16.5px; line-height: 1.6; }
   .manage-side { @apply hidden bg-[#0c2a1a] px-3 py-6 lg:sticky lg:top-16 lg:block lg:h-[calc(100svh-4rem)] lg:overflow-y-auto; }
-  .manage-section { @apply mb-1 px-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-white/60; }
+  .manage-section { @apply mb-1 px-3 font-mono text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white/60; }
   .manage-link { @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] text-white/80 no-underline transition hover:bg-white/10 hover:text-white hover:no-underline; }
   .manage-link.is-active { @apply bg-white/15 font-semibold text-white; }
   .manage-link.is-active::before { content: ""; @apply absolute inset-y-1.5 left-0 w-1 rounded-full bg-highlight; }
@@ -389,7 +389,7 @@
   .dinner-award { @apply rounded-xl bg-white p-6 ring-1 ring-stone-200; }
 
   .bento { @apply relative isolate flex flex-col overflow-hidden rounded-3xl p-6 no-underline shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:no-underline hover:shadow-xl motion-reduce:hover:translate-y-0 sm:p-7; }
-  .bento-kicker { @apply font-mono text-[0.7rem] font-semibold uppercase tracking-[0.22em]; }
+  .bento-kicker { @apply font-mono text-[0.75rem] font-semibold uppercase tracking-[0.22em]; }
   .bento-go { @apply mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold; }
   .bento:hover .bento-go svg { @apply translate-x-1; }
   .bento-go svg { @apply transition; }
@@ -398,14 +398,14 @@
   /* Date stub, category tag, small labels, "more" link. */
   .date-box { @apply flex size-20 shrink-0 flex-col items-center justify-center rounded-xl bg-feature leading-none text-white shadow-md; }
   .date-box-sm { @apply flex size-14 shrink-0 flex-col items-center justify-center rounded-lg bg-feature leading-none text-white; }
-  .tag-chip { @apply inline-block rounded-full bg-feature/10 px-3 py-1 font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-feature; }
+  .tag-chip { @apply inline-block rounded-full bg-feature/10 px-3 py-1 font-mono text-[0.75rem] font-semibold uppercase tracking-wider text-feature; }
   .label-tan { @apply font-mono text-xs font-semibold uppercase tracking-widest text-tan; }
   .link-more { @apply inline-flex items-center gap-2 font-semibold text-brand-700 no-underline hover:gap-3 hover:no-underline; }
 
   /* Countdown tiles (Up next). */
   .count-tile { @apply flex min-w-16 flex-col items-center rounded-xl bg-ink px-3 py-2 leading-none text-white; }
   .count-tile b { @apply font-mono text-2xl font-bold tabular-nums; }
-  .count-tile span { @apply mt-1 font-mono text-[0.65rem] uppercase tracking-widest text-white/75; }
+  .count-tile span { @apply mt-1 font-mono text-[0.75rem] uppercase tracking-widest text-white/75; }
 
   /* Dot-grid texture for dark bands. */
   .dot-grid { background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.2px); background-size: 18px 18px; }
@@ -575,7 +575,7 @@
   .hub-soon-item { @apply relative flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 transition hover:border-amber-400; }
   .hub-soon-days { @apply grid size-14 shrink-0 place-items-center rounded-xl bg-white text-center leading-none text-amber-900 shadow-sm; }
   .hub-soon-days b { @apply block text-2xl; }
-  .hub-soon-days small { @apply block text-[0.65rem] uppercase tracking-wide; }
+  .hub-soon-days small { @apply block text-[0.75rem] uppercase tracking-wide; }
   .hub-soon-item a { @apply font-semibold text-ink no-underline after:absolute after:inset-0 hover:underline; }
 
   .hub-empty { @apply rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center; }

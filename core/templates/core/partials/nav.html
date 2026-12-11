@@ -2,11 +2,11 @@
 a <details> element opens the phone menu. No search, Quick links or Elections
 in the bar (user decision, Dec 2026): Search, Archive, Elections, sign-in and sign-out are in the footer. Links spread
 across the free width of the bar.{% endcomment %}
-<nav aria-label="Main" class="flex shrink-0 items-center justify-end lg:flex-1 lg:pl-10">
-  <ul class="hidden flex-1 items-center justify-evenly gap-2 lg:flex">
+<nav aria-label="Main" class="ml-auto flex shrink-0 items-center justify-end xl:ml-0 xl:flex-1 xl:pl-10">
+  <ul class="hidden flex-1 items-center justify-evenly gap-2 xl:flex">
     {% include "core/partials/nav_links.html" with primary=True %}
   </ul>
-  <div class="flex items-center lg:hidden">
+  <div class="flex items-center xl:hidden">
     <details class="relative">
       <summary class="grid size-10 cursor-pointer list-none place-items-center rounded border border-white/60 text-white" aria-label="Menu"><span class="size-6">{% include "core/partials/icon.html" with name="menu" %}</span></summary>
       <ul class="absolute right-0 z-50 mt-3 w-64 space-y-1 rounded-md bg-white p-2 text-ink shadow-xl">

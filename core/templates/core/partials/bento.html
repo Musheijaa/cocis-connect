@@ -24,8 +24,8 @@ stretched link; everything shown is live data.{% endcomment %}
       <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {% for step in cw.steps %}
         <li class="flex gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-sm">
-          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-highlight text-center leading-none text-on-highlight"><span><b class="block text-lg">{{ step.starts_at|date:"j" }}</b><span class="font-mono text-[0.6rem] uppercase">{{ step.starts_at|date:"M" }}</span></span></span>
-          <span class="min-w-0"><span class="block font-mono text-[0.65rem] uppercase tracking-widest text-white/70">Step {{ forloop.counter }} · {{ step.starts_at|date:"l" }}</span><span class="block font-semibold leading-snug">{{ step.title }}</span></span>
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-highlight text-center leading-none text-on-highlight"><span><b class="block text-lg">{{ step.starts_at|date:"j" }}</b><span class="font-mono text-[0.75rem] uppercase">{{ step.starts_at|date:"M" }}</span></span></span>
+          <span class="min-w-0"><span class="block font-mono text-[0.75rem] uppercase tracking-widest text-white/70">Step {{ forloop.counter }} · {{ step.starts_at|date:"l" }}</span><span class="block font-semibold leading-snug">{{ step.title }}</span></span>
         </li>
         {% endfor %}
       </ol>
@@ -36,7 +36,7 @@ stretched link; everything shown is live data.{% endcomment %}
         <div>
           <div class="flex items-baseline justify-between gap-2 text-sm"><span class="font-semibold">{{ bar.label }}</span><span class="font-mono text-highlight">{{ bar.percent }}%</span></div>
           <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15" role="img" aria-label="{{ bar.label }}: {{ bar.raised|ugx }} of {{ bar.target|ugx }}"><div class="h-full rounded-full bg-highlight" style="width: {{ bar.bar_percent }}%"></div></div>
-          <p class="mt-1 font-mono text-[0.7rem] text-white/70">{{ bar.raised|ugx }} of {{ bar.target|ugx }}</p>
+          <p class="mt-1 font-mono text-[0.75rem] text-white/70">{{ bar.raised|ugx }} of {{ bar.target|ugx }}</p>
         </div>
         {% endfor %}
       </div>

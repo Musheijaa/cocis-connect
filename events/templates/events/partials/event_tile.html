@@ -8,9 +8,9 @@
     {% endif %}{% endwith %}
     <div class="date-badge absolute left-3 top-3">
       <span class="text-xl font-extrabold">{{ event.starts_at|date:"j" }}</span>
-      <span class="mt-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-widest">{{ event.starts_at|date:"M" }}</span>
+      <span class="mt-0.5 font-mono text-[0.75rem] font-semibold uppercase tracking-widest">{{ event.starts_at|date:"M" }}</span>
     </div>
-    <span class="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-white backdrop-blur-sm">{{ event.get_type_display }}</span>
+    <span class="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[0.75rem] uppercase tracking-widest text-white backdrop-blur-sm">{{ event.get_type_display }}</span>
   </div>
   <div class="flex flex-1 flex-col p-5">
     {% if event.series %}<p class="eyebrow">{{ event.series.name }}</p>{% endif %}
