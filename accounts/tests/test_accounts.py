@@ -52,11 +52,13 @@ def test_login_is_rate_limited(client):
     cache.clear()
 
 
-def test_treasurer_has_organiser_rights_but_not_the_reverse(treasurer, organiser):
-    assert has_role(treasurer, Role.ORGANISER)
-    assert has_role(treasurer, Role.TREASURER)
+def test_treasurer_role_is_retired(organiser):
+    """Money is on Custospark Events (2026-12-12): no Treasurer role or group."""
+    from django.contrib.auth.models import Group
+
     assert has_role(organiser, Role.ORGANISER)
-    assert not has_role(organiser, Role.TREASURER)
+    assert not hasattr(Role, "TREASURER")
+    assert not Group.objects.filter(name="Treasurer").exists()
 
 
 def test_superuser_does_not_implicitly_hold_roles(super_admin):

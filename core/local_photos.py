@@ -77,9 +77,7 @@ def _events(rows: list[dict]) -> None:
             or User.objects.filter(groups__name=role).order_by("pk").first()
         )
 
-    owner = by_role(Role.TREASURER, "treasurer@example.com") or by_role(
-        Role.ORGANISER, "organiser@example.com"
-    )
+    owner = by_role(Role.ORGANISER, "organiser@example.com")
     approver = User.objects.filter(email="superadmin@example.com").first() or by_role(
         Role.APPROVER, "approver@example.com"
     )

@@ -220,16 +220,10 @@ def announcement_delete(request: HttpRequest, slug: str, pk: int) -> HttpRespons
 
 @require(perms.event_check(perms.can_view_attendees))
 def attendees(request: HttpRequest, slug: str) -> HttpResponse:
-    from ticketing.models import PartnerSale
-    from ticketing.services import LIVE
-
     event = get_object_or_404(Event, slug=slug)
-    # Ticket buyers as reported by the ticketing partner (we sell no tickets ourselves).
-    tickets = PartnerSale.counted.filter(link__event=event, status__in=LIVE).order_by("buyer_name")
+    # RSVPs only: ticket buyers are on the ticketing partner's dashboard (Custospark).
     return render(
-        request,
-        "events/manage/attendees.html",
-        {"event": event, "rsvps": event.rsvps.all(), "tickets": tickets},
+        request, "events/manage/attendees.html", {"event": event, "rsvps": event.rsvps.all()}
     )
 
 

@@ -21,7 +21,7 @@ Sign in at http://localhost:8000/accounts/login/ with a seed user (password `cha
 | Email | Role |
 |---|---|
 | superadmin@example.com | Super-admin (everything, including the Django admin at `/admin/`) |
-| treasurer@example.com | Treasurer (also an organiser: owns the sample events) |
+| organiser@example.com | Organiser (owns the sample events) |
 
 Other roles (Organiser, Approver, Election Officer, students) are given to real people: create the account, then add it to a group in the Django admin.
 
@@ -67,14 +67,11 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |
 | `DEFAULT_FROM_EMAIL` | `CoCIS Connect <no-reply@localhost>` | |
 | `USE_S3` and `AWS_*` | `False` | S3-compatible media storage |
-| `PAYMENT_PROVIDER` | `manual` | `manual` (Treasurer confirms) or `flutterwave` (MoMo MTN/Airtel + card) |
-| `FLW_BASE_URL` | `https://api.flutterwave.com` | Flutterwave API base; sandbox uses TEST keys |
-| `FLW_SECRET_KEY` | | Flutterwave secret key (server only) |
-| `FLW_WEBHOOK_HASH` | | Secret hash set in the Flutterwave dashboard; checked on every webhook |
+| `TICKETING_PARTNER_NAME` | empty | Shown on ticket notes, e.g. `Custospark Events` |
 | `RATELIMIT_IP_META_KEY` | – | Set to `HTTP_X_FORWARDED_FOR` behind a reverse proxy |
 | `RETENTION_FY_END_MONTH` | `6` | Month the committee's financial year ends, for `purge_personal_data` |
 
-Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email and phone, postal address, social links, the branding switch with College colours (`#RRGGBB`, checked for readable contrast) and logo, progress-bar switches, donation presets and minimum, order hold times and manual-payment instructions.
+Settings that the committee changes without a deploy live in the database, under **Site settings** in the admin. They include the site name, contact email and phone, postal address, social links, the branding switch with College colours (`#RRGGBB`, checked for readable contrast) and logo, and the programme list.
 
 ## Roles
 
@@ -82,54 +79,26 @@ Roles are Django groups, which the Super-admin assigns under People and roles. E
 
 | Role | Can |
 |---|---|
-| Visitor (no login) | Browse, donate, RSVP to free events, send sponsor enquiries; buy tickets through the ticketing partner's module on event pages |
+| Visitor (no login) | Browse, RSVP to free events, send exhibitor enquiries; buy tickets on the ticketing partner's site (the ticket buttons go there) |
 | Student (any signed-in user) | Also submit a Fair project, register a football team as captain |
-| Organiser | Student Hub posts; own events (including elections pages), announcements, galleries, attendees (RSVPs and the partner's ticket buyers), ticket sales, CSV exports; football tournaments they are named on |
-| Treasurer | Organiser rights, plus donations, sponsorships, offline payments and exports; ticket sales and the class contribution from the ticketing partner; connecting the partner's module (see the Treasurer guide below) |
+| Organiser | Student Hub posts; own events (including elections pages), announcements, galleries, attendees (RSVPs), CSV exports; football tournaments they are named on |
 | Approver | Publish or reject submitted events; impact reports |
-| Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); second approval of large payments; **Ticketing** (connect the partner's module to an event); tiers and site settings in the Django admin |
+| Super-admin (`is_superuser`) | All event content and approvals; **People and roles** (`/manage/people/`: give or remove roles, lock accounts, invite someone by email), **Activity log** (`/manage/activity/`), **Emails not sent** (`/manage/emails/`, retry); **Ticketing** (where each event's ticket buttons go); **Sponsors** and **Enquiries**; tiers and site settings in the Django admin |
 
 Every view under `/manage/` must use `core.permissions.require(...)`, and a test fails if one doesn't.
 
-## Treasurer guide
+## Tickets and money
 
-The Treasurer's pages are under **Finance** in the admin menu (`/manage/finance/<series>/`). They work on a phone (360 px). Screenshots use fictional sample data.
-
-![Finance dashboard](docs/img/treasurer/dashboard.png)
-
-**Tickets are sold by Custospark Events**, not by this site (December 2026; see
-[docs/TICKETING_INTEGRATION.md](docs/TICKETING_INTEGRATION.md)). The ticket buttons open their
-event page. Their orders are pulled from their API every 15 minutes, instalment buyers are
-recorded by the Treasurer, and the Treasurer sees all of it under
-**Ticket sales**: received, still owed, seats, and the class contribution against its target, with a
-CSV. The partner handles ticket payments, reminders to buyers and the door.
-
-**Dashboard.** Money recorded here (online donations and offline payments), donations, sponsorship by tier against the target, and, shown on their own, the ticket money and class contribution reported by the partner. Pick another series at the top. Exports at the bottom give CSVs in whole UGX with EAT times; their totals match the dashboard.
-
-**Payments.** Every donation and offline payment, with filters (dates, method, status) and a search box (name, phone, email, reference). Any counted offline payment can be **reversed** here: give a reason. Nothing is ever deleted; a reversal is a second, negative entry.
-
-![Payments list](docs/img/treasurer/payments.png)
-
-**Record payment.** Cash, bank or Mobile Money you received by hand, for a donation or a sponsorship. It counts exactly like an online payment: the donation receipt and the sponsorship status update. Rules:
-- never more than what is owed;
-- not dated in the future;
-- above **UGX 500,000** (Site settings → second approval threshold) it waits for a second person: another Treasurer or the Super-admin, never the person who recorded it. Until then it does not count.
-
-![Record a payment](docs/img/treasurer/record.png)
-
-**Second approvals.** Large payments waiting for a second person. The badge in the menu counts them.
-
-![Second approvals](docs/img/treasurer/approvals.png)
-
-**Daily summary.** Every morning from 07:00 EAT each Treasurer gets an email with yesterday's money in, by method.
-
-The Treasurer cannot publish or approve events, change roles or settings, or touch election results. Every money action is in the audit log.
-
-<img src="docs/img/treasurer/phone-dashboard.png" alt="Finance dashboard on a phone" width="240">
+**Tickets, payments and money reports are all on Custospark Events**, not on this site (user
+decision, 12 December 2026; see [docs/TICKETING_INTEGRATION.md](docs/TICKETING_INTEGRATION.md)).
+The Super-admin pastes each event's Custospark page under **Manage → Ticketing**, and every
+Reserve your seat / Buy ticket button opens it. Ticket sales, buyers, instalments, refunds and
+door check-in are followed on the Custospark dashboard. There is no Treasurer role, no Donate
+page and no money dashboard here.
 
 ## Scheduled jobs
 
-`send_outbox` (email retries), `send_reminders` (48 h and 3 h reminders to RSVPs, never sent twice; the Treasurers' daily summary from 07:00 EAT) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`. On Railway they will run as a separate cron service (set up in the deployment step).
+`send_outbox` (email retries), `send_reminders` (48 h and 3 h reminders to RSVPs, never sent twice) run every 15 minutes. With Docker, start them with `docker compose --profile cron up -d`. On Railway they will run as a separate cron service (set up in the deployment step).
 
 ## Backups
 
@@ -159,9 +128,9 @@ events/     … plus RSVP, reminders, attendees and CSV exports
 programme/  Career Week: series pages, Up next, Fair projects and pitching, Dinner awards, recap
 sponsors/   tiers (data), sponsors, sponsorships, logo placement, exhibitors, enquiries, /manage/sponsors
 hub/        Student Hub: opportunities and resources for students, /manage/hub/
-ticketing/  the ticketing partner: embed slot, signed sales webhook, events feed, Ticket sales pages
+ticketing/  where each event's ticket buttons go (the Custospark page), /manage/ticketing/
 tickets/    retired (Dec 2026): kept only for the migrations that drop its tables
-payments/   payment providers (manual, Flutterwave), webhooks, donations, offline payments, Treasurer area
+payments/   retired (Dec 2026): kept only for the migrations that drop its tables
 football/   tournaments, teams and squads, fixtures, live scores, league table, bracket, stats
 elections/  CoCIS Decides: voting details, positions and candidate names on an elections event
 archive/    galleries, /archive/, impact reports

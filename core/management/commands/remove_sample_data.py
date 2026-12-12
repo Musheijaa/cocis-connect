@@ -5,7 +5,7 @@ and the Dinner, the football tournament with its 13 course teams, the CoCIS Deci
 positions, award categories.
 Removes: sample accounts (@example.com) and everything they made up: sample events, sponsors,
 exhibitors, projects, pitch slots, nominees, football players/fixtures/results, candidate names,
-ticket types and every test order, payment, donation, RSVP and enquiry, page-view counts and
+every test RSVP and enquiry, page-view counts and
 the activity log of the test period.
 
 Ownership of the kept events moves to your own Super-admin account, so create it first:
@@ -65,7 +65,6 @@ def clear_sample_data(owner: Any) -> dict[str, int]:
     from elections.models import ElectionPosition
     from events.models import RSVP, Announcement, Event, EventSeries, ReminderSent
     from football.models import Match, MatchEvent, Player
-    from payments.models import Donation, FinanceDigest, OfflinePayment, Payment
     from programme.models import Nominee, PitchSlot, Project
     from sponsors.models import Exhibitor, Sponsor, SponsorEnquiry, Sponsorship
 
@@ -75,11 +74,6 @@ def clear_sample_data(owner: Any) -> dict[str, int]:
         counts[label] = qs.count()
         qs.delete()
 
-    # Money: every row is test data before launch.
-    gone("offline payments", OfflinePayment.objects.all())
-    gone("gateway payments", Payment.objects.all())
-    gone("donations", Donation.objects.all())
-    gone("finance digests", FinanceDigest.objects.all())
     gone("RSVPs", RSVP.objects.all())
     gone("reminders sent", ReminderSent.objects.all())
 

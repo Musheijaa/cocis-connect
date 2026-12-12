@@ -1,5 +1,6 @@
-"""Development users: the Super-admin and the Treasurer only (user decision 2026-12-09; the
-Treasurer also owns the sample events). Password: changeme. Never run in production."""
+"""Development users: the Super-admin and one Organiser, who owns the sample events (user
+decisions 2026-12-09 and 2026-12-12, when the Treasurer role was retired). Password: changeme.
+Never run in production."""
 
 from __future__ import annotations
 
@@ -13,9 +14,9 @@ DEV_PASSWORD = "changeme"
 SEED_USERS: list[dict] = [
     {"email": "superadmin@example.com", "full_name": "Sam Admin (sample)", "super": True},
     {
-        "email": "treasurer@example.com",
-        "full_name": "Tendo Treasurer (sample)",
-        "roles": [Role.TREASURER],
+        "email": "organiser@example.com",
+        "full_name": "Olive Organiser (sample)",
+        "roles": [Role.ORGANISER],
     },
 ]
 

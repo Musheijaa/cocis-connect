@@ -80,10 +80,12 @@ def test_reject_needs_a_reason_and_emails_it(
     assert draft.status == S.PENDING
 
 
-def test_only_approvers_and_super_admin_publish(draft, organiser, treasurer, super_admin, approver):
+def test_only_approvers_and_super_admin_publish(
+    draft, organiser, other_organiser, super_admin, approver
+):
     """Approvers publish; the Super-admin too (user decision 2026-12-09). Nobody else."""
     services.submit(draft, organiser)
-    for user in (organiser, treasurer):
+    for user in (organiser, other_organiser):
         with pytest.raises(services.TransitionError):
             services.approve(draft, user)
     draft.refresh_from_db()
@@ -93,7 +95,7 @@ def test_only_approvers_and_super_admin_publish(draft, organiser, treasurer, sup
     assert draft.status == S.PUBLISHED and draft.approved_by == super_admin
 
 
-def test_super_admin_edits_all_content_but_not_money(client, draft, super_admin, career_week):
+def test_super_admin_edits_all_content(client, draft, super_admin, career_week):
     from django.urls import reverse
 
     from events.permissions import can_create_event, can_edit_event
@@ -109,8 +111,6 @@ def test_super_admin_edits_all_content_but_not_money(client, draft, super_admin,
     ):
         assert client.get(url).status_code == 200, url
     assert draft.title in client.get(reverse("events_manage:list")).content.decode()
-    for url in (reverse("payments_manage:donations"), reverse("payments_manage:export_payments")):
-        assert client.get(url).status_code in (302, 403), url
 
 
 def test_cannot_publish_a_draft_directly(draft, approver):
@@ -197,10 +197,9 @@ def test_cancel_by_owner_or_approver_only(organiser, other_organiser, approver):
     assert event.cancellation_reason == "Venue unavailable"
 
 
-def test_attendee_visibility(organiser, other_organiser, treasurer, super_admin, student, approver):
+def test_attendee_visibility(organiser, other_organiser, super_admin, student, approver):
     event = make_event(organiser)
     assert can_view_attendees(organiser, event)
-    assert can_view_attendees(treasurer, event)
     assert can_view_attendees(super_admin, event)
     assert not can_view_attendees(other_organiser, event)
     assert not can_view_attendees(approver, event)
@@ -273,11 +272,11 @@ def test_event_form_rejects_end_before_start(client, organiser):
 @pytest.mark.parametrize(
     "field", ["budget_ugx", "sponsorship_target_ugx", "contribution_target_ugx"]
 )
-def test_money_fields_only_for_treasurer(client, organiser, treasurer, field):
-    client.force_login(organiser)
-    assert field not in client.get(reverse("events_manage:create")).content.decode()
-    client.force_login(treasurer)
-    assert field in client.get(reverse("events_manage:create")).content.decode()
+def test_money_fields_not_on_the_organisers_form(client, organiser, super_admin, field):
+    """Money is followed on Custospark (2026-12-12); targets are set in the Django admin."""
+    for user in (organiser, super_admin):
+        client.force_login(user)
+        assert field not in client.get(reverse("events_manage:create")).content.decode()
 
 
 def test_organiser_cannot_set_budget_by_posting_it(client, organiser):

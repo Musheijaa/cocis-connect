@@ -31,9 +31,9 @@ def upload(name: str = "p.jpg") -> SimpleUploadedFile:
     return SimpleUploadedFile(name, jpeg_with_gps(), content_type="image/jpeg")
 
 
-def test_only_the_super_admin_gets_in(client, treasurer, organiser):
+def test_only_the_super_admin_gets_in(client, approver, organiser):
     slide = HeroSlide.objects.create(image=upload(), alt_text="x")
-    for user in (treasurer, organiser):
+    for user in (approver, organiser):
         client.force_login(user)
         for url in (
             reverse("core:images"),

@@ -16,9 +16,9 @@ def split(settings):
 
 
 def test_public_address_sends_admin_pages_to_admin_address(client, split):
-    r = client.get("/manage/payments/?q=x", HTTP_HOST="example.org")
+    r = client.get("/manage/ticketing/?q=x", HTTP_HOST="example.org")
     assert r.status_code == 302
-    assert r["Location"] == f"https://{ADMIN}/manage/payments/?q=x"
+    assert r["Location"] == f"https://{ADMIN}/manage/ticketing/?q=x"
     r = client.get("/admin/", HTTP_HOST="example.org")
     assert r["Location"] == f"https://{ADMIN}/admin/"
 

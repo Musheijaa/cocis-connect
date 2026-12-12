@@ -22,12 +22,11 @@ New developers: start with the README quick start. It should take less than 15 m
 |---|---|---|
 | Super-admin | Class ICT lead (two people, so one can cover the other) | `is_superuser`, set in the admin by an existing Super-admin |
 | Approver | A lecturer or College administrator | Admin → Users → add to the "Approver" group |
-| Treasurer | The committee's named treasurer | "Treasurer" group (includes Organiser rights) |
 | Organiser | Committee members | "Organiser" group |
-| Visitors and students | Everyone else | No account: browse, RSVP, donate. There is no public sign-up; the Super-admin creates accounts in the Django admin |
+| Visitors and students | Everyone else | No account: browse, RSVP, buy tickets on the partner's site. There is no public sign-up; the Super-admin creates accounts in the Django admin |
 
-- Every role change, payment change and event status change is written to the audit log (Admin → Audit logs).
-- Only Approvers publish events. Only the Treasurer sets budgets and targets, and records offline payments and sponsorships. Ticket prices are set with the ticketing partner.
+- Every role change and event status change is written to the audit log (Admin → Audit logs).
+- Only Approvers (and the Super-admin) publish events. Tickets, prices, payments and money reports are all on Custospark Events (decision of 12 Dec 2026); the committee's treasurer works there, not on this site. The Super-admin records sponsorships.
 
 ## 2. Yearly handover checklist
 
@@ -36,12 +35,11 @@ Do this when the new committee takes over, in this order.
 1. **Accounts**
    - [ ] The outgoing Super-admin makes the incoming ICT lead a Super-admin (Admin → Users → tick "Superuser status" and "Staff status").
    - [ ] The incoming lead signs in, then removes Super-admin from the outgoing people.
-   - [ ] Remove last year's Organiser, Treasurer and Approver group memberships. Add this year's.
+   - [ ] Remove last year's Organiser and Approver group memberships. Add this year's.
    - [ ] Change every shared password and the server, DNS, email and payment-provider logins. Store them in the committee password manager, never in the repo.
 2. **Site settings** (Admin → Site settings)
    - [ ] Contact email and phone, social links, postal address.
    - [ ] Featured series: set it to this year's Career Week once it exists. An elections series can never be featured.
-   - [ ] Donation presets and minimum, order hold times, manual-payment instructions (bank or Mobile Money details).
    - [ ] Branding: keep it off until the College confirms the official colours and logo. For the logo, ask the Public Relations Office (pro@admin.mak.ac.ug). To show the badge: Admin → Site settings → Branding → logo, or put the file at `local/brand/badge.png` (git-ignored, never committed) and run `make seed`. The copy used in development (Dec 2026) was cut out of a website screenshot, so it is low resolution (219×195 px): replace it with the official high-resolution file from the Public Relations Office before launch.
    - [ ] College photos: CoCIS's own photos (they show real people, so they are never committed) live in `local/photos/` with a `photos.json` manifest that says where each one goes (slideshow, event cover, series hero, gallery) and can create past events (e.g. The ICT Symposium 2025, whose **date is a placeholder**). Edit alt text, captions and credits there, then run `make seed`. Before launch, get consent from the people pictured, or upload only photos the College has cleared, through Admin → Hero slides, event covers and galleries. In Docker set `LOCAL_PHOTOS_DIR` if the folder is elsewhere.
    - [ ] Home slideshow: Admin → Home page slides. The seeded slides are Makerere photos from Wikimedia Commons (CC BY-SA); replace or add your own event photos (landscape, at least 1600 px wide, under 5 MB, alt text required). Fill in the credit fields for any photo that isn't the committee's own (they appear on the photo and at /photo-credits/). Up to 8 active slides; drag the order numbers to change the sequence.
@@ -49,16 +47,15 @@ Do this when the new committee takes over, in this order.
    - [ ] Admin → Event series → add a series of kind "Career week", slug e.g. `career-week-2028`. Its pages appear at `/career-week-2028/` with no code change.
    - [ ] Organisers create the Fair and Dinner events in that series. An Approver publishes them.
    - [ ] On the series, set "Fair event" and "Dinner event". This drives the Fair and Dinner pages and Up next.
-   - [ ] The Treasurer sets the budgets and the sponsorship and contribution targets on the events.
    - [ ] Sponsor tiers: check names, minimums, slots and benefits (Admin → Sponsor tiers). Tiers are data, so editing them is safe.
-   - [ ] Create the event and its ticket types on Custospark Events. Set `CUSTOSPARK_API_KEY` on Railway, then at Manage → Ticketing → the event → Connect enter its Custospark slug and page address, and the ticket types that count toward the class contribution ([TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md)). Press Sync now and check a test order shows up under Ticket sales.
+   - [ ] Create the event and its ticket types on Custospark Events. Then, as Super-admin, go to Manage → Ticketing → the event and paste its Custospark page address ([TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md)). Open the event page and check the ticket button lands on Custospark.
    - [ ] Award categories and nominees: in the manage area, under the Dinner.
 4. **Archive last year**
    - [ ] Upload the remaining photos to last year's events (My events → Gallery). Alt text is required.
    - [ ] Mark the award winners. The series page turns into a recap automatically once all its events are over.
 5. **Before going live each year**
    - [ ] Run `make restore-check` on a recent backup.
-   - [ ] Test one donation end to end in the payment sandbox, then switch to live keys. Ask the ticketing partner to send a test sale.
+   - [ ] Click every ticket button (Home, Dinner page, Career Week bar) and check it opens the right Custospark page.
    - [ ] Re-read the privacy notice (`/privacy/`) and get it reviewed if anything changed.
 
 ## 3. Running each programme
@@ -88,8 +85,8 @@ Do this when the new committee takes over, in this order.
 4. The site shuffles candidate names on every page load, shows no sponsors on election pages and never features an election on the Home page.
 
 **Paid events (tickets)**
-- The ticketing partner sells the tickets, sends them to buyers and checks guests in at the door. Their module shows on the event page once it is connected under Manage → Ticketing.
-- Their orders are pulled from Custospark's API every 15 minutes (and by Sync now). Instalment buyers are recorded by the Treasurer. The Treasurer and the event's organisers see them under Ticket sales; see [TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md).
+- The ticketing partner (Custospark Events) sells the tickets, takes payments and instalments, sends tickets to buyers and checks guests in at the door. Sales and money are followed on their dashboard.
+- On this site the Super-admin only sets each event's ticket page under Manage → Ticketing; see [TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md).
 
 ## 4. Deploying and operating
 
@@ -163,12 +160,7 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 ## 6. Payments, email and storage
 
 **Payments**
-- These settings are for **donations** only. Tickets are paid through the ticketing partner.
-- `PAYMENT_PROVIDER=manual` (the default): donations wait with the manual-payment instructions. The Treasurer records each one under Donations, which emails the receipt. Sponsorships are always invoiced and recorded offline.
-- `PAYMENT_PROVIDER=flutterwave`: set `FLW_SECRET_KEY`, `FLW_PUBLIC_KEY` and `FLW_WEBHOOK_HASH`. In the Flutterwave dashboard:
-  - set the webhook URL to `https://<domain>/payments/webhook/flutterwave/`
-  - set the secret hash to the same value as `FLW_WEBHOOK_HASH`
-- Test with TEST keys first. A donation counts as paid only after the server verifies the amount and currency with the provider, never on the browser's word.
+- This site takes no payments. Tickets are bought and paid for on Custospark Events; sponsorships are invoiced by the committee and recorded by the Super-admin.
 
 **Email**
 - All email goes through the database outbox (Admin → Email outbox) and is retried up to 6 times.
@@ -180,12 +172,12 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 
 ## 7. Data protection duties (Uganda DPPA 2019)
 
-- **Retention:** the privacy notice promises to delete or anonymise ticket sale, RSVP and payment records after the financial year plus one year, and enquiries after two years. At each handover, the Super-admin:
+- **Retention:** the privacy notice promises to delete or anonymise RSVP records after the financial year plus one year, and enquiries after two years. At each handover, the Super-admin:
   1. runs `docker compose exec web python manage.py purge_personal_data` to see what is due (this changes nothing)
   2. takes a backup with `make backup`
   3. runs the same command with `--apply`
 
-  Payment records keep their amounts and references for the accounts; names, emails, phones, reg numbers, messages and provider payloads are wiped. The run is written to the audit log. The financial year end is the `RETENTION_FY_END_MONTH` setting (default June); confirm it with the Treasurer.
+  The run is written to the audit log. The financial year end is the `RETENTION_FY_END_MONTH` setting (default June). Ticket buyers' data is held by Custospark under their own terms.
 - **Requests:** delete or correct a person's data when they ask, using the admin. Remove photos on request (My events → Gallery → Remove).
 - **Exports:** CSV downloads contain personal data and every download is logged. Tell organisers to delete the files after the event.
 - **Breaches:** if personal data leaks, tell the College and the Personal Data Protection Office promptly.
@@ -196,8 +188,7 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 |---|---|
 | "Too many attempts" (429) for everyone | Behind a proxy without `RATELIMIT_IP_META_KEY=HTTP_X_FORWARDED_FOR`, all users share one IP |
 | Emails not arriving | Admin → Email outbox: `last_error`; is the cron profile running? |
-| Donation still pending | Check the webhook URL and hash in the provider dashboard. For manual payments, the Treasurer records it under Donations |
-| Ticket sales not showing | Press Sync now on the sales page: its message names the problem (key refused, wrong slug, rate limit). Check `CUSTOSPARK_API_KEY` and the Custospark slug at Connect |
+| Ticket button says "Tickets coming soon" | No ticket page is set: Manage → Ticketing → the event → paste the Custospark page address |
 | 400 Bad Request after deploy | `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` don't match the domain |
 | Styles missing in production | `collectstatic` wasn't run |
 | Changed templates but layout looks wrong | Run `make css` and commit `core/static/css/app.css` |
@@ -208,8 +199,8 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 - `events/`: events, the approval flow, RSVP, reminders, attendees and exports
 - `programme/`: Career Week pages, Fair projects, pitching, awards
 - `sponsors/`: tiers, sponsorships, logo placement, exhibitors, enquiries
-- `ticketing/`: the ticketing partner (embed slot, sales webhook, events feed, Ticket sales pages)
-- `payments/`: providers, webhooks, donations, offline payments, the Treasurer area
+- `ticketing/`: where each event's ticket buttons go (Manage → Ticketing)
+- `payments/`: retired; kept only for its migrations
 - `tickets/`: retired; kept only for its migrations
 - `football/`: tournaments, fixtures, scores, table, bracket
 - `elections/`: the elections information on event pages

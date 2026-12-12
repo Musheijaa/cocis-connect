@@ -77,7 +77,6 @@ ROLES = {
     "visitor": None,
     "student": (),
     "organiser": (Role.ORGANISER,),
-    "treasurer": (Role.TREASURER,),
     "approver": (Role.APPROVER,),
     "super": "super",
 }

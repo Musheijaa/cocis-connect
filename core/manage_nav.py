@@ -50,12 +50,8 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
 
     user: Any = request.user
     organiser = has_role(user, Role.ORGANISER)
-    treasurer = has_role(user, Role.TREASURER)
     approver = has_role(user, Role.APPROVER)
     admin = is_super_admin(user)
-    # The Treasurer looks after the Dinner (their menu leads with it); the Super-admin looks
-    # after the site and gets no Dinner items (user decision).
-    dinner_only = treasurer and not admin
     sections: list[NavSection] = [
         NavSection("", [NavItem("Overview", reverse("core:manage"), "grid", ("core:manage",))])
     ]
@@ -71,83 +67,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             NavItem("Site images", reverse("core:images"), "globe", ("core:images",)),
             NavItem("Ticketing", reverse("ticketing:index"), "ticket", ("ticketing:",)),
         ]
-    if treasurer:
-        from payments.finance_views import default_series
-        from payments.models import OfflinePayment
-
-        fs = default_series()
-        if fs is not None:
-            sections.append(
-                NavSection(
-                    "Finance",
-                    [
-                        NavItem(
-                            "Dashboard",
-                            reverse("finance:dashboard", args=[fs.slug]),
-                            "wallet",
-                            ("finance:dashboard",),
-                        ),
-                        NavItem(
-                            "Payments",
-                            reverse("finance:payments", args=[fs.slug]),
-                            "ticket",
-                            ("finance:payments", "finance:reverse"),
-                        ),
-                        NavItem(
-                            "Record payment",
-                            reverse("finance:record", args=[fs.slug]),
-                            "plus",
-                            ("finance:record",),
-                        ),
-                        NavItem(
-                            "Sponsorships",
-                            reverse("finance:sponsorships", args=[fs.slug]),
-                            "handshake",
-                            ("finance:sponsorships", "sponsors_manage:"),
-                        ),
-                        NavItem(
-                            "Second approvals",
-                            reverse("finance:approvals"),
-                            "shield",
-                            ("finance:approvals",),
-                            badge=OfflinePayment.objects.filter(
-                                status=OfflinePayment.Status.PENDING_APPROVAL
-                            ).count(),
-                        ),
-                    ],
-                )
-            )
-    if dinner_only:
-        from core.manage_stats import the_dinner
-
-        d = the_dinner()
-        if d is not None:
-            # Tickets are sold by the ticketing partner: their sales show here.
-            items = [
-                NavItem(
-                    "Ticket sales",
-                    reverse("ticketing:sales", args=[d.slug]),
-                    "ticket",
-                    ("ticketing:",),
-                ),
-                NavItem(
-                    "Guest list",
-                    reverse("events_manage:attendees", args=[d.slug]),
-                    "users",
-                    ("events_manage:attendees",),
-                ),
-            ]
-            if d.series_id and can_manage_dinner(user, d.series):
-                items.append(
-                    NavItem(
-                        "Awards",
-                        reverse("programme_manage:awards", args=[d.series.slug]),
-                        "trophy",
-                        (f"/manage/career-week/{d.series.slug}/awards/",),
-                    )
-                )
-            sections.append(NavSection("The Dinner", items))
-
     events = NavSection("Events")
     if organiser or admin:
         events.items += [
@@ -183,7 +102,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
 
     from hub.permissions import can_post
 
-    if can_post(user) and not dinner_only:
+    if can_post(user):
         sections.append(
             NavSection(
                 "Student Hub",
@@ -194,8 +113,6 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
     for series in EventSeries.objects.filter(kind=EventSeries.Kind.CAREER_WEEK).select_related(
         "fair_event", "dinner_event"
     ):
-        if dinner_only:
-            break
         fair, dinner = can_manage_fair(user, series), can_manage_dinner(user, series)
         if not (fair or dinner):
             continue
@@ -235,7 +152,7 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
 
     from core.views import _managed_tournaments
 
-    tournaments = [] if dinner_only else _managed_tournaments(user)
+    tournaments = _managed_tournaments(user)
     if tournaments:
         sections.append(
             NavSection(
@@ -252,38 +169,16 @@ def build_nav(request: HttpRequest) -> list[NavSection]:
             )
         )
 
-    if treasurer:
+    if admin:
         sections.append(
             NavSection(
-                "Other money" if dinner_only else "Money",
-                (
-                    []
-                    if dinner_only
-                    else [
-                        NavItem(
-                            "Ticket sales",
-                            reverse("ticketing:index"),
-                            "ticket",
-                            ("ticketing:",),
-                        )
-                    ]
-                )
-                + [
-                    NavItem(
-                        "Donations",
-                        reverse("payments_manage:donations"),
-                        "heart",
-                        ("payments_manage:donations",),
-                    ),
+                "Partners",
+                [
                     NavItem(
                         "Sponsors",
                         reverse("sponsors_manage:list"),
                         "handshake",
-                        (
-                            "sponsors_manage:list",
-                            "sponsors_manage:sponsor_create",
-                            "sponsors_manage:sponsor_edit",
-                        ),
+                        ("sponsors_manage:",),
                     ),
                     NavItem(
                         "Enquiries",

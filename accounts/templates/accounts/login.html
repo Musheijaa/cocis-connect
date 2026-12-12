@@ -2,7 +2,7 @@
 {% block title %}Sign in · {{ site_settings.site_name }}{% endblock %}
 {% block heading %}Sign in{% endblock %}
 {% block card %}
-<p class="mb-4 text-sm text-slate-700">For the organising committee. Visitors don't need an account to browse events, RSVP or donate.</p>
+<p class="mb-4 text-sm text-slate-700">For the organising committee. Visitors don't need an account to browse events, RSVP or buy a ticket.</p>
 <form method="post" novalidate>
   {% csrf_token %}
   {% include "core/partials/form.html" %}

@@ -8,7 +8,6 @@ import pytest
 from django.urls import reverse
 from freezegun import freeze_time
 
-from core.models import SiteSettings
 from events.models import EventSeries
 from programme.models import AwardCategory, Nominee, PitchSlot, Project
 from programme.tests.conftest import DINNER_END, EAT, FAIR_START
@@ -43,35 +42,14 @@ def make_project(
     )
 
 
-def test_series_page_timeline_and_progress(client, career_week, bars_on):
+def test_series_page_timeline_without_money_bars(client, career_week):
+    """Donations and both progress bars were removed (user decision 2026-12-12)."""
     html = page(client, "series", career_week)
     assert html.index("Career Fair") < html.index("Finalists&#x27; Dinner")
     assert "Thu 18 Mar" in html and "Sat 20 Mar" in html
     assert reverse("programme:fair", args=[career_week.slug]) in html
     assert reverse("programme:dinner", args=[career_week.slug]) in html
-    # Targets come from the events: 25,690,500 + 16,100,000 and 28,000,000.
-    assert "UGX 41,790,500" in html
-    assert "UGX 28,000,000" in html
-    assert 'role="progressbar"' in html
-
-
-def test_progress_bars_are_hidden_by_default(client, career_week):
-    html = page(client, "series", career_week)
-    assert 'role="progressbar"' not in html and "Sponsorship raised" not in html
-    home = client.get(reverse("core:home")).content.decode()
-    assert "Sponsorship raised" not in home and "Student contributions" not in home
-
-
-def test_progress_bars_can_be_hidden(client, career_week, bars_on):
-    s = SiteSettings.load()
-    s.show_sponsorship_bar = False
-    s.save()
-    html = page(client, "series", career_week)
-    assert "UGX 41,790,500" not in html and "UGX 28,000,000" in html
-    s.show_contribution_bar = False
-    s.save()
-    html = page(client, "series", career_week)
-    assert 'role="progressbar"' not in html
+    assert 'role="progressbar"' not in html and "UGX 41,790,500" not in html
 
 
 @pytest.mark.parametrize("name", ["series", "fair", "dinner", "get_involved", "exhibitors"])
@@ -82,23 +60,22 @@ def test_shared_subnav_and_action_bar_on_every_series_page(client, career_week, 
     html = page(client, name, career_week)
     for label in ("Overview", "Career Fair", "Dinner &amp; Awards", "Partners", "Get involved"):
         assert f">{label}</a>" in html
-    for label in ("Buy ticket", "Donate", "Exhibit"):
+    for label in ("Buy ticket", "Exhibit"):
         assert f">{label}</a>" in html
+    assert ">Donate</a>" not in html  # donations removed (user decision 2026-12-12)
     assert ">Sponsor</a>" not in html  # no sponsor action on the public site (PLAN.md)
-    # Buy ticket opens the partner's own ticket page (Custospark); Donate goes to the form.
+    # Buy ticket opens the partner's own ticket page (Custospark).
     assert f'href="{link.link_url}"' in html
-    assert reverse("programme:donate", args=[career_week.slug]) in html
 
 
 def test_buy_ticket_hidden_until_the_partner_is_connected(client, career_week):
     html = page(client, "series", career_week)
-    assert ">Buy ticket</a>" not in html and ">Donate</a>" in html
+    assert ">Buy ticket</a>" not in html and ">Exhibit</a>" in html
 
 
 def test_action_bar_needs_no_login(client, career_week):
     html = page(client, "get_involved", career_week)
-    for anchor in ("#donate", "#exhibit"):
-        assert f'id="{anchor[1:]}"' in html
+    assert 'id="exhibit"' in html and 'id="donate"' not in html
 
 
 def test_fair_shows_only_accepted_projects_and_filters_by_programme(client, career_week):

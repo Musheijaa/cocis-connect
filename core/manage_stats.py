@@ -1,6 +1,6 @@
 """Numbers for the admin overview (/manage/). Each block is built only for the roles that may
-see it: the Treasurer sees the Dinner only, the Super-admin the whole site (no money),
-organisers counts for their own events only. Counts and totals, no personal data,
+see it: the Super-admin the whole site, organisers counts for their own events only. Tickets
+and money are on Custospark Events (2026-12-12), not here. Counts and totals, no personal data,
 except the recent-activity list, which is for the Super-admin."""
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from django.utils import timezone
 from accounts.roles import Role, has_role, is_super_admin
 
 EAT = ZoneInfo("Africa/Kampala")
-CHART_DAYS = 14
 
 
 @dataclass(frozen=True)
@@ -30,63 +29,6 @@ def _sum(qs, field: str) -> int:
     return qs.aggregate(t=Sum(field))["t"] or 0
 
 
-def the_dinner() -> Any:
-    """The Dinner the Treasurer looks after: the featured series' Dinner, else the latest Career
-    Week with one, else the next event with a contribution target."""
-    from core.models import SiteSettings
-    from events.models import Event, EventSeries
-
-    featured = SiteSettings.load().featured_series
-    if featured and featured.dinner_event_id:
-        return featured.dinner_event
-    series = EventSeries.objects.filter(dinner_event__isnull=False).order_by("-year").first()
-    if series:
-        return series.dinner_event
-    return (
-        Event.objects.filter(contribution_target_ugx__isnull=False).order_by("-starts_at").first()
-    )
-
-
-def dinner_block(now: datetime) -> dict[str, Any] | None:
-    """The Treasurer's overview: the Dinner only (user decision). Tickets are sold by the
-    ticketing partner, so the figures come from the sales they report to us."""
-    from ticketing.models import PartnerSale
-    from ticketing.services import LIVE, summary
-
-    event = the_dinner()
-    if event is None:
-        return None
-    link = getattr(event, "ticketing", None)  # None until the partner is connected
-    days_to_go = (
-        timezone.localtime(event.starts_at, EAT).date() - timezone.localtime(now, EAT).date()
-    ).days
-    types: list[dict[str, Any]] = []
-    if link is not None:
-        rows = (
-            PartnerSale.counted.filter(link=link, status__in=LIVE)
-            .values("ticket_type")
-            .annotate(
-                qty=Sum("quantity"),
-                paid=Sum("paid_ugx"),
-                total=Sum("total_ugx"),
-            )
-            .order_by("ticket_type")
-        )
-        types = [
-            {"name": r["ticket_type"] or "Ticket", "qty": r["qty"], "paid": r["paid"],
-             "owed": r["total"] - r["paid"]}  # fmt: skip
-            for r in rows
-        ]
-    return {
-        "event": event,
-        "days_to_go": days_to_go,
-        "link": link,
-        "connected": bool(link and (link.embed_ready or link.link_url)),
-        "s": summary(link) if link else None,
-        "types": types,
-    }
-
-
 def site_block(now: datetime) -> dict[str, Any]:
     """The Super-admin's overview: the whole site, no money (user decision)."""
     from core.models import PageView
@@ -94,7 +36,6 @@ def site_block(now: datetime) -> dict[str, Any]:
     from football.models import Match, Tournament
     from hub.models import Post
     from sponsors.models import Sponsor, SponsorEnquiry
-    from ticketing.models import PartnerSale
 
     week_ago = timezone.localtime(now, EAT).date() - timedelta(days=6)
     counts = dict(Event.objects.values_list("status").annotate(n=Count("pk")))
@@ -140,7 +81,6 @@ def site_block(now: datetime) -> dict[str, Any]:
             for t in top
         ],
         "rsvps": RSVP.objects.count(),
-        "tickets": _sum(PartnerSale.counted.filter(status=PartnerSale.Status.PAID), "quantity"),
         "sponsors": Sponsor.objects.count(),
         "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
         "football": football,
@@ -150,21 +90,10 @@ def site_block(now: datetime) -> dict[str, Any]:
 
 
 def _event_rows(events, user: Any = None) -> list[dict[str, Any]]:
-    from ticketing.models import PartnerSale
-
-    rows = []
-    for e in events.annotate(rsvp_count=Count("rsvps", distinct=True)):
-        rows.append(
-            {
-                "event": e,
-                "rsvps": e.rsvp_count,
-                "tickets": _sum(
-                    PartnerSale.counted.filter(link__event=e, status=PartnerSale.Status.PAID),
-                    "quantity",
-                ),
-            }
-        )
-    return rows
+    return [
+        {"event": e, "rsvps": e.rsvp_count}
+        for e in events.annotate(rsvp_count=Count("rsvps", distinct=True))
+    ]
 
 
 TITLES = {"dr", "mr", "mrs", "ms", "miss", "prof", "eng", "hon", "rev"}
@@ -187,9 +116,7 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
     ctx: dict[str, Any] = {"now": now}
     ctx["greeting_name"] = greeting_name(getattr(user, "full_name", "") or "")
     admin = is_super_admin(user)
-    # Super-admin: the whole site, not the Dinner. Treasurer: the Dinner only.
-    treasurer = has_role(user, Role.TREASURER) and not admin
-    organiser = has_role(user, Role.ORGANISER) and not treasurer and not admin
+    organiser = has_role(user, Role.ORGANISER) and not admin
     if organiser:
         mine = Event.objects.managed_by(user)
         counts = dict(mine.values_list("status").annotate(n=Count("pk", distinct=True)))
@@ -209,11 +136,9 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
         from events.permissions import can_approve_events
 
         ctx["can_approve"] = can_approve_events(user)
-    if treasurer:
-        ctx["dinner"] = dinner_block(now)
     if admin:
         ctx["site"] = site_block(now)
-    if not organiser and not treasurer:
+    if not organiser:
         ctx["upcoming"] = _event_rows(
             Event.objects.published().filter(ends_at__gte=now).order_by("starts_at")[:5], user
         )
@@ -236,5 +161,5 @@ def overview(user: Any, now: datetime | None = None) -> dict[str, Any]:
     ctx["next_event"] = (
         Event.objects.published().filter(starts_at__gte=now).order_by("starts_at").first()
     )
-    ctx["has_any"] = bool(organiser or treasurer or admin or ctx.get("pending") is not None)
+    ctx["has_any"] = bool(organiser or admin or ctx.get("pending") is not None)
     return ctx

@@ -81,5 +81,20 @@ def test_load_site_copy_retires_the_old_ticket_faqs(organiser):
     assert not Question.objects.filter(pk=old.pk).exists()
     stale.refresh_from_db()
     mine.refresh_from_db()
-    assert stale.answer == new_answer and "buy a ticket" not in stale.answer
+    assert stale.answer == new_answer and "donate" not in stale.answer
     assert mine.answer == "Our own words."  # a committee's edit is kept
+
+
+def test_load_site_copy_removes_donation_wording(organiser):
+    """Donations were removed (PLAN 12 Dec): old answers and the donation notice go."""
+    from core.management.commands.load_site_copy import REWORDED
+    from events.models import Announcement
+    from events.tests.factories import make_event
+
+    event = make_event(organiser, slug="finalists-dinner-2027")
+    Announcement.objects.create(event=event, title="Support the Class of 2027", body="Donate")
+    for question, old_answer, _ in REWORDED[2:]:
+        Question.objects.create(question=question, answer=old_answer)
+    call_command("load_site_copy", stdout=io.StringIO())
+    assert not Announcement.objects.filter(title="Support the Class of 2027").exists()
+    assert not Question.objects.filter(answer__icontains="donate").exists()

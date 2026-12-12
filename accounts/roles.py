@@ -11,18 +11,16 @@ from typing import Any
 
 class Role(StrEnum):
     ORGANISER = "Organiser"
-    TREASURER = "Treasurer"
     APPROVER = "Approver"
 
 
-# A Treasurer has Organiser rights (spec §4).
+# The Treasurer role was retired on 2026-12-12: tickets and money are on Custospark Events.
 IMPLIED_BY: dict[Role, set[Role]] = {
-    Role.ORGANISER: {Role.ORGANISER, Role.TREASURER},
-    Role.TREASURER: {Role.TREASURER},
+    Role.ORGANISER: {Role.ORGANISER},
     Role.APPROVER: {Role.APPROVER},
 }
 
-COMMITTEE_ROLES = {Role.ORGANISER, Role.TREASURER, Role.APPROVER}
+COMMITTEE_ROLES = {Role.ORGANISER, Role.APPROVER}
 
 
 def role_names(user: Any) -> set[str]:

@@ -112,7 +112,7 @@ class SponsorshipQuerySet(models.QuerySet["Sponsorship"]):
 
 
 class Sponsorship(TimeStampedModel):
-    """A sponsor's support for a series. Recorded offline by the Treasurer (invoice, not checkout)."""
+    """A sponsor's support for a series, recorded by the Super-admin (invoice, not checkout)."""
 
     class Status(models.TextChoices):
         ENQUIRY = "enquiry", "Enquiry"

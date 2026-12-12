@@ -5,7 +5,6 @@ from typing import Any
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
-from accounts.roles import Role
 from core.emails import queue_email
 from core.models import SiteSettings
 
@@ -13,9 +12,10 @@ from .models import SponsorEnquiry
 
 
 def committee_emails() -> list[str]:
+    """Enquiries go to the site's contact address and the Super-admins."""
     User = get_user_model()
-    treasurers = User.objects.filter(groups__name=Role.TREASURER.value, is_active=True)
-    return sorted({SiteSettings.load().contact_email, *treasurers.values_list("email", flat=True)})
+    admins = User.objects.filter(is_superuser=True, is_active=True)
+    return sorted({SiteSettings.load().contact_email, *admins.values_list("email", flat=True)})
 
 
 @transaction.atomic

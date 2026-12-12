@@ -76,12 +76,14 @@ def test_every_seed_photo_is_freely_licensed_and_credited(client, career_week, m
     assert fair.title in page and career_week.name in page
 
 
-def test_slide_credits_are_on_the_credits_page_linked_from_every_page(client):
+def test_slide_credits_are_on_the_credits_page_linked_from_about(client):
     # CC BY-SA attribution: the hero shows no captions, so every slide is credited on
-    # /photo-credits/, which the footer links to.
+    # /photo-credits/, linked from the About page (in the top menu on every page).
     seed_photos()
     home = client.get(reverse("core:home")).content.decode()
-    assert reverse("core:photo_credits") in home
+    assert reverse("core:about") in home
+    about = client.get(reverse("core:about")).content.decode()
+    assert reverse("core:photo_credits") in about
     credits = client.get(reverse("core:photo_credits")).content.decode()
     for slide in HeroSlide.objects.exclude(credit=""):
         assert escape(slide.credit) in credits and slide.credit_url in credits

@@ -16,7 +16,6 @@ from events.calendar import countdown_text
 from events.models import EventSeries
 from sponsors.models import Exhibitor
 
-from . import progress
 from .context import career_week_context
 from .forms import ProjectFilterForm, ProjectForm
 from .models import AwardCategory, PitchSlot, Project
@@ -49,8 +48,6 @@ def series_page(request: HttpRequest, series_slug: str) -> HttpResponse:
     ctx.update(
         timeline=timeline,
         up_next_countdown=countdown_text(up_next.starts_at, now) if up_next else "",
-        sponsorship=progress.sponsorship_progress(series),
-        contributions=progress.contribution_progress(series),
         winners=_winners(ctx["dinner"]) if ctx["is_recap"] else [],
         gallery=series_gallery(series) if ctx["is_recap"] else [],
         share=share_links(series.get_absolute_url(), series.name),
@@ -167,7 +164,7 @@ def get_involved(request: HttpRequest, series_slug: str) -> HttpResponse:
     ctx.update(
         enquiry_form=SponsorEnquiryForm(),
         share=share_links(request.path, f"Get involved: {series.name}"),
-        **og_context(f"Get involved · {series.name}", "Buy a ticket, donate or exhibit."),
+        **og_context(f"Get involved · {series.name}", "Buy a ticket or exhibit."),
     )
     return render(request, "programme/get_involved.html", ctx)
 

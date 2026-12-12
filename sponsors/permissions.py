@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from accounts.roles import Role, has_role
+from accounts.roles import is_super_admin
 
 
 def can_manage_sponsorships(user: Any, **_: Any) -> bool:
-    """Sponsorship money and sponsor contact details: the Treasurer only (spec §8)."""
-    return bool(user.is_authenticated and user.is_active and has_role(user, Role.TREASURER))
+    """Sponsors, their tiers and contact details: the Super-admin (the Treasurer role was
+    retired on 2026-12-12)."""
+    return is_super_admin(user)

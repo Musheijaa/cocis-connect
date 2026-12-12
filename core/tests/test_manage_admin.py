@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pytest
 from django.urls import reverse
-from django.utils.html import escape
 
 from core.manage_stats import greeting_name
 
@@ -26,35 +25,21 @@ def test_student_cannot_open_manage(client, student):
 
 def test_organiser_sees_events_but_not_money_or_approvals(client, organiser):
     html = page(client, organiser)
+    assert "/manage/finance/" not in html and reverse("sponsors_manage:list") not in html
     assert reverse("events_manage:list") in html
     assert "Your events" in html
-    assert reverse("payments_manage:donations") not in html
     assert reverse("ticketing:index") not in html
     assert reverse("events_manage:approvals") not in html
     assert "Received for tickets" not in html
     assert "Recent activity" not in html
 
 
-def test_treasurer_sees_the_dinner_only(client, treasurer, career_week):
-    html = page(client, treasurer)
-    dinner = career_week.dinner_event
-    assert "Here's how the Dinner is going." in html
-    assert escape(dinner.title) in html
-    # Ticket figures come from the ticketing partner (none reported yet).
-    assert "Received for tickets" in html and "Tickets are sold by the ticketing partner" in html
-    assert reverse("ticketing:sales", args=[dinner.slug]) in html
-    assert reverse("events_manage:attendees", args=[dinner.slug]) in html
-    assert "The site" not in html and "Coming up" not in html
-    assert reverse("events_manage:approvals") not in html
-    assert reverse("admin:index") not in html
-
-
 def test_super_admin_sees_the_site_not_the_dinner(client, super_admin, career_week):
     html = page(client, super_admin)
     assert "The whole site at a glance." in html
     assert "Received for tickets" not in html
-    assert reverse("payments_manage:donations") not in html
-    assert reverse("ticketing:index") in html  # connects the partner's module
+    assert reverse("ticketing:index") in html  # sets where the ticket buttons go
+    assert reverse("sponsors_manage:list") in html
     # ...but every content page is in the menu (user decision: edits all content).
     assert reverse("events_manage:list") in html and reverse("events_manage:approvals") in html
     assert reverse("programme_manage:awards", args=[career_week.slug]) in html
@@ -64,7 +49,6 @@ def test_approver_sees_queue_not_money(client, approver):
     html = page(client, approver)
     assert "Waiting for your approval" in html
     assert reverse("events_manage:approvals") in html
-    assert reverse("payments_manage:donations") not in html
     assert reverse("events_manage:create") not in html
 
 
@@ -97,33 +81,21 @@ def test_admin_is_separate_from_public_site(client, organiser):
     assert "back-to-top" not in html
 
 
-def test_treasurer_dinner_figures_from_partner_sales(client, treasurer, career_week):
-    from ticketing.tests.factories import sale
-
-    dinner = career_week.dinner_event
-    sale(dinner, quantity=2, price_ugx=60_000, ticket_type="Couple")
-    sale(dinner, price_ugx=120_000, paid_ugx=20_000, status="partial", ticket_type="Single")
-    html = page(client, treasurer)
-    assert "UGX 140,000" in html  # received: 120,000 + 20,000
-    assert "UGX 100,000" in html  # still owed on the Single
-    assert "Seats by ticket" in html and "Couple" in html
-
-
-def test_super_admin_sets_a_new_password_for_someone_locked_out(client, super_admin, treasurer):
+def test_super_admin_sets_a_new_password_for_someone_locked_out(client, super_admin, organiser):
     from django.urls import reverse
 
     from core.models import AuditLog
 
-    url = reverse("core:set_password", args=[treasurer.pk])
-    client.force_login(treasurer)
+    url = reverse("core:set_password", args=[organiser.pk])
+    client.force_login(organiser)
     assert client.get(url).status_code == 403  # only the Super-admin
     client.force_login(super_admin)
-    assert url in client.get(reverse("core:person", args=[treasurer.pk])).content.decode()
+    assert url in client.get(reverse("core:person", args=[organiser.pk])).content.decode()
     new = "maple-candle-river-77"
     r = client.post(url, {"new_password1": new, "new_password2": new})
     assert r.status_code == 302
-    treasurer.refresh_from_db()
-    assert treasurer.check_password(new)
+    organiser.refresh_from_db()
+    assert organiser.check_password(new)
     log = AuditLog.objects.get(action="user.password_set")
     assert new not in str(log.changes)  # never logged
 

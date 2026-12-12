@@ -54,19 +54,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "branding_enabled",
-                    "show_sponsorship_bar",
-                    "show_contribution_bar",
                     "programmes",
-                )
-            },
-        ),
-        (
-            "Payments and donations",
-            {
-                "fields": (
-                    "donation_presets",
-                    "donation_minimum_ugx",
-                    "manual_payment_instructions",
                 )
             },
         ),

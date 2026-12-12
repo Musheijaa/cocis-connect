@@ -13,7 +13,7 @@ from core.models import EmailOutbox
 from events.models import RSVP, ReminderSent
 from events.rsvp import send_reminders
 from events.tests.factories import make_event
-from ticketing.tests.factories import connect, paid_event, sale
+from ticketing.tests.factories import connect, paid_event
 
 pytestmark = pytest.mark.django_db
 
@@ -129,7 +129,7 @@ def test_late_rsvp_gets_only_the_3h_reminder(organiser):
 def test_only_rsvps_are_reminded_ticket_buyers_hear_from_the_partner(organiser):
     now = timezone.now()
     event = paid_event(organiser, starts_at=now + timedelta(hours=30))
-    sale(event, quantity=2, buyer_email="buyer@example.com")
+    connect(event)  # buyers are on the partner's platform; we never see them
     RSVP.objects.create(event=event, name="Grace", email="GRACE@example.com")
     assert send_reminders(now) == 1
     assert list(ReminderSent.objects.values_list("recipient_email", flat=True)) == [

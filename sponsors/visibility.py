@@ -1,7 +1,7 @@
 """Where partner logos appear (FR-11, CW-09), driven by SponsorTier.placement.
 
 The public site shows partners without tiers (user decision, Dec 2026: no tier names,
-no size differences, no "Presented by"). Tiers stay in the admin for the Treasurer.
+no size differences, no "Presented by"). Tiers stay in the admin for the Super-admin.
 - presented_by and series_wide: logo on every page of the series and its events
 - allocated: logo only on the events listed in Sponsorship.events
 - directory: no logo; listed in the exhibitor directory

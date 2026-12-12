@@ -34,7 +34,7 @@ class LoginView(auth_views.LoginView):
         return redirect(handoff) if handoff else response
 
     def get_default_redirect_url(self) -> str:
-        """Committee members (Super-admin, Treasurer, Organiser, Approver, Election Officer)
+        """Committee members (Super-admin, Organiser, Approver)
         land on their dashboard; students and visitors on the home page. A ?next= wins."""
         from .roles import is_committee
 

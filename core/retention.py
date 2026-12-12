@@ -1,11 +1,9 @@
-"""Data retention (NFR-04, privacy notice): personal details in ticket, RSVP and payment records
-are removed after the event's financial year plus one year; sponsor enquiries are deleted after
-two years.
+"""Data retention (NFR-04, privacy notice): personal details in RSVP records are removed after
+the event's financial year plus one year; sponsor enquiries are deleted after two years.
+Tickets and money are held by the ticketing partner (Custospark Events), not here.
 
-Money records are anonymised, not deleted: amounts, references, statuses and dates stay for the
-accounts, and names, emails, phones, reg numbers, messages and provider payloads are wiped.
 The financial year ends on the last day of RETENTION_FY_END_MONTH (default 6 = 30 June, Uganda's
-financial year; confirm with the Treasurer and change the setting if the committee differs).
+financial year; change the setting if the committee differs).
 """
 
 from __future__ import annotations
@@ -60,23 +58,11 @@ class RetentionReport:
 
 def _querysets(cutoff_dt: datetime, enquiry_dt: datetime) -> dict:
     from events.models import RSVP, ReminderSent
-    from payments.models import Donation, Payment
     from sponsors.models import SponsorEnquiry
-    from ticketing.models import PartnerSale
 
     anon = f"@{ANON_DOMAIN}"
     return {
-        # Ticket buyers reported by the ticketing partner: same rule as RSVPs.
-        "ticket_sales": PartnerSale.objects.filter(link__event__ends_at__lte=cutoff_dt).exclude(
-            buyer_name=REMOVED
-        ),
         "rsvps": RSVP.objects.filter(event__ends_at__lte=cutoff_dt).exclude(email__endswith=anon),
-        "donations": Donation.objects.filter(created_at__lte=cutoff_dt).exclude(
-            email__endswith=anon
-        ),
-        "payment_payloads": Payment.objects.filter(created_at__lte=cutoff_dt).exclude(
-            raw_payload={}
-        ),
         "reminder_log": ReminderSent.objects.filter(event__ends_at__lte=cutoff_dt),
         "enquiries": SponsorEnquiry.objects.filter(created_at__lte=enquiry_dt),
     }
@@ -97,22 +83,10 @@ def purge_personal_data(
     if not apply or report.total == 0:
         return report
     with transaction.atomic():
-        qs["ticket_sales"].update(
-            buyer_name=REMOVED, buyer_email="", buyer_phone="", reg_number="", raw={}
-        )
         for rsvp in qs["rsvps"].only("pk"):
             type(rsvp).objects.filter(pk=rsvp.pk).update(
                 name=REMOVED, email=f"rsvp-{rsvp.pk}@{ANON_DOMAIN}", reg_number="", user=None
             )
-        for donation in qs["donations"].only("pk"):
-            type(donation).objects.filter(pk=donation.pk).update(
-                name="",
-                email=f"donation-{donation.pk}@{ANON_DOMAIN}",
-                phone="",
-                message="",
-                is_anonymous=True,
-            )
-        qs["payment_payloads"].update(raw_payload={})
         qs["reminder_log"].delete()
         qs["enquiries"].delete()
         audit(

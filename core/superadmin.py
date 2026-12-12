@@ -1,5 +1,5 @@
 """Super-admin pages inside the admin area: people and roles, the activity log, and emails
-that could not be sent. Money stays with the Treasurers; role changes are audited by
+that could not be sent. Role changes are audited by
 accounts.signals; everything else here writes its own AuditLog entry."""
 
 from __future__ import annotations
@@ -28,7 +28,6 @@ from core.permissions import require
 ROLE_CHOICES = [(r.value, r.value) for r in Role]
 ROLE_HELP = {
     Role.ORGANISER.value: "creates and runs their own events",
-    Role.TREASURER.value: "all money pages; organiser rights too",
     Role.APPROVER.value: "publishes or rejects submitted events",
 }
 
@@ -70,20 +69,12 @@ def _roles_of(user: User) -> list[str]:
     return sorted(g.name for g in user.groups.all())
 
 
-def _active_treasurers() -> QuerySet[User]:
-    return User.objects.filter(is_active=True, groups__name=Role.TREASURER.value).distinct()
-
-
 def _check_change(actor: User, person: User, roles: set[str], active: bool) -> str | None:
     """Return why a change is refused, or None."""
     if person == actor and not active:
         return "You can't lock your own account."
     if person.is_superuser and not active:
         return "A Super-admin can't be locked here. Hand over first (docs/HANDOVER.md)."
-    was_treasurer = Role.TREASURER.value in _roles_of(person) and person.is_active
-    stays_treasurer = Role.TREASURER.value in roles and active
-    if was_treasurer and not stays_treasurer and _active_treasurers().count() <= 1:
-        return "This is the only Treasurer. Give someone else the role first."
     return None
 
 

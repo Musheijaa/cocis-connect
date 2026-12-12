@@ -22,7 +22,7 @@ def sign_in(client, user, next_url=""):
     return client.post(url, {"username": user.email, "password": PASSWORD})
 
 
-@pytest.mark.parametrize("role", ["super_admin", "treasurer", "organiser", "approver"])
+@pytest.mark.parametrize("role", ["super_admin", "organiser", "approver"])
 def test_committee_lands_on_the_dashboard(client, request, role):
     response = sign_in(client, request.getfixturevalue(role))
     assert response.status_code == 302 and response.url == reverse("core:manage")
@@ -33,8 +33,8 @@ def test_student_lands_on_home(client, student):
     assert sign_in(client, student).url == reverse("core:home")
 
 
-def test_next_still_wins(client, treasurer):
-    assert sign_in(client, treasurer, "/hub/").url == "/hub/"
+def test_next_still_wins(client, organiser):
+    assert sign_in(client, organiser, "/hub/").url == "/hub/"
 
 
 # --- One sign-in for the public site and the admin address ----------------------------------
@@ -50,9 +50,9 @@ def two_addresses(settings):
 
 
 def test_committee_sign_in_on_the_public_site_carries_over_to_admin(
-    client, treasurer, two_addresses
+    client, organiser, two_addresses
 ):
-    response = sign_in(client, treasurer)
+    response = sign_in(client, organiser)
     assert response.url.startswith(ADMIN + "/accounts/handoff/?t=")
     landed = client.get(response.url, HTTP_HOST="admin.testserver")
     assert landed.status_code == 302 and landed.url == reverse("core:manage")
@@ -69,30 +69,30 @@ def test_handoff_refuses_forged_tokens_and_the_public_address(client, two_addres
 
 
 def test_students_and_public_next_stay_on_the_public_site(
-    client, student, treasurer, two_addresses
+    client, student, organiser, two_addresses
 ):
     assert sign_in(client, student).url == reverse("core:home")
     client.logout()
-    assert sign_in(client, treasurer, "/hub/").url == "/hub/"
+    assert sign_in(client, organiser, "/hub/").url == "/hub/"
 
 
-def test_handoff_ignores_outside_next(client, treasurer, two_addresses):
+def test_handoff_ignores_outside_next(client, organiser, two_addresses):
     from urllib.parse import parse_qs, urlencode, urlsplit
 
-    url = sign_in(client, treasurer).url
+    url = sign_in(client, organiser).url
     token = parse_qs(urlsplit(url).query)["t"][0]
     evil = "/accounts/handoff/?" + urlencode({"t": token, "next": "https://evil.example/"})
     assert client.get(evil, HTTP_HOST="admin.testserver").url == reverse("core:manage")
 
 
-def test_stale_sign_in_page_reloads_instead_of_forbidden(treasurer):
+def test_stale_sign_in_page_reloads_instead_of_forbidden(organiser):
     from django.test import Client
 
     client = Client(enforce_csrf_checks=True)
-    treasurer.set_password(PASSWORD)
-    treasurer.save()
+    organiser.set_password(PASSWORD)
+    organiser.save()
     url = reverse("accounts:login") + "?next=/manage/"
-    data = {"username": treasurer.email, "password": PASSWORD, "csrfmiddlewaretoken": "stale"}
+    data = {"username": organiser.email, "password": PASSWORD, "csrfmiddlewaretoken": "stale"}
     client.get(url)
     response = client.post(url, data)
     assert response.status_code == 302 and response.url == url
@@ -111,30 +111,30 @@ def test_other_stale_forms_explain_themselves():
 # --- Sign-in that forgives copy-paste, explains failures, and lets people pick a password ----
 
 
-def test_spaces_around_email_and_password_are_forgiven(client, treasurer):
-    treasurer.set_password(PASSWORD)
-    treasurer.save()
+def test_spaces_around_email_and_password_are_forgiven(client, organiser):
+    organiser.set_password(PASSWORD)
+    organiser.save()
     response = client.post(
         reverse("accounts:login"),
-        {"username": f"  {treasurer.email.upper()} ", "password": f" {PASSWORD}  "},
+        {"username": f"  {organiser.email.upper()} ", "password": f" {PASSWORD}  "},
     )
     assert response.status_code == 302 and response.url == reverse("core:manage")
 
 
-def test_wrong_password_explains_what_to_check(client, treasurer):
+def test_wrong_password_explains_what_to_check(client, organiser):
     response = client.post(
-        reverse("accounts:login"), {"username": treasurer.email, "password": "nope"}
+        reverse("accounts:login"), {"username": organiser.email, "password": "nope"}
     )
     html = response.content.decode()
     assert response.status_code == 200 and "Caps Lock" in html and "Show password" in html
 
 
-def test_change_your_own_password(client, treasurer):
+def test_change_your_own_password(client, organiser):
     from core.models import AuditLog
 
-    treasurer.set_password(PASSWORD)
-    treasurer.save()
-    client.force_login(treasurer)
+    organiser.set_password(PASSWORD)
+    organiser.save()
+    client.force_login(organiser)
     assert reverse("accounts:password_change") in client.get("/manage/").content.decode()
     new = "mango-river-lamp-42"
     response = client.post(
@@ -142,8 +142,8 @@ def test_change_your_own_password(client, treasurer):
         {"old_password": PASSWORD, "new_password1": new, "new_password2": new},
     )
     assert response.status_code == 302 and response.url == reverse("core:manage")
-    treasurer.refresh_from_db()
-    assert treasurer.check_password(new)
+    organiser.refresh_from_db()
+    assert organiser.check_password(new)
     assert client.get("/manage/").status_code == 200  # still signed in
     assert AuditLog.objects.filter(action="user.password_changed").exists()
 

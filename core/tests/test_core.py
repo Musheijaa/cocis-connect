@@ -34,7 +34,9 @@ def test_home_is_public_and_accessible(client):
     assert 'href="#main"' in html  # skip link
     assert '<html lang="en-GB">' in html
     assert 'property="og:title"' in html
-    assert reverse("core:privacy") in html
+    assert reverse("core:about") in html  # top menu; About links the privacy notice
+    about = client.get(reverse("core:about")).content.decode()
+    assert reverse("core:privacy") in about
 
 
 def test_privacy_page_is_public(client):
@@ -62,7 +64,7 @@ def test_manage_forbidden_for_students(client, student):
     assert client.get(reverse("core:manage")).status_code == 403
 
 
-@pytest.mark.parametrize("fixture", ["organiser", "treasurer", "approver", "super_admin"])
+@pytest.mark.parametrize("fixture", ["organiser", "approver", "super_admin"])
 def test_manage_allowed_for_committee_roles(client, request, fixture):
     client.force_login(request.getfixturevalue(fixture))
     assert client.get(reverse("core:manage")).status_code == 200
@@ -113,12 +115,6 @@ def test_site_settings_is_a_singleton():
     assert SiteSettings.objects.count() == 1
     assert a.pk == b.pk == 1
     assert SiteSettings.load().site_name == "Other"
-
-
-def test_donation_presets_parse():
-    s = SiteSettings.load()
-    assert s.donation_preset_amounts == [20000, 50000, 100000]
-    assert s.donation_minimum_ugx == 5000
 
 
 # --- Email outbox ----------------------------------------------------------------------------
@@ -219,16 +215,16 @@ def test_image_validator_rejects_files_over_5mb():
 
 @override_settings(DEBUG=True)
 def test_seed_creates_two_users_and_is_idempotent():
-    """Only the Super-admin and the Treasurer (user decision); the Treasurer owns the events."""
+    """Only the Super-admin and one Organiser (user decision); the Organiser owns the events."""
     from events.models import Event
 
     call_command("seed", stdout=io.StringIO())
     call_command("seed", stdout=io.StringIO())
     assert User.objects.get(email="superadmin@example.com").is_superuser
-    treasurer = User.objects.get(email="treasurer@example.com", groups__name="Treasurer")
-    assert treasurer.check_password("changeme")
+    organiser = User.objects.get(email="organiser@example.com", groups__name="Organiser")
+    assert organiser.check_password("changeme")
     assert User.objects.filter(email__endswith="@example.com").count() == 2
-    assert Event.objects.exclude(owner=treasurer).count() == 0
+    assert Event.objects.exclude(owner=organiser).count() == 0
 
 
 def test_seed_refuses_without_debug():
@@ -263,7 +259,6 @@ def test_production_settings_pass_check_deploy():
 def test_seed_loads_career_week_facts_from_the_spec():
     """Spec §2 figures must come through the seed exactly."""
     from events.models import Event, EventSeries
-    from programme.progress import contribution_progress, sponsorship_progress
     from sponsors.models import SponsorTier
 
     call_command("seed", stdout=io.StringIO())
@@ -273,8 +268,7 @@ def test_seed_loads_career_week_facts_from_the_spec():
     assert (dinner.budget_ugx, dinner.sponsorship_target_ugx) == (44_100_000, 16_100_000)
     assert dinner.contribution_target_ugx == 28_000_000
     assert fair.budget_ugx + dinner.budget_ugx == 69_790_500
-    assert sponsorship_progress(series).target == 41_790_500
-    assert contribution_progress(series).target == 28_000_000
+    assert fair.sponsorship_target_ugx + dinner.sponsorship_target_ugx == 41_790_500
     assert (
         fair.starts_at.date().isoformat() == "2027-03-18"
         and fair.venue == "CoCIS, Makerere University"

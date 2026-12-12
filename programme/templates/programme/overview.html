@@ -76,17 +76,6 @@
     <h2 id="thanks-heading" class="text-xl">Thank you to our partners</h2>
     <p class="mt-3 text-slate-700"><a href="{% url 'sponsors:partners' %}?series={{ series.slug }}">See everyone who made the week possible.</a></p>
   </section>
-  {% else %}
-  {% if site_settings.show_sponsorship_bar or site_settings.show_contribution_bar %}
-  <section aria-labelledby="progress-heading" class="card">
-    <h2 id="progress-heading" class="text-xl">Where we are</h2>
-    <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-      {% if site_settings.show_sponsorship_bar %}{% include "programme/partials/progress.html" with p=sponsorship %}{% endif %}
-      {% if site_settings.show_contribution_bar %}{% include "programme/partials/progress.html" with p=contributions %}{% endif %}
-    </div>
-    <p class="mt-4"><a class="btn btn-primary" href="{% url 'programme:get_involved' series.slug %}">Get involved</a></p>
-  </section>
-  {% endif %}
   {% endif %}
 
   {% include "sponsors/partials/logo_strip.html" %}

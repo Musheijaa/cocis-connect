@@ -1,65 +1,10 @@
 {% extends "core/manage/base.html" %}
 {% load ugx manage %}
 {% block title %}Overview · Manage · {{ site_settings.site_name }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% now "l j F Y" %}</p><h1>Good {% now "G" as hour %}{% if hour|add:0 < 12 %}morning{% elif hour|add:0 < 17 %}afternoon{% else %}evening{% endif %}, {{ greeting_name }}</h1>{% if dinner %}<p class="overview-lede">Here's how the Dinner is going.</p>{% elif site %}<p class="overview-lede">The whole site at a glance.</p>{% endif %}</div></section>{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">{% now "l j F Y" %}</p><h1>Good {% now "G" as hour %}{% if hour|add:0 < 12 %}morning{% elif hour|add:0 < 17 %}afternoon{% else %}evening{% endif %}, {{ greeting_name }}</h1>{% if site %}<p class="overview-lede">The whole site at a glance.</p>{% endif %}</div></section>{% endblock %}
 {% block content %}
 <div class="container-page mt-6 space-y-12">
 
-  {% if dinner %}{% with d=dinner %}
-  <section aria-labelledby="dinner-h">
-    <div class="dinner-hero flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <p class="eyebrow">The Dinner{% if d.days_to_go > 0 %} · in {{ d.days_to_go }} day{{ d.days_to_go|pluralize }}{% elif d.days_to_go == 0 %} · today{% endif %}</p>
-        <h2 id="dinner-h" class="mt-2">{{ d.event.title }}</h2>
-        <p class="mt-1 text-white/80">{{ d.event.starts_at|date:"l j F Y, H:i" }} EAT · {{ d.event.venue }}</p>
-      </div>
-      <div class="relative z-10 flex flex-wrap gap-2">
-        <a class="btn-cta min-h-10 text-sm" href="{% url 'ticketing:sales' d.event.slug %}">Ticket sales</a>
-        <a class="btn-on-dark" href="{% url 'events_manage:attendees' d.event.slug %}">Guest list</a>
-      </div>
-    </div>
-    {% if not d.connected %}
-    <p class="callout mt-4"><span><span class="callout-title">Tickets are sold by the ticketing partner</span><span class="callout-note">Their sales show here once their module is connected to this event.{% if d.link is None %} Ask the Super-admin to connect it under Ticketing.{% endif %}</span></span></p>
-    {% endif %}
-    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="stat tone-blue">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="ticket" %}</span>Received for tickets</span>
-        <span class="stat-value">{{ d.s.received_ugx|default:0|ugx }}</span>
-        <span class="stat-note">{{ d.s.seats|default:0 }} seat{{ d.s.seats|default:0|pluralize }} paid in full</span>
-      </div>
-      <div class="stat tone-amber">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="clock" %}</span>Still owed</span>
-        <span class="stat-value">{{ d.s.owed_ugx|default:0|ugx }}</span>
-        <span class="stat-note">{{ d.s.partial_count|default:0 }} part-paid · {{ d.s.pending_count|default:0 }} not paid yet</span>
-      </div>
-      <div class="stat tone-violet">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Sales</span>
-        <span class="stat-value">{{ d.s.orders|default:0 }}</span>
-        <span class="stat-note">reported by the ticketing partner</span>
-      </div>
-      {% if d.s and d.s.target_ugx %}
-      <div class="stat tone-green">
-        <span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Class contribution</span>
-        <span class="stat-value">{{ d.s.percent }}%</span>
-        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><span class="block h-full rounded-full bg-brand-600" style="width: max({{ d.s.percent }}%, 4px)"></span></span>
-        <span class="stat-note">{{ d.s.contribution_ugx|ugx }} of {{ d.s.target_ugx|ugx }}</span>
-      </div>
-      {% endif %}
-    </div>
-    {% if d.types %}
-    <div class="card mt-4">
-      <h3 class="font-semibold text-ink">Seats by ticket</h3>
-      <table class="mt-3 w-full text-sm">
-        <caption class="sr-only">Dinner seats by ticket type, from the ticketing partner</caption>
-        <thead class="text-slate-600"><tr><th scope="col" class="py-1 text-left font-medium">Ticket</th><th scope="col" class="py-1 text-right font-medium">Seats</th><th scope="col" class="py-1 text-right font-medium">Received</th><th scope="col" class="py-1 text-right font-medium">Owed</th></tr></thead>
-        <tbody class="divide-y divide-slate-200">
-          {% for t in d.types %}<tr><td class="py-2">{{ t.name }}</td><td class="py-2 text-right tabular-nums">{{ t.qty }}</td><td class="py-2 text-right tabular-nums">{{ t.paid|ugx }}</td><td class="py-2 text-right tabular-nums">{{ t.owed|ugx }}</td></tr>{% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endif %}
-  </section>
-  {% endwith %}{% endif %}
 
   {% if site %}{% with s=site %}
   <section aria-labelledby="site-h">
@@ -68,7 +13,7 @@
       <a class="stat tone-green" href="{% url 'events:calendar' %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="calendar" %}</span>Upcoming events</span><span class="stat-value">{{ s.published_upcoming }}</span><span class="stat-note">published · {{ s.past }} past</span></a>
       <div class="stat tone-amber {% if s.pending %}stat-urgent{% endif %}"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="shield" %}</span>Waiting for approval</span><span class="stat-value">{{ s.pending }}</span><span class="stat-note">{{ s.drafts }} draft{{ s.drafts|pluralize }} being written</span></div>
       <div class="stat tone-blue"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="chart" %}</span>Event page views</span><span class="stat-value">{{ s.views_week }}</span><span class="stat-note">last 7 days</span></div>
-      <div class="stat tone-violet"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Taking part</span><span class="stat-value">{{ s.rsvps|add:s.tickets }}</span><span class="stat-note">{{ s.rsvps }} RSVP{{ s.rsvps|pluralize }} · {{ s.tickets }} ticket{{ s.tickets|pluralize }}</span></div>
+      <div class="stat tone-violet"><span class="stat-label"><span class="stat-icon" aria-hidden="true">{% include "core/partials/icon.html" with name="users" %}</span>Taking part</span><span class="stat-value">{{ s.rsvps }}</span><span class="stat-note">RSVP{{ s.rsvps|pluralize }} to free events; ticket sales are on Custospark</span></div>
     </div>
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
       <div class="card"><h3>Most viewed this week</h3>

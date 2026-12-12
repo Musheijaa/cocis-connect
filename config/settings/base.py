@@ -132,7 +132,7 @@ if USE_S3:
     }
 
 # Data retention: the committee's financial year ends on the last day of this month (6 = June,
-# Uganda's financial year). Confirm with the Treasurer. See core/retention.py.
+# Uganda's financial year). See core/retention.py.
 RETENTION_FY_END_MONTH = env.int("RETENTION_FY_END_MONTH", default=6)
 
 # Uploads: images only and under 5 MB (NFR-05); enforced by core.validators.
@@ -161,12 +161,6 @@ RATELIMIT_VIEW = "core.views.ratelimited"
 CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 RATELIMIT_IP_META_KEY = env("RATELIMIT_IP_META_KEY", default=None) or None
 
-# Payments (milestone 5)
-PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="manual")
-FLW_BASE_URL = env("FLW_BASE_URL", default="https://api.flutterwave.com")
-FLW_SECRET_KEY = env("FLW_SECRET_KEY", default="")
-FLW_WEBHOOK_HASH = env("FLW_WEBHOOK_HASH", default="")
-
 # Security defaults that hold everywhere; prod.py tightens further.
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # HTMX reads the token from the page, not the cookie
@@ -177,29 +171,12 @@ X_FRAME_OPTIONS = "DENY"
 # S3 media domain) and payment-page hosts come from the environment.
 _CSP_IMG = " ".join(env.list("CSP_IMG_HOSTS", default=[]))
 _CSP_SITES = " ".join(u for u in {SITE_URL.rstrip("/"), ADMIN_SITE_URL} if u)
-_CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=["https://*.flutterwave.com"]))
-# Ticketing partner (ticketing app): their module is embedded on event pages, so its addresses
-# are allowed to frame/script/connect. The webhook secret signs the sales they send us.
+_CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=[]))
+# Ticketing partner (ticketing app): tickets, payments and money reports are on their own
+# platform (Custospark Events; user decision 2026-12-12). If a partner module is ever embedded
+# on event pages, its addresses are allowed to frame/script/connect.
 TICKETING_PARTNER_NAME: str = env("TICKETING_PARTNER_NAME", default="")
-# Custospark Events API (docs: https://events.custospark.com/developers). Server-side only.
-CUSTOSPARK_API_KEY: str = env("CUSTOSPARK_API_KEY", default="")
-CUSTOSPARK_API_URL: str = env(
-    "CUSTOSPARK_API_URL", default="https://events-api.custospark.com/api/v1"
-).rstrip("/")
-CUSTOSPARK_SITE_URL: str = env(
-    "CUSTOSPARK_SITE_URL", default="https://events.custospark.com"
-).rstrip("/")
-# Applied once when the site first connects to a Custospark Dinner (ticketing/autoconnect.py):
-# who pays the processing fee (user decision: the buyer), and the ticket types (flyer prices,
-# UGX) to add if missing. Existing prices on Custospark are never changed.
-CUSTOSPARK_FEE_BEARER: str = env("CUSTOSPARK_FEE_BEARER", default="CUSTOMER").upper()
-DINNER_TICKET_TYPES: str = env(
-    "DINNER_TICKET_TYPES", default="Single:120000,Couple:200000,Alumni:150000"
-)
-DINNER_NEW_TYPE_QUANTITY: int = env.int("DINNER_NEW_TYPE_QUANTITY", default=100)
 TICKETING_EMBED_ORIGINS: list[str] = env.list("TICKETING_EMBED_ORIGINS", default=[])
-TICKETING_WEBHOOK_SECRET: str = env("TICKETING_WEBHOOK_SECRET", default="")
-TICKETING_WEBHOOK_TOLERANCE_SECONDS = 300
 _TKT = " ".join(TICKETING_EMBED_ORIGINS)
 _NONE = "'none'"
 CONTENT_SECURITY_POLICY: str = "; ".join(

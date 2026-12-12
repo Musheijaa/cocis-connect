@@ -101,7 +101,6 @@ def public_pages() -> list[str]:
         f"/{cw.slug}/fair/exhibitors/",
         f"/{cw.slug}/dinner/",
         f"/{cw.slug}/get-involved/",
-        f"/{cw.slug}/donate/",
     ]
     pages += [e.get_absolute_url() for e in Event.objects.published()]
     pages += [p.get_absolute_url() for p in Project.objects.accepted()[:2]]
@@ -189,8 +188,6 @@ def test_every_personal_data_form_asks_for_consent():
         "events",
         "programme",
         "sponsors",
-        "tickets",
-        "payments",
         "football",
         "elections",
         "archive",

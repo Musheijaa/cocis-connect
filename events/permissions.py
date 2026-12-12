@@ -73,10 +73,10 @@ def can_view_event(user: Any, event: Event) -> bool:
 
 
 def can_view_attendees(user: Any, event: Event) -> bool:
-    """Personal data: the event's organisers, the Treasurer and Super-admins only (NFR-04)."""
+    """Personal data: the event's organisers and Super-admins only (NFR-04)."""
     if not _active(user):
         return False
-    return is_event_organiser(user, event) or has_role(user, Role.TREASURER) or is_super_admin(user)
+    return is_event_organiser(user, event) or is_super_admin(user)
 
 
 def event_check(rule: Callable[[Any, Event], bool]) -> Callable[..., bool]:

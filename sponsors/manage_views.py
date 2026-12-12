@@ -1,4 +1,4 @@
-"""Treasurer area for sponsorships (recorded offline), sponsors and enquiries."""
+"""Super-admin area for sponsorships, sponsors and enquiries (Treasurer role retired 2026-12-12)."""
 
 from __future__ import annotations
 

@@ -43,10 +43,9 @@ def _programme(event: Event, rows: list[tuple[datetime, datetime | None, str, st
 
 
 def seed_events(stdout=None) -> None:
-    # Two sample accounts only: the Treasurer (an organiser too) owns every sample event and
-    # the Super-admin is recorded as approving them.
-    treasurer = User.objects.get(email="treasurer@example.com")
-    organiser = organiser2 = treasurer
+    # Two sample accounts only: the Organiser owns every sample event and the Super-admin is
+    # recorded as approving them.
+    organiser = organiser2 = User.objects.get(email="organiser@example.com")
     approver = User.objects.get(email="superadmin@example.com")
     published = {
         "status": Event.Status.PUBLISHED,
@@ -87,7 +86,7 @@ def seed_events(stdout=None) -> None:
             "Open to all CoCIS students, lecturers, sponsors and industry guests."
         ),
         owner=organiser,
-        co_organisers=[treasurer],
+        co_organisers=[organiser],
         is_paid=False,
         budget_ugx=25_690_500,
         sponsorship_target_ugx=25_690_500,
@@ -147,7 +146,7 @@ def seed_events(stdout=None) -> None:
             "Career Fair, and time to connect with industry guests."
         ),
         owner=organiser,
-        co_organisers=[treasurer],
+        co_organisers=[organiser],
         is_paid=True,
         contribution_target_ugx=28_000_000,
         # Dinner budget 44,100,000 is a placeholder (45,100,000 under review, spec §12).

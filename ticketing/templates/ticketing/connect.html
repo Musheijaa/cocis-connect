@@ -1,12 +1,13 @@
 {% extends "core/manage/base.html" %}
-{% block title %}Connect ticketing · {{ event.title }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:index' %}">Ticketing</a></p><h1>Connect {{ event.title }}</h1><p class="overview-lede">Enter the Dinner's slug and page address from Custospark. The Reserve your seat buttons then open their page, and their orders come in here.</p></div></section>{% endblock %}
+{% block title %}Ticket page · {{ event.title }}{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:index' %}">Ticketing</a></p><h1>{{ event.title }}</h1><p class="overview-lede">Paste the event's page address from the ticketing partner's site. Every Reserve your seat and Buy ticket button then opens it.</p></div></section>{% endblock %}
 {% block content %}
-<div class="container-page mt-4">
+<div class="container-page mt-4 space-y-4">
   <form method="post" class="card max-w-2xl" novalidate>
     {% csrf_token %}
     {% include "core/partials/form.html" %}
     <div class="mt-2 flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'ticketing:index' %}">Cancel</a></div>
   </form>
+  {% if link.pk %}<form method="post" class="max-w-2xl">{% csrf_token %}<button class="btn btn-secondary text-sm" type="submit" name="remove" value="1">Switch the ticket buttons off</button></form>{% endif %}
 </div>
 {% endblock %}

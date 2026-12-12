@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -89,12 +88,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         default="CoCIS Organising Committee",
         help_text='Shown as "Organised by" on every event page.',
     )
-    second_approval_threshold_ugx = models.PositiveBigIntegerField(
-        "second approval above (UGX)",
-        default=500_000,
-        help_text="Offline payments above this amount count only after a second Treasurer or "
-        "the Super-admin confirms them.",
-    )
     tagline = models.CharField(
         max_length=200, default="Every CoCIS student event, in one place.", blank=True
     )
@@ -155,7 +148,7 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         max_length=7,
         blank=True,
         validators=[validate_highlight_colour],
-        help_text="Highlight colour as #RRGGBB for call-to-action buttons (e.g. Donate), with "
+        help_text="Highlight colour as #RRGGBB for call-to-action buttons (e.g. Grab your ticket), with "
         "dark text on it. Must be light enough for dark text (WCAG AA). Empty: neutral yellow.",
     )
     brand_logo = models.ImageField(
@@ -193,9 +186,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         help_text="Shown on the About page; the first paragraph also appears on the home page. "
         "Blank lines start new paragraphs.",
     )
-    # Off by default (user decision, Dec 2026): the totals stay in the Treasurer area.
-    show_sponsorship_bar = models.BooleanField(default=False)
-    show_contribution_bar = models.BooleanField(default=False)
     programmes = models.TextField(
         default="BSc Computer Science\nBSc Software Engineering\n"
         "Bachelor of Information Technology\n"
@@ -203,22 +193,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         "Bachelor of Library and Information Science\n"
         "Bachelor of Records and Archives Management",
         help_text="CoCIS programmes, one per line. Used in forms and filters.",
-    )
-
-    # Payments and donations
-    donation_presets = models.CharField(
-        max_length=100,
-        default="20000,50000,100000",
-        help_text="Comma-separated UGX amounts shown as donation buttons.",
-    )
-    donation_minimum_ugx = models.PositiveBigIntegerField(
-        default=5000, validators=[MinValueValidator(1)]
-    )
-    manual_payment_instructions = models.TextField(
-        default="Send your donation by Mobile Money or bank transfer to the committee "
-        "treasurer, quoting your donation reference. Your receipt is emailed once the "
-        "treasurer confirms the money has arrived.",
-        help_text="Shown to donors when online payment is off.",
     )
 
     class Meta:
@@ -291,15 +265,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     @property
     def programme_list(self) -> list[str]:
         return [line.strip() for line in self.programmes.splitlines() if line.strip()]
-
-    @property
-    def donation_preset_amounts(self) -> list[int]:
-        amounts = []
-        for part in self.donation_presets.split(","):
-            part = part.strip().replace(",", "")
-            if part.isdigit():
-                amounts.append(int(part))
-        return amounts
 
 
 class AuditLog(models.Model):

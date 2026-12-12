@@ -138,10 +138,9 @@ def test_light_accent_does_not_become_the_heading_colour():
     assert "--color-accent:#f59e0b" in css and "--color-feature" not in css
 
 
-def test_header_has_no_donate_button(client, career_week):
-    """User decision (Dec 2026): Donate stays on Career Week pages, quick links and footer."""
-    header = client.get(reverse("core:home")).content.decode().split("</header>")[0]
-    assert "Donate" not in header
+def test_no_donate_link_anywhere_on_home(client, career_week):
+    """Donations were removed (user decision 2026-12-12)."""
+    assert ">Donate<" not in client.get(reverse("core:home")).content.decode()
 
 
 def test_home_cards_show_the_dinner_face_and_the_football_gallery_photo(

@@ -21,14 +21,6 @@
     </table></div>
   </section>
 
-  <section class="mt-6" aria-labelledby="tix-h">
-    <h2 id="tix-h" class="text-lg">Ticket buyers ({{ tickets|length }})</h2>
-    <p class="mt-1 text-sm text-slate-600">As reported by the ticketing partner. They run the ticket sales and the door check-in.</p>
-    <div class="mt-2 overflow-x-auto"><table class="w-full bg-white text-sm">
-      <thead><tr class="border-b border-slate-300 text-left"><th scope="col" class="p-2">Buyer</th><th scope="col" class="p-2">Ticket</th><th scope="col" class="p-2">Seats</th><th scope="col" class="p-2">Email</th><th scope="col" class="p-2">Payment</th></tr></thead>
-      <tbody>{% for t in tickets %}<tr class="border-b border-slate-100"><td class="p-2">{{ t.buyer_name|default:"–" }}{% if t.reg_number %} <span class="text-slate-600">({{ t.reg_number }})</span>{% endif %}</td><td class="p-2">{{ t.ticket_type|default:"–" }}</td><td class="p-2 tabular-nums">{{ t.quantity }}</td><td class="p-2">{{ t.buyer_email }}</td><td class="p-2">{{ t.get_status_display }}</td></tr>
-      {% empty %}<tr><td colspan="5" class="p-2 text-slate-600">No ticket sales reported yet.</td></tr>{% endfor %}</tbody>
-    </table></div>
-  </section>
+  {% if event.ticketing.link_url %}<p class="mt-6 text-sm text-slate-600">Ticket buyers and door check-in are on the ticketing partner's dashboard{% if ticketing_partner %} ({{ ticketing_partner }}){% endif %}.</p>{% endif %}
 </div>
 {% endblock %}

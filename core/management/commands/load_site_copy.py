@@ -29,8 +29,8 @@ what is going on. One public place, kept up to date by the people running the ev
 that.
 
 Every event here is published by a student committee and checked by an approver from the \
-college before it goes live. Visitors never need an account: you can browse, RSVP, donate or \
-ask to exhibit without signing up. Tickets for paid events are sold through our ticketing \
+college before it goes live. Visitors never need an account: you can browse, RSVP, buy a \
+ticket or ask to exhibit without signing up. Tickets for paid events are sold through our ticketing \
 partner, right on the event page. Committees sign in to post their events and updates, see who \
 is coming and share the photos afterwards.
 
@@ -143,15 +143,16 @@ floor, and the day ended with time to meet and talk. The photos below capture th
 # (series slug or None for the About page, question, answer)
 QUESTIONS: list[tuple[str | None, str, str]] = [
     (None, "Do I need an account to use the site?",
-     "No. Anyone can browse events, RSVP, donate or ask to exhibit without signing up. "
+     "No. Anyone can browse events, RSVP, buy a ticket or ask to exhibit without signing up. "
      "Accounts are for committee members who publish and run events."),
     (None, "How do I get my event on the site?",
      "Ask the site's Super-admin to give you an organiser role. You can then create your event "
      "as a draft and submit it. An approver from the college checks it and publishes it, and "
      "you get an email at each step."),
     (None, "Who sells the tickets?",
-     "Tickets for paid events are sold by our ticketing partner, whose ticket module appears on "
-     "the event page. They take the payment, send your ticket and answer questions about it."),
+     "Tickets for paid events are sold by our ticketing partner on their own website: the "
+     "ticket buttons take you there. They take the payment, send your ticket and answer "
+     "questions about it."),
     (None, "What do you do with my personal details?",
      "We ask only for what we need to run the event, such as your name and email for an RSVP, "
      "and keep it only as long as needed. The privacy notice explains everything, including how "
@@ -169,7 +170,6 @@ QUESTIONS: list[tuple[str | None, str, str]] = [
      "Exhibiting is free. Use \"Ask to exhibit\" on the Get involved page and the committee will "
      "reply by email."),
     ("career-week-2027", "How else can I support the week?",
-     "Alumni, parents and friends can donate any amount from UGX 5,000 by Mobile Money or card. "
      "Organisations that would like to support the week can contact the committee by email."),
     ("decides-2026", "Who can vote?",
      "CoCIS students. The electoral commission publishes the full rules on eligibility."),
@@ -187,6 +187,7 @@ RETIRED_QUESTIONS = (
     "I bought a ticket. Where is it?",
     "Can I pay for my Dinner ticket in installments?",
 )
+RETIRED_NOTICES = ("Support the Class of 2027",)
 # (question, old answer, new answer): updated only if nobody has edited the old answer.
 REWORDED = [
     ("Do I need an account to use the site?",
@@ -198,6 +199,19 @@ REWORDED = [
      "and keep it only as long as needed. The privacy notice explains everything, including how "
      "to ask for your data to be removed.",
      QUESTIONS[3][2]),
+    # Donations removed (2026-12-12).
+    ("Do I need an account to use the site?",
+     "No. Anyone can browse events, RSVP, donate or ask to exhibit without signing up. "
+     "Accounts are for committee members who publish and run events.",
+     QUESTIONS[0][2]),
+    ("Who sells the tickets?",
+     "Tickets for paid events are sold by our ticketing partner, whose ticket module appears on "
+     "the event page. They take the payment, send your ticket and answer questions about it.",
+     QUESTIONS[2][2]),
+    ("How else can I support the week?",
+     "Alumni, parents and friends can donate any amount from UGX 5,000 by Mobile Money or card. "
+     "Organisations that would like to support the week can contact the committee by email.",
+     QUESTIONS[8][2]),
 ]  # fmt: skip
 
 # (event slug, title, body, pinned): factual notices from the committee, in the order
@@ -216,9 +230,6 @@ NOTICES: list[tuple[str, str, str, bool]] = [
     ("finalists-dinner-2027", "The CoCIS Dinner is on 20 March 2027",
      "An awards night for the Class of 2027 at Arirang Hotel, Kampala, with guests from "
      "industry. Tickets will be sold on the Dinner page through our ticketing partner.", True),
-    ("finalists-dinner-2027", "Support the Class of 2027",
-     "Alumni, parents and friends can give any amount from UGX 5,000 towards Career Week by "
-     "Mobile Money or card, from the Donate page. Every gift gets an emailed receipt.", True),
     ("career-fair-2027", "Partner with Career Week 2027",
      "Organisations can support the Career Fair and the CoCIS Dinner as a partner. The "
      "partnership levels and what each includes are on the Partners page.", True),
@@ -281,6 +292,8 @@ class Command(BaseCommand):
         dates = next(n for n in NOTICES if n[1] == "Career Week 2027 dates are set")
         Announcement.objects.filter(title=dates[1], body=DINNER_NOTICE_BODY).update(body=dates[2])
         Question.objects.filter(question__in=RETIRED_QUESTIONS).delete()
+        # Donations were removed (2026-12-12): take down the notice that pointed to them.
+        Announcement.objects.filter(title__in=RETIRED_NOTICES).delete()
         for question, old, new in REWORDED:
             Question.objects.filter(question=question, answer=old).update(answer=new)
         added = 0

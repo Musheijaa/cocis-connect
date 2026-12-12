@@ -6,8 +6,6 @@ import pytest
 from django.urls import reverse
 
 from accounts.models import User
-from accounts.roles import Role
-from conftest import make_user
 from core.audit import audit
 from core.models import AuditLog, EmailOutbox
 
@@ -37,10 +35,8 @@ def failed_email(db):
     )
 
 
-def test_only_the_super_admin_gets_in(
-    client, organiser, treasurer, approver, student, failed_email
-):
-    for user in (organiser, treasurer, approver, student):
+def test_only_the_super_admin_gets_in(client, organiser, approver, student, failed_email):
+    for user in (organiser, approver, student):
         client.force_login(user)
         for method, url in urls(organiser.pk, failed_email.pk):
             assert getattr(client, method)(url).status_code == 403, (user.email, url)
@@ -76,18 +72,19 @@ def test_locking_an_account(client, super_admin, organiser):
     assert AuditLog.objects.filter(action="user.locked", actor=super_admin).exists()
 
 
-def test_cannot_lock_yourself_or_remove_the_only_treasurer(client, super_admin, treasurer):
+def test_cannot_lock_yourself(client, super_admin):
     client.force_login(super_admin)
     r = client.post(reverse("core:person", args=[super_admin.pk]), {"roles": []})
     assert r.status_code == 200 and "lock your own" in r.content.decode()
     super_admin.refresh_from_db()
     assert super_admin.is_active
-    r = client.post(reverse("core:person", args=[treasurer.pk]), {"roles": [], "is_active": "on"})
-    assert "only Treasurer" in r.content.decode()
-    assert treasurer.groups.filter(name="Treasurer").exists()
-    make_user("t2@test.ug", Role.TREASURER)
-    client.post(reverse("core:person", args=[treasurer.pk]), {"roles": [], "is_active": "on"})
-    assert not treasurer.groups.exists()
+
+
+def test_treasurer_is_no_longer_a_role(client, super_admin, student):
+    """Retired 2026-12-12: money is on Custospark Events."""
+    client.force_login(super_admin)
+    html = client.get(reverse("core:person", args=[student.pk])).content.decode()
+    assert "Treasurer" not in html
 
 
 def test_no_superuser_flag_from_the_form(client, super_admin, organiser):

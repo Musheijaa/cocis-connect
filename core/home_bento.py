@@ -1,29 +1,11 @@
-"""Data for the home page "explore" mosaic: every card shows something real (Career Week
-progress, Dinner prices, the next match, recent
-photos), never just an icon and a label."""
+"""Data for the home page "explore" mosaic: every card shows something real (the Dinner
+ticket spotlight, the next match, recent photos), never just an icon and a label."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-
-from .models import SiteSettings
-
-
-def career_week(series, now: datetime) -> dict | None:
-    if series is None or series.kind != series.Kind.CAREER_WEEK:
-        return None
-    from programme.progress import contribution_progress, sponsorship_progress
-
-    site = SiteSettings.load()
-    bars = []
-    if site.show_sponsorship_bar:
-        bars.append(sponsorship_progress(series))
-    if site.show_contribution_bar:
-        bars.append(contribution_progress(series))
-    steps = [e for e in (series.fair_event, series.dinner_event) if e is not None and e.is_public]
-    return {"series": series, "steps": steps, "bars": bars}
 
 
 @dataclass(frozen=True)

@@ -74,7 +74,6 @@ def action_bar(series: EventSeries, now: datetime) -> list[Action]:
     if ticketed is not None:
         actions.append(Action("ticket", "Buy ticket", ticket_url(ticketed), True))
     actions += [
-        Action("donate", "Donate", reverse("programme:donate", args=[series.slug])),
         Action("exhibit", "Exhibit", involved + "#exhibit"),
     ]
     return actions

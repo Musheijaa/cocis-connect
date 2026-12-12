@@ -19,10 +19,9 @@ from events.models import RSVP, EventSeries
 from events.tests.factories import make_event
 from events.tests.test_images import jpeg
 from football.models import Tournament
-from payments.models import Donation
 from programme.models import AwardCategory, Nominee, Project
 from sponsors.tests.test_sponsors import sponsorship, tiers  # noqa: F401
-from ticketing.tests.factories import paid_event, sale
+from ticketing.tests.factories import paid_event
 
 pytestmark = pytest.mark.django_db
 AGO = timedelta(days=-30)
@@ -66,11 +65,11 @@ def test_alt_text_required_and_images_only(client, organiser):
 
 
 def test_only_the_events_organisers_manage_its_gallery(
-    client, organiser, other_organiser, treasurer
+    client, organiser, other_organiser, approver
 ):
     event = make_event(organiser, starts_in=AGO)
     photo = GalleryImage.objects.create(event=event, image=jpeg(), alt_text="x")
-    for user in (other_organiser, treasurer):
+    for user in (other_organiser, approver):
         client.force_login(user)
         assert (
             client.get(reverse("archive_manage:event_gallery", args=[event.slug])).status_code
@@ -158,11 +157,9 @@ def test_record_view_creates_then_increments(organiser):
 
 
 @pytest.fixture
-def busy_series(organiser, treasurer, tiers):  # noqa: F811
+def busy_series(organiser, tiers):  # noqa: F811
     series = EventSeries.objects.create(name="Week 2027", slug="week-2027", year=2027)
     event = paid_event(organiser, title="Gala", series=series)
-    sale(event, quantity=3, price_ugx=40_000)  # reported by the ticketing partner
-    sale(event, quantity=1, price_ugx=40_000, status="refunded")  # not counted
     talk = make_event(organiser, title="Talk", series=series)
     RSVP.objects.create(event=talk, name="A", email="a@example.com", attended=True)
     RSVP.objects.create(event=talk, name="B", email="b@example.com")
@@ -171,17 +168,6 @@ def busy_series(organiser, treasurer, tiers):  # noqa: F811
     )
     PageView.objects.create(
         object_type="events.eventseries", object_id=series.pk, date=timezone.localdate(), count=5
-    )
-    Donation.objects.create(
-        series=series,
-        email="d@example.com",
-        amount_ugx=20_000,
-        provider="manual",
-        status=Donation.Status.PAID,
-        paid_at=timezone.now(),
-    )
-    Donation.objects.create(
-        series=series, email="p@example.com", amount_ugx=99_000, provider="manual"
     )
     sponsorship(series, tiers[1], "Kivu Cloud", events=[event])
     return series, event
@@ -194,21 +180,20 @@ def test_impact_series_report_totals(client, busy_series, approver):
     from archive.impact import series_report
 
     r = series_report(series)
-    # Check-ins are RSVP attendance only: the partner runs the door for ticket holders.
-    assert (r.page_views, r.rsvps, r.tickets_sold, r.check_ins) == (12, 2, 3, 1)
-    assert (r.ticket_revenue_ugx, r.donations_count, r.donations_ugx) == (120_000, 1, 20_000)
+    # Tickets and money are on the partner's dashboard; check-ins are RSVP attendance.
+    assert (r.page_views, r.rsvps, r.check_ins) == (12, 2, 1)
     assert [s.sponsor.name for s in r.sponsors] == ["Kivu Cloud"]
-    assert "UGX 120,000" in html and "Kivu Cloud" in html and "a@example.com" not in html
+    assert "Kivu Cloud" in html and "a@example.com" not in html and "Donations" not in html
 
 
 def test_impact_event_report(client, busy_series, super_admin):
     _, event = busy_series
     client.force_login(super_admin)
     response = client.get(reverse("archive_manage:impact_event", args=[event.slug]))
-    assert response.status_code == 200 and "Tickets sold" in response.content.decode()
+    assert response.status_code == 200 and "Check-ins" in response.content.decode()
 
 
-@pytest.mark.parametrize("fixture", ["organiser", "treasurer", "student"])
+@pytest.mark.parametrize("fixture", ["organiser", "student"])
 def test_impact_admins_only(client, request, busy_series, fixture):
     series, event = busy_series
     client.force_login(request.getfixturevalue(fixture))

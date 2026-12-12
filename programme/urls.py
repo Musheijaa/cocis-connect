@@ -1,7 +1,5 @@
 from django.urls import path
 
-from payments.views import donate
-
 from . import views
 
 app_name = "programme"
@@ -16,5 +14,4 @@ urlpatterns = [
     path("<slug:series_slug>/dinner/", views.dinner, name="dinner"),
     path("<slug:series_slug>/get-involved/", views.get_involved, name="get_involved"),
     path("<slug:series_slug>/submit-project/", views.submit_project, name="submit_project"),
-    path("<slug:series_slug>/donate/", donate, name="donate"),
 ]

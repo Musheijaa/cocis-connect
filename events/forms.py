@@ -6,7 +6,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.forms import inlineformset_factory
 
-from accounts.roles import Role, has_role
+from accounts.roles import Role
 
 from .models import Announcement, Event, EventSeries, ProgrammeItem
 
@@ -112,18 +112,16 @@ class EventForm(forms.ModelForm):
         User = get_user_model()
         owner_id = self.instance.owner_id if self.instance.pk else user.pk
         self.fields["co_organisers"].queryset = (
-            User.objects.filter(
-                groups__name__in=[Role.ORGANISER.value, Role.TREASURER.value], is_active=True
-            )
+            User.objects.filter(groups__name__in=[Role.ORGANISER.value], is_active=True)
             .exclude(pk=owner_id)
             .distinct()
             .order_by("full_name")
         )
         self.fields["co_organisers"].help_text = "Committee members who can also manage this event."
-        # Budgets and targets are money decisions: only the Treasurer sets them.
-        if not has_role(user, Role.TREASURER):
-            for name in MONEY_FIELDS:
-                del self.fields[name]
+        # Budgets and targets: money is followed on Custospark now (2026-12-12), so the
+        # organisers' form leaves them out; the Super-admin can still set them in the admin.
+        for name in MONEY_FIELDS:
+            del self.fields[name]
         self.fields["cover_image"].widget.attrs[
             "accept"
         ] = "image/jpeg,image/png,image/webp,image/gif"

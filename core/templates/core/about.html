@@ -15,5 +15,7 @@
   </div>
 
   {% include "core/partials/faq.html" with questions=questions %}
+
+  <p class="text-sm text-slate-600"><a href="{% url 'core:privacy' %}">Privacy and data protection</a> · <a href="{% url 'core:photo_credits' %}">Photo credits</a></p>
 </div>
 {% endblock %}

@@ -13,8 +13,7 @@ from core.csvexport import cell
 from core.models import AuditLog
 from events.models import RSVP, Announcement
 from events.tests.factories import make_event
-from payments.models import Donation
-from ticketing.tests.factories import paid_event, sale
+from ticketing.tests.factories import connect, paid_event
 
 pytestmark = pytest.mark.django_db
 
@@ -27,11 +26,9 @@ def rows(response) -> list[dict]:
 
 
 @pytest.fixture
-def sold(organiser, treasurer):
+def sold(organiser):
     event = paid_event(organiser, title="Gala")
-    sale(event, quantity=2, buyer_name="Grace Buyer")
-    sale(event, buyer_name="Peter Pending", status="pending", paid_ugx=0)
-    sale(event, buyer_name="Rita Refunded", status="refunded")
+    connect(event)
     RSVP.objects.create(event=event, name="=HYPERLINK(evil)", email="r@example.com", attended=True)
     return event
 
@@ -48,20 +45,17 @@ def test_organiser_cannot_see_another_organisers_attendees(
         )
 
 
-@pytest.mark.parametrize("fixture", ["organiser", "treasurer", "super_admin"])
-def test_owner_treasurer_and_super_admin_export(client, request, sold, fixture):
+@pytest.mark.parametrize("fixture", ["organiser", "super_admin"])
+def test_owner_and_super_admin_export(client, request, sold, fixture):
     client.force_login(request.getfixturevalue(fixture))
-    assert client.get(reverse("events_manage:attendees", args=[sold.slug])).status_code == 200
+    page = client.get(reverse("events_manage:attendees", args=[sold.slug]))
+    assert page.status_code == 200
+    assert "ticketing partner" in page.content.decode()  # buyers are on Custospark
     response = client.get(reverse("events_manage:export", args=[sold.slug, "attendees"]))
     assert response["Content-Type"].startswith("text/csv")
     data = rows(response)
-    assert [r["source"] for r in data] == ["RSVP", "Ticket", "Ticket"]
-    page = client.get(reverse("events_manage:attendees", args=[sold.slug])).content.decode()
-    assert "Grace Buyer" in page and "Rita Refunded" not in page
-    assert data[0]["name"] == "'=HYPERLINK(evil)"  # CSV injection neutralised
-    assert data[0]["attended_or_payment"] == "yes"
-    assert {r["name"] for r in data[1:]} == {"Grace Buyer", "Peter Pending"}  # not refunded
-    assert data[1]["seats"] in ("2", "1")
+    assert len(data) == 1 and data[0]["name"] == "'=HYPERLINK(evil)"  # CSV injection neutralised
+    assert data[0]["attended"] == "yes"
     assert AuditLog.objects.filter(action="export.downloaded").exists()
 
 
@@ -78,26 +72,6 @@ def test_unknown_export_is_404(client, sold, organiser):
     assert (
         client.get(reverse("events_manage:export", args=[sold.slug, "secrets"])).status_code == 404
     )
-
-
-def test_treasurer_global_exports(client, sold, treasurer, organiser, career_week):
-    Donation.objects.create(
-        series=career_week,
-        name="Ann",
-        email="ann@example.com",
-        amount_ugx=50_000,
-        provider="manual",
-        status=Donation.Status.PAID,
-        paid_at=timezone.now(),
-    )
-    for name in ("export_payments", "export_donations"):
-        client.force_login(organiser)
-        assert client.get(reverse(f"payments_manage:{name}")).status_code == 403
-        client.force_login(treasurer)
-        assert client.get(reverse(f"payments_manage:{name}")).status_code == 200
-    donations = rows(client.get(reverse("payments_manage:export_donations")))
-    assert donations[0]["amount_ugx"] == "50000" and donations[0]["status"] == "Received"
-    assert rows(client.get(reverse("payments_manage:export_payments"))) == []
 
 
 def test_mark_rsvp_attended(client, sold, organiser):

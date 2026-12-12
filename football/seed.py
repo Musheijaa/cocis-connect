@@ -76,7 +76,7 @@ def seed_football(stdout=None) -> None:
             "description": "One team per programme and year: 13 teams, four groups, one trophy. Player names are fictional sample data.",
         },
     )
-    organiser = User.objects.filter(email="treasurer@example.com").first()
+    organiser = User.objects.filter(email="organiser@example.com").first()
     captain = User.objects.filter(email="student@example.com").first()
     tournament, created = Tournament.objects.update_or_create(
         year=year,

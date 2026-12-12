@@ -54,21 +54,12 @@
 
   {% block footer %}<footer class="site-footer print:hidden {% block footer_class %}{% endblock %}">
     <div class="container-page">
-      <section class="footer-cta" aria-labelledby="footer-cta">
-        <div>
-          <h2 id="footer-cta">Never miss a CoCIS event</h2>
-          <p>Every talk, fair, match and night out in one calendar. Add them to yours and RSVP in a tap.</p>
-        </div>
-        <a class="footer-cta-btn" href="{% url 'events:calendar' %}">See what's on <span class="size-4">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-      </section>
-
       <div class="grid gap-12 py-14 lg:grid-cols-[1.3fr_2fr]">
         <div class="max-w-sm">
           <a href="{% url 'core:home' %}" class="flex items-center gap-3 text-white no-underline hover:no-underline">
             {% if site_settings.show_brand_logo %}<img src="{{ site_settings.brand_logo.url }}" alt="" class="h-12 w-auto" width="56" height="48">{% else %}<span class="grid size-11 place-items-center rounded-xl bg-highlight font-mono font-bold text-on-highlight" aria-hidden="true">{{ site_settings.monogram }}</span>{% endif %}
             <span class="text-xl font-extrabold tracking-tight">{{ site_settings.site_name }}</span>
           </a>
-          <p class="mt-4 text-white/70">Student events at {% if site_settings.branding_enabled %}the {{ site_settings.organisation_name }}{% else %}CoCIS{% endif %}: run by students, open to everyone.</p>
           <ul class="mt-6 space-y-2 text-sm">
             {% if site_settings.postal_address %}<li class="flex gap-3 text-white/70"><span class="mt-0.5 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="pin" %}</span>{{ site_settings.postal_address }}</li>{% endif %}
             <li class="flex gap-3"><span class="mt-0.5 size-4 shrink-0 text-highlight">{% include "core/partials/icon.html" with name="mail" %}</span><a class="footer-link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></li>
@@ -91,7 +82,6 @@
             <h2 id="footer-involved" class="footer-heading">Get involved</h2>
             <ul class="footer-list">
               {% if site_settings.featured %}
-              <li><a class="footer-link" href="{% url 'programme:donate' site_settings.featured.slug %}">Donate</a></li>
               <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#exhibit">Exhibit at the Fair</a></li>
               {% endif %}
               <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Our partners</a></li>
@@ -103,11 +93,6 @@
 
       <div class="flex flex-col gap-2 border-t border-white/10 py-6 pr-16 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
         <p>© {% now "Y" %} {{ site_settings.site_name }}</p>
-        <ul class="flex flex-wrap gap-x-5 gap-y-1">
-          <li><a class="footer-link inline-block py-1" href="{% url 'core:about' %}">About this site</a></li>
-          <li><a class="footer-link inline-block py-1" href="{% url 'core:privacy' %}">Privacy and data protection</a></li>
-          <li><a class="footer-link inline-block py-1" href="{% url 'core:photo_credits' %}">Photo credits</a></li>
-        </ul>
       </div>
     </div>
   </footer>{% endblock footer %}

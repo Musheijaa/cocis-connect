@@ -18,8 +18,8 @@ class UserAdmin(BaseUserAdmin):
             "Roles",
             {
                 "fields": ("groups", "is_active", "is_staff", "is_superuser"),
-                "description": "Roles are groups: Organiser, Treasurer, Approver, Election "
-                "Officer. Super-admin = superuser. Every change is written to the audit log.",
+                "description": "Roles are groups: Organiser, Approver. "
+                "Super-admin = superuser. Every change is written to the audit log.",
             },
         ),
         ("Dates", {"fields": ("last_login", "created_at", "updated_at")}),

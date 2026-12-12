@@ -1,4 +1,4 @@
-"""FR-10, FR-11, CW-07, CW-09: tiers, placement, partners page, enquiries, Treasurer area."""
+"""FR-10, FR-11, CW-07, CW-09: tiers, placement, partners page, enquiries, Super-admin area."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from freezegun import freeze_time
 
 from core.models import AuditLog
 from events.tests.factories import make_event
-from programme.progress import sponsorship_progress
 from programme.tests.conftest import EAT
 from sponsors.models import Sponsor, SponsorEnquiry, Sponsorship, SponsorTier
 from sponsors.seed import TIERS
@@ -96,26 +95,6 @@ def test_tier_slots_enforced_but_cancelled_frees_a_slot(career_week, tiers):
     assert tiers[1].slots_left(career_week) == 0
     assert tiers[2].slots_left(career_week) == 3
     assert tiers[4].slots_left(career_week) is None
-
-
-def test_progress_counts_paid_and_shows_pledged_separately(career_week, tiers, bars_on):
-    sponsorship(career_week, tiers[1], "Gold", status=Sponsorship.Status.PLEDGED)
-    sponsorship(career_week, tiers[2], "Plat", amount=6_000_000)
-    sponsorship(career_week, tiers[3], "Silver", amount=500_000, in_kind_description="Printing")
-    sponsorship(career_week, tiers[3], "Gone", status=Sponsorship.Status.CANCELLED)
-    sponsorship(career_week, tiers[3], "Maybe", status=Sponsorship.Status.ENQUIRY)
-    p = sponsorship_progress(career_week)
-    assert (p.raised, p.pledged, p.target) == (6_500_000, 12_000_000, 41_790_500)
-    html = (
-        __import__("django.test", fromlist=["Client"])
-        .Client()
-        .get(reverse("programme:series", args=[career_week.slug]))
-        .content.decode()
-    )
-    assert "UGX 6,500,000" in html and "UGX 12,000,000 pledged" in html
-
-
-# --- Placement -------------------------------------------------------------------------------
 
 
 TIER_WORDS = ("Gold", "Platinum", "Silver", "Presented by", "Become a partner", "slots left")
@@ -227,7 +206,7 @@ def enquiry_data(**kw):
 
 
 def test_enquiry_creates_record_and_emails_committee(
-    client, career_week, tiers, treasurer, django_capture_on_commit_callbacks
+    client, career_week, tiers, super_admin, django_capture_on_commit_callbacks
 ):
     cache.clear()
     with django_capture_on_commit_callbacks(execute=True):
@@ -238,7 +217,7 @@ def test_enquiry_creates_record_and_emails_committee(
     assert enquiry.series == career_week and enquiry.kind == "exhibit" and not enquiry.handled
     assert enquiry.tier_interest is None
     committee = next(m for m in mail.outbox if m.subject.startswith("New exhibit"))
-    assert treasurer.email in committee.to and "events@example.com" in committee.to
+    assert super_admin.email in committee.to and "events@example.com" in committee.to
     assert any(m.to == ["ann@acme.test"] for m in mail.outbox)
 
 
@@ -262,19 +241,21 @@ def test_enquiry_rate_limited(client, career_week, tiers):
     cache.clear()
 
 
-# --- Treasurer area --------------------------------------------------------------------------
+# --- Super-admin area --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("fixture", ["organiser", "approver", "student"])
-def test_only_treasurer_manages_sponsorships(client, request, fixture, career_week, tiers):
+def test_only_super_admin_manages_sponsorships(client, request, fixture, career_week, tiers):
     client.force_login(request.getfixturevalue(fixture))
     for name in ("list", "sponsorship_create", "enquiries", "sponsor_create"):
         assert client.get(reverse(f"sponsors_manage:{name}")).status_code == 403
 
 
-def test_treasurer_records_sponsorship_and_change_is_audited(client, career_week, tiers, treasurer):
+def test_super_admin_records_sponsorship_and_change_is_audited(
+    client, career_week, tiers, super_admin
+):
     company = sponsor("Kivu Sample")
-    client.force_login(treasurer)
+    client.force_login(super_admin)
     data = {
         "sponsor": company.pk,
         "series": career_week.pk,
@@ -286,7 +267,7 @@ def test_treasurer_records_sponsorship_and_change_is_audited(client, career_week
     assert client.post(reverse("sponsors_manage:sponsorship_create"), data).status_code == 302
     sp = Sponsorship.objects.get()
     assert AuditLog.objects.filter(
-        action="sponsorship.created", object_id=str(sp.pk), actor=treasurer
+        action="sponsorship.created", object_id=str(sp.pk), actor=super_admin
     ).exists()
 
     data["status"] = "paid"
@@ -295,8 +276,8 @@ def test_treasurer_records_sponsorship_and_change_is_audited(client, career_week
     assert entry.changes == {"status": ["pledged", "paid"]}
 
 
-def test_treasurer_form_enforces_tier_rules(client, career_week, tiers, treasurer):
-    client.force_login(treasurer)
+def test_super_admin_form_enforces_tier_rules(client, career_week, tiers, super_admin):
+    client.force_login(super_admin)
     response = client.post(
         reverse("sponsors_manage:sponsorship_create"),
         {
@@ -310,9 +291,9 @@ def test_treasurer_form_enforces_tier_rules(client, career_week, tiers, treasure
     assert response.status_code == 200 and not Sponsorship.objects.exists()
 
 
-def test_events_must_belong_to_series(client, career_week, tiers, treasurer, organiser):
+def test_events_must_belong_to_series(client, career_week, tiers, super_admin, organiser):
     other = make_event(organiser, title="Elsewhere")
-    client.force_login(treasurer)
+    client.force_login(super_admin)
     response = client.post(
         reverse("sponsors_manage:sponsorship_create"),
         {

@@ -34,11 +34,6 @@ def other_organiser(db) -> User:
 
 
 @pytest.fixture
-def treasurer(db) -> User:
-    return make_user("treasurer@test.ug", Role.TREASURER)
-
-
-@pytest.fixture
 def approver(db) -> User:
     return make_user("approver@test.ug", Role.APPROVER)
 
@@ -52,14 +47,3 @@ def super_admin(db) -> User:
 
 # Shared Career Week fixture (series with Fair and Dinner), used across apps.
 from programme.tests.conftest import career_week  # noqa: E402,F401
-
-
-@pytest.fixture
-def bars_on(db):
-    """The public progress bars are off by default (user decision); tests of the bars turn them on."""
-    from core.models import SiteSettings
-
-    s = SiteSettings.load()
-    s.show_sponsorship_bar = s.show_contribution_bar = True
-    s.save()
-    return s

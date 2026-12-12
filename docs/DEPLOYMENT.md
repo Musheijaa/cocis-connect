@@ -54,7 +54,7 @@ Railway → web → Settings → Source: repository `Musheijaa/cocis-connect`, b
 2. **Load the site's written copy** (About, write-ups, FAQs, notices): `python manage.py load_site_copy`.
    - Run it once.
    - It overwrites the About text and the series and event write-ups, so don't re-run it after the committee has edited them.
-3. **Add the Treasurer and other committee members** from Manage → People → Add a person.
+3. **Add the committee members** (Organisers, Approvers) from Manage → People → Add a person.
    - With email off, invitations wait in the outbox.
    - Instead, set their password at People → the person → "Set a new password", and give it to them in person.
 4. **Upload the photos** from Manage → Site images: home slideshow, About and Student Hub banners, news photos, event covers, flyers.
