@@ -51,7 +51,7 @@ Do this when the new committee takes over, in this order.
    - [ ] On the series, set "Fair event" and "Dinner event". This drives the Fair and Dinner pages and Up next.
    - [ ] The Treasurer sets the budgets and the sponsorship and contribution targets on the events.
    - [ ] Sponsor tiers: check names, minimums, slots and benefits (Admin → Sponsor tiers). Tiers are data, so editing them is safe.
-   - [ ] Agree the ticket types and prices with the ticketing partner. Then, at Manage → Ticketing → the event → Connect, enter their event ID and embed address, and the ticket types that count toward the class contribution ([TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md)). Check that `TICKETING_EMBED_ORIGINS` and `TICKETING_WEBHOOK_SECRET` are set and that a test sale shows up under Ticket sales.
+   - [ ] Create the event and its ticket types on Custospark Events. Set `CUSTOSPARK_API_KEY` on Railway, then at Manage → Ticketing → the event → Connect enter its Custospark slug and page address, and the ticket types that count toward the class contribution ([TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md)). Press Sync now and check a test order shows up under Ticket sales.
    - [ ] Award categories and nominees: in the manage area, under the Dinner.
 4. **Archive last year**
    - [ ] Upload the remaining photos to last year's events (My events → Gallery). Alt text is required.
@@ -89,7 +89,7 @@ Do this when the new committee takes over, in this order.
 
 **Paid events (tickets)**
 - The ticketing partner sells the tickets, sends them to buyers and checks guests in at the door. Their module shows on the event page once it is connected under Manage → Ticketing.
-- Their sales arrive through a signed webhook. The Treasurer and the event's organisers see them under Ticket sales; see [TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md).
+- Their orders are pulled from Custospark's API every 15 minutes (and by Sync now). Instalment buyers are recorded by the Treasurer. The Treasurer and the event's organisers see them under Ticket sales; see [TICKETING_INTEGRATION.md](TICKETING_INTEGRATION.md).
 
 ## 4. Deploying and operating
 
@@ -197,8 +197,7 @@ The restore was last tested on 8 Dec 2026: the counts in the throwaway database 
 | "Too many attempts" (429) for everyone | Behind a proxy without `RATELIMIT_IP_META_KEY=HTTP_X_FORWARDED_FOR`, all users share one IP |
 | Emails not arriving | Admin → Email outbox: `last_error`; is the cron profile running? |
 | Donation still pending | Check the webhook URL and hash in the provider dashboard. For manual payments, the Treasurer records it under Donations |
-| Ticket sales not showing | Manage → Ticketing shows the last delivery time. Check that the partner's event ID matches, and that `TICKETING_WEBHOOK_SECRET` matches theirs. Replies are explained in TICKETING_INTEGRATION.md |
-| Ticket module blank on the event page | Its origin must be in `TICKETING_EMBED_ORIGINS` (the Content-Security-Policy blocks any other) |
+| Ticket sales not showing | Press Sync now on the sales page: its message names the problem (key refused, wrong slug, rate limit). Check `CUSTOSPARK_API_KEY` and the Custospark slug at Connect |
 | 400 Bad Request after deploy | `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` don't match the domain |
 | Styles missing in production | `collectstatic` wasn't run |
 | Changed templates but layout looks wrong | Run `make css` and commit `core/static/css/app.css` |

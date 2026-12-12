@@ -225,7 +225,7 @@ def attendees(request: HttpRequest, slug: str) -> HttpResponse:
 
     event = get_object_or_404(Event, slug=slug)
     # Ticket buyers as reported by the ticketing partner (we sell no tickets ourselves).
-    tickets = PartnerSale.objects.filter(link__event=event, status__in=LIVE).order_by("buyer_name")
+    tickets = PartnerSale.counted.filter(link__event=event, status__in=LIVE).order_by("buyer_name")
     return render(
         request,
         "events/manage/attendees.html",

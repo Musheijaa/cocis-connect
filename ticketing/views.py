@@ -21,8 +21,9 @@ from core.permissions import require
 from events.models import Event
 from events.permissions import can_view_attendees, event_check
 
-from .models import PartnerSale, TicketingLink
-from .services import WebhookError, apply_delivery, summary, verify_signature
+from .models import InstalmentPayment, PartnerSale, TicketingLink
+from .services import WebhookError, apply_delivery, record_instalment, summary, verify_signature
+from .sync import CustosparkError, is_configured, sync_link
 
 # --- Permissions -----------------------------------------------------------------------------
 
@@ -96,16 +97,70 @@ def events_feed(request: HttpRequest) -> JsonResponse:
 
 
 class LinkForm(forms.ModelForm):
+    """Custospark: their event slug (for the API) and their ticket page (for the buttons)."""
+
     class Meta:
         model = TicketingLink
-        fields = [
-            "partner_event_ref",
-            "embed_kind",
-            "embed_url",
-            "link_url",
-            "counting_ticket_types",
-        ]
+        fields = ["partner_event_ref", "link_url", "counting_ticket_types"]
+        labels = {
+            "partner_event_ref": "Custospark event slug",
+            "link_url": "Custospark ticket page",
+        }
+        help_texts = {
+            "partner_event_ref": "The event's slug on Custospark, e.g. cocis-dinner-2027. Orders "
+            "are pulled by it.",
+            "link_url": "The address of the Dinner's page on events.custospark.com. Every "
+            "Reserve your seat button opens it.",
+            "counting_ticket_types": "Ticket type names as on Custospark, separated by commas. "
+            "Empty: every ticket counts.",
+        }
         widgets = {"counting_ticket_types": forms.TextInput()}
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["link_url"].required = True
+
+
+class InstalmentSaleForm(forms.Form):
+    """A buyer paying the committee in parts (Custospark has no part-payments)."""
+
+    buyer_name = forms.CharField(max_length=150)
+    buyer_phone = forms.CharField(max_length=40)
+    buyer_email = forms.EmailField(required=False)
+    reg_number = forms.CharField(label="Reg. number", max_length=40, required=False)
+    ticket_type = forms.CharField(max_length=100, help_text="As on the flyer, e.g. Single.")
+    quantity = forms.IntegerField(min_value=1, max_value=20, initial=1)
+    total_ugx = forms.IntegerField(label="Full price (UGX)", min_value=1)
+    first_payment_ugx = forms.IntegerField(label="First payment (UGX)", min_value=1)
+    method = forms.ChoiceField(choices=InstalmentPayment.Method.choices)
+    received_on = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+    consent = forms.BooleanField(
+        label="The buyer agreed that we keep these details for the guest list and their balance."
+    )
+
+    def clean(self) -> dict[str, Any]:
+        data = super().clean()
+        first, total = data.get("first_payment_ugx"), data.get("total_ugx")
+        if first and total and first > total:
+            self.add_error("first_payment_ugx", "More than the full price.")
+        return data
+
+
+class InstalmentForm(forms.Form):
+    amount_ugx = forms.IntegerField(label="Amount (UGX)", min_value=1)
+    method = forms.ChoiceField(choices=InstalmentPayment.Method.choices)
+    received_on = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+    note = forms.CharField(max_length=200, required=False)
+
+    def __init__(self, *args: Any, owed: int = 0, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.owed = owed
+
+    def clean_amount_ugx(self) -> int:
+        amount = self.cleaned_data["amount_ugx"]
+        if amount > self.owed:
+            raise forms.ValidationError(f"Only UGX {self.owed:,} is still owed.")
+        return amount
 
 
 @require(can_connect)
@@ -125,9 +180,7 @@ def index(request: HttpRequest) -> HttpResponse:
         {
             "rows": rows,
             "partner": settings.TICKETING_PARTNER_NAME,
-            "webhook_ready": bool(settings.TICKETING_WEBHOOK_SECRET),
-            "origins": settings.TICKETING_EMBED_ORIGINS,
-            "webhook_url": request.build_absolute_uri("/api/ticketing/webhook/"),
+            "api_ready": is_configured(),
         },
     )
 
@@ -171,7 +224,83 @@ def sales(request: HttpRequest, slug: str) -> HttpResponse:
             "statuses": PartnerSale.Status.choices,
             "status": request.GET.get("status", ""),
             "can_connect": can_connect(request.user),
+            "api_ready": is_configured(),
         },
+    )
+
+
+@require(can_see_sales)
+@require_POST
+def sync_now(request: HttpRequest, slug: str) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug)
+    link = get_object_or_404(TicketingLink, event=event)
+    try:
+        result = sync_link(link)
+    except CustosparkError as e:
+        messages.error(request, str(e))
+    else:
+        audit(request.user, "ticketing.synced", event, changes={"result": str(result)})
+        messages.success(request, f"Synced with Custospark: {result}.")
+    return redirect("ticketing:sales", slug)
+
+
+@require(can_connect)
+def instalment_new(request: HttpRequest, slug: str) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug)
+    link = get_object_or_404(TicketingLink, event=event)
+    form = InstalmentSaleForm(request.POST or None, initial={"received_on": timezone.localdate()})
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        sale = PartnerSale.objects.create(
+            link=link,
+            source=PartnerSale.Source.INSTALMENTS,
+            external_id=f"INST-{timezone.now():%y%m%d%H%M%S%f}",
+            status=PartnerSale.Status.PENDING,
+            ticket_type=d["ticket_type"],
+            quantity=d["quantity"],
+            total_ugx=d["total_ugx"],
+            buyer_name=d["buyer_name"],
+            buyer_email=d["buyer_email"],
+            buyer_phone=d["buyer_phone"],
+            reg_number=d["reg_number"],
+            partner_updated_at=timezone.now(),
+        )
+        record_instalment(sale, d["first_payment_ugx"], d["method"], d["received_on"], "",
+                          request.user)  # fmt: skip
+        sale.refresh_from_db()
+        audit(request.user, "ticketing.instalments_started", sale,
+              changes={"total_ugx": sale.total_ugx, "paid_ugx": sale.paid_ugx})  # fmt: skip
+        messages.success(request, f"Instalment plan for {sale.buyer_name} saved.")
+        return redirect("ticketing:instalment", slug, sale.pk)
+    return render(request, "ticketing/instalment_new.html", {"event": event, "form": form})
+
+
+@require(can_see_sales)
+def instalment(request: HttpRequest, slug: str, pk: int) -> HttpResponse:
+    event = get_object_or_404(Event, slug=slug)
+    sale = get_object_or_404(
+        PartnerSale, pk=pk, link__event=event, source=PartnerSale.Source.INSTALMENTS
+    )
+    may_record = can_connect(request.user)
+    form = InstalmentForm(
+        request.POST if request.method == "POST" and may_record else None,
+        owed=sale.owed_ugx,
+        initial={"received_on": timezone.localdate()},
+    )
+    if request.method == "POST" and may_record and form.is_valid():
+        d = form.cleaned_data
+        record_instalment(sale, d["amount_ugx"], d["method"], d["received_on"], d["note"],
+                          request.user)  # fmt: skip
+        sale.refresh_from_db()
+        audit(request.user, "ticketing.instalment_paid", sale,
+              changes={"amount_ugx": d["amount_ugx"], "paid_ugx": sale.paid_ugx})  # fmt: skip
+        messages.success(request, f"UGX {d['amount_ugx']:,} recorded.")
+        return redirect("ticketing:instalment", slug, sale.pk)
+    return render(
+        request,
+        "ticketing/instalment.html",
+        {"event": event, "sale": sale, "form": form if may_record else None,
+         "payments": sale.instalments.select_related("recorded_by")},  # fmt: skip
     )
 
 
@@ -182,10 +311,11 @@ def export(request: HttpRequest, slug: str) -> HttpResponse:
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="{slug}-ticket-sales.csv"'
     w = csv.writer(response)
-    w.writerow(["Sale", "Status", "Ticket", "Qty", "Total UGX", "Paid UGX", "Owed UGX", "Buyer",
+    w.writerow(["Sale", "Source", "Status", "Ticket", "Qty", "Total UGX", "Paid UGX", "Owed UGX", "Buyer",
                 "Email", "Phone", "Reg no.", "Updated (EAT)"])  # fmt: skip
     for s in qs:
-        w.writerow([s.external_id, s.get_status_display(), s.ticket_type, s.quantity, s.total_ugx,
+        w.writerow([s.external_id, s.get_source_display() + (" (TEST)" if s.is_test else ""),
+                    s.get_status_display(), s.ticket_type, s.quantity, s.total_ugx,
                     s.paid_ugx, s.owed_ugx, s.buyer_name, s.buyer_email, s.buyer_phone,
                     s.reg_number, timezone.localtime(s.partner_updated_at).strftime("%Y-%m-%d %H:%M")])  # fmt: skip
     audit(request.user, "ticketing.exported", event)

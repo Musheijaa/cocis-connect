@@ -14,8 +14,8 @@ quiet "coming soon" note. Nothing here sells tickets itself.{% endcomment %}
     {% endif %}
     {% if link.link_url %}<p class="ticket-slot-note">Trouble seeing the tickets? <a href="{{ link.link_url }}" rel="noopener" target="_blank">Open the ticket page in a new tab</a>.</p>{% endif %}
   {% elif link and link.link_url %}
-    <p class="ticket-slot-title">Tickets</p>
-    <a class="btn btn-primary mt-3" href="{{ link.link_url }}" rel="noopener" target="_blank">Get tickets</a>
+    <p class="ticket-slot-title">Tickets are on sale</p>
+    <a class="btn btn-primary mt-3" href="{{ link.link_url }}" rel="noopener">Reserve your seat</a>
   {% else %}
     <p class="ticket-slot-title">Tickets coming soon</p>
     <p class="ticket-slot-note">Tickets will be on sale here shortly{% if ticketing_partner %} through our ticketing partner, {{ ticketing_partner }}{% endif %}.</p>

@@ -97,9 +97,10 @@ The Treasurer's pages are under **Finance** in the admin menu (`/manage/finance/
 
 ![Finance dashboard](docs/img/treasurer/dashboard.png)
 
-**Tickets are sold by our ticketing partner**, not by this site (December 2026; see
-[docs/TICKETING_INTEGRATION.md](docs/TICKETING_INTEGRATION.md)). Their module sits on the event
-and Dinner pages. They report every sale to us, and the Treasurer sees those sales under
+**Tickets are sold by Custospark Events**, not by this site (December 2026; see
+[docs/TICKETING_INTEGRATION.md](docs/TICKETING_INTEGRATION.md)). The ticket buttons open their
+event page. Their orders are pulled from their API every 15 minutes, instalment buyers are
+recorded by the Treasurer, and the Treasurer sees all of it under
 **Ticket sales**: received, still owed, seats, and the class contribution against its target, with a
 CSV. The partner handles ticket payments, reminders to buyers and the door.
 

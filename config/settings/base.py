@@ -181,6 +181,11 @@ _CSP_FORM = " ".join(env.list("CSP_FORM_HOSTS", default=["https://*.flutterwave.
 # Ticketing partner (ticketing app): their module is embedded on event pages, so its addresses
 # are allowed to frame/script/connect. The webhook secret signs the sales they send us.
 TICKETING_PARTNER_NAME: str = env("TICKETING_PARTNER_NAME", default="")
+# Custospark Events API (docs: https://events.custospark.com/developers). Server-side only.
+CUSTOSPARK_API_KEY: str = env("CUSTOSPARK_API_KEY", default="")
+CUSTOSPARK_API_URL: str = env(
+    "CUSTOSPARK_API_URL", default="https://events-api.custospark.com/api/v1"
+).rstrip("/")
 TICKETING_EMBED_ORIGINS: list[str] = env.list("TICKETING_EMBED_ORIGINS", default=[])
 TICKETING_WEBHOOK_SECRET: str = env("TICKETING_WEBHOOK_SECRET", default="")
 TICKETING_WEBHOOK_TOLERANCE_SECONDS = 300

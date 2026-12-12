@@ -1,15 +1,14 @@
 {% extends "core/manage/base.html" %}
 {% load ugx %}
 {% block title %}Ticketing · Manage{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Ticketing partner</p><h1>{{ partner|default:"Ticketing" }}</h1><p class="overview-lede">Tickets are sold by our ticketing partner on their own module, shown on our event pages. Their sales come back here so you can follow the money.</p></div></section>{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow">Ticketing partner</p><h1>{{ partner|default:"Ticketing" }}</h1><p class="overview-lede">Tickets are sold on the partner's own event page; every Reserve your seat button opens it. Their orders are pulled in every 15 minutes so you can follow the money here.</p></div></section>{% endblock %}
 {% block content %}
 <div class="container-page mt-4 space-y-6">
   <section class="card" aria-labelledby="conn-h">
     <h2 id="conn-h">Connection</h2>
-    <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+    <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
       <div><dt class="text-slate-500">Partner</dt><dd class="font-medium text-ink">{{ partner|default:"Not set (TICKETING_PARTNER_NAME)" }}</dd></div>
-      <div><dt class="text-slate-500">Allowed module addresses</dt><dd class="font-medium text-ink">{% for o in origins %}{{ o }}{% if not forloop.last %}, {% endif %}{% empty %}None yet (TICKETING_EMBED_ORIGINS){% endfor %}</dd></div>
-      <div><dt class="text-slate-500">Sales webhook</dt><dd class="font-medium {% if webhook_ready %}text-brand-800{% else %}text-amber-800{% endif %}">{% if webhook_ready %}Ready{% else %}Secret not set (TICKETING_WEBHOOK_SECRET){% endif %}</dd><dd class="mt-1 break-all font-mono text-xs text-slate-600">{{ webhook_url }}</dd></div>
+      <div><dt class="text-slate-500">Custospark API key</dt><dd class="font-medium {% if api_ready %}text-brand-800{% else %}text-amber-800{% endif %}">{% if api_ready %}Set{% else %}Not set (CUSTOSPARK_API_KEY on Railway){% endif %}</dd></div>
     </dl>
   </section>
 

@@ -1,6 +1,6 @@
 {% extends "core/manage/base.html" %}
 {% block title %}Connect ticketing · {{ event.title }}{% endblock %}
-{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:index' %}">Ticketing</a></p><h1>Connect {{ event.title }}</h1><p class="overview-lede">Enter what the ticketing partner gives you for this event. Their module then shows on the event page.</p></div></section>{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:index' %}">Ticketing</a></p><h1>Connect {{ event.title }}</h1><p class="overview-lede">Enter the Dinner's slug and page address from Custospark. The Reserve your seat buttons then open their page, and their orders come in here.</p></div></section>{% endblock %}
 {% block content %}
 <div class="container-page mt-4">
   <form method="post" class="card max-w-2xl" novalidate>

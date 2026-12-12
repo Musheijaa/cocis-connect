@@ -1,9 +1,13 @@
-"""Ticketing by an outside partner (user decision 2026-12-10).
+"""Ticketing by an outside partner (user decisions 2026-12-10 and 2026-12-12).
 
-The partner sells the tickets with its own module, embedded on our event pages. We keep:
-- TicketingLink: how an event connects to the partner (the embed and their event id);
-- PartnerSale: each sale the partner reports to our signed webhook, so the Treasurer can follow
-  the money and the class contribution here. Their data is the record; we never change it.
+The partner, Custospark Events, sells the tickets on its own event page; our "Reserve your seat"
+buttons link there. We keep:
+- TicketingLink: how an event connects to the partner (their event slug and ticket page);
+- PartnerSale: each order, pulled from the partner's API every few minutes (sync.py), so the
+  Treasurer can follow the money and the class contribution here. Their data is the record; we
+  never change it. Sales with source "instalments" are the exception: buyers paying the
+  committee in parts, recorded by the Treasurer (Custospark has no part-payments).
+- InstalmentPayment: each part-payment on such a sale.
 """
 
 from __future__ import annotations
@@ -83,7 +87,25 @@ class TicketingLink(TimeStampedModel):
         return not names or ticket_type.strip().lower() in names
 
 
+def test_mode() -> bool:
+    """With a Custospark test key, test orders count in the totals so the go-live test shows
+    them; with a live key they never do (as on Custospark's own dashboard)."""
+    return settings.CUSTOSPARK_API_KEY.startswith("csp_test_")
+
+
+class CountedSaleManager(models.Manager):
+    """Sales that count toward the money and guest lists: test orders only in test mode."""
+
+    def get_queryset(self) -> models.QuerySet:
+        qs = super().get_queryset()
+        return qs if test_mode() else qs.filter(is_test=False)
+
+
 class PartnerSale(TimeStampedModel):
+    class Source(models.TextChoices):
+        PARTNER = "partner", "Ticketing partner"
+        INSTALMENTS = "instalments", "Instalments (recorded by the Treasurer)"
+
     class Status(models.TextChoices):
         PENDING = "pending", "Not paid yet"
         PARTIAL = "partial", "Part-paid"
@@ -92,12 +114,17 @@ class PartnerSale(TimeStampedModel):
         CANCELLED = "cancelled", "Cancelled"
 
     link = models.ForeignKey(TicketingLink, on_delete=models.CASCADE, related_name="sales")
+    source = models.CharField(max_length=12, choices=Source.choices, default=Source.PARTNER)
     external_id = models.CharField("partner's sale ID", max_length=100, unique=True)
     status = models.CharField(max_length=10, choices=Status.choices)
     ticket_type = models.CharField(max_length=100, blank=True)
     quantity = models.PositiveIntegerField(default=1)
+    # What the committee is due for the tickets (fees excluded) and has received of it.
     total_ugx = models.PositiveBigIntegerField(default=0)
     paid_ugx = models.PositiveBigIntegerField(default=0)
+    # The processing fee the buyer paid on top: the partner's, never part of the contribution.
+    fee_ugx = models.PositiveBigIntegerField(default=0)
+    is_test = models.BooleanField(default=False, help_text="A Custospark TEST-mode order.")
     # Personal data (DPPA 2019): only what the Treasurer needs to follow up a balance.
     buyer_name = models.CharField(max_length=150, blank=True)
     buyer_email = models.EmailField(blank=True)
@@ -105,6 +132,9 @@ class PartnerSale(TimeStampedModel):
     reg_number = models.CharField(max_length=40, blank=True)
     partner_updated_at = models.DateTimeField()
     raw = models.JSONField(default=dict, blank=True)
+
+    objects = models.Manager()
+    counted = CountedSaleManager()
 
     class Meta:
         ordering = ["-partner_updated_at"]
@@ -118,6 +148,32 @@ class PartnerSale(TimeStampedModel):
         if self.status in (self.Status.REFUNDED, self.Status.CANCELLED):
             return 0
         return max(self.total_ugx - self.paid_ugx, 0)
+
+    @property
+    def is_instalments(self) -> bool:
+        return self.source == self.Source.INSTALMENTS
+
+
+class InstalmentPayment(TimeStampedModel):
+    class Method(models.TextChoices):
+        CASH = "cash", "Cash"
+        MOMO = "momo", "Mobile Money"
+        BANK = "bank", "Bank"
+
+    sale = models.ForeignKey(PartnerSale, on_delete=models.CASCADE, related_name="instalments")
+    amount_ugx = models.PositiveBigIntegerField()
+    method = models.CharField(max_length=10, choices=Method.choices)
+    received_on = models.DateField()
+    note = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["received_on", "pk"]
+
+    def __str__(self) -> str:
+        return f"UGX {self.amount_ugx:,} on {self.received_on}"
 
 
 class WebhookReceipt(models.Model):

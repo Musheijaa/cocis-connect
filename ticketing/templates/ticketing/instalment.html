@@ -1,0 +1,33 @@
+{% extends "core/manage/base.html" %}
+{% load ugx %}
+{% block title %}{{ sale.buyer_name }} · Instalments{% endblock %}
+{% block page_hero %}<section class="page-hero"><div class="page-hero-inner"><p class="page-hero-eyebrow"><a href="{% url 'ticketing:sales' event.slug %}">Ticket sales</a> · Instalments</p><h1>{{ sale.buyer_name }}</h1><p class="overview-lede">{{ sale.ticket_type }}{% if sale.quantity > 1 %} × {{ sale.quantity }}{% endif %} · {{ sale.buyer_phone }}{% if sale.buyer_email %} · {{ sale.buyer_email }}{% endif %}</p></div></section>{% endblock %}
+{% block content %}
+<div class="container-page mt-4 space-y-6">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="stat tone-blue"><span class="stat-label">Full price</span><span class="stat-value">{{ sale.total_ugx|ugx }}</span></div>
+    <div class="stat tone-green"><span class="stat-label">Paid so far</span><span class="stat-value">{{ sale.paid_ugx|ugx }}</span></div>
+    <div class="stat tone-amber"><span class="stat-label">Still owed</span><span class="stat-value">{{ sale.owed_ugx|ugx }}</span><span class="stat-note">{{ sale.get_status_display }}</span></div>
+  </div>
+  <section class="card !p-0" aria-labelledby="pay-h">
+    <h2 id="pay-h" class="p-5 pb-0">Payments</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full min-w-[32rem] text-sm">
+        <caption class="sr-only">Instalments paid by {{ sale.buyer_name }}</caption>
+        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th scope="col" class="px-5 py-2.5 font-medium">Date</th><th scope="col" class="px-3 py-2.5 text-right font-medium">Amount</th><th scope="col" class="px-3 py-2.5 font-medium">Method</th><th scope="col" class="px-5 py-2.5 font-medium">Recorded by</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for p in payments %}<tr><td class="px-5 py-3">{{ p.received_on|date:"j M Y" }}{% if p.note %}<span class="block text-xs text-slate-500">{{ p.note }}</span>{% endif %}</td><td class="px-3 py-3 text-right tabular-nums">{{ p.amount_ugx|ugx }}</td><td class="px-3 py-3">{{ p.get_method_display }}</td><td class="px-5 py-3 text-slate-500">{{ p.recorded_by.full_name|default:p.recorded_by.email }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if form and sale.owed_ugx %}
+  <form method="post" class="card max-w-xl" novalidate>
+    <h2>Record a payment</h2>
+    {% csrf_token %}
+    {% include "core/partials/form.html" %}
+    <button class="btn btn-primary mt-2" type="submit">Save payment</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,34 +1,56 @@
-# Ticketing partner integration
+# Ticketing partner integration: Custospark Events
 
-From December 2026 our partner sells all tickets, starting with the CoCIS Dinner. Their
-ticketing module is already built. This site does three things:
+From December 2026 all tickets are sold by **Custospark Events** (decision 2026-12-12), starting
+with the CoCIS Dinner. Their API is documented at <https://events.custospark.com/developers>.
 
-1. It **shows their module** on our event pages (an iframe or their script) in a space kept for it.
-2. It **receives their sales** through a signed webhook, so the Treasurer sees ticket money and
-   the class contribution without logging in somewhere else.
-3. It **publishes the events** they sell through a small public JSON feed.
+How it fits together:
 
-The site no longer sells tickets, holds stock, takes ticket payments or checks guests in at the
-door. All of that is the partner's job. We still take RSVPs for free events and donations for a
-series. Sponsorships are still invoiced and recorded by the Treasurer.
+1. **Buying.** Every "Reserve your seat" / "Buy ticket" button opens the Dinner's page on
+   events.custospark.com. Buyers pay there (MTN, Airtel, EezzyMoney, Visa) and Custospark emails
+   their QR tickets. The buyer pays Custospark's processing fee on top (fee bearer CUSTOMER, set
+   on the event in Custospark's dashboard).
+2. **Sales come back to us.** Custospark has no webhooks. `python manage.py sync_ticketing`
+   reads `GET /orders?event_slug=...` with our API key and stores each order as a sale
+   (`ticketing/sync.py`). It runs every 15 minutes (`scripts/cron-loop.sh`); the sales page has
+   a **Sync now** button.
+3. **Instalments.** Custospark only takes full payments. Buyers paying in parts pay the
+   committee directly; the Treasurer records them at Ticket sales › **Record an instalment
+   buyer**, then each payment on the buyer's page. They count like any other sale.
 
-## What we need from the partner
+## Setting it up
 
-| Item | Example | Where it goes |
+| Step | Who | Where |
 |---|---|---|
-| The origin their module loads from | `https://tickets.partner.example` | `TICKETING_EMBED_ORIGINS` (env) |
-| Their name, for the "coming soon" note | `Partner Tickets Ltd` | `TICKETING_PARTNER_NAME` (env) |
-| One embed address per event | `https://tickets.partner.example/embed/EVT-123` | Ticketing › Connect |
-| Embed type: a page in a frame, or a script | iframe / script | Ticketing › Connect |
-| Their ID for each event | `EVT-123` | Ticketing › Connect |
-| Optional: their full ticket page | `https://tickets.partner.example/e/EVT-123` | Ticketing › Connect |
-| Names of the ticket types that count toward the class contribution | `Finalist, Single` | Ticketing › Connect |
-| Webhook support (contract below) | | They call us |
+| Create the Dinner and its ticket types (Single, Couple, Alumni) on Custospark | Treasurer | Custospark dashboard |
+| Test first: a test account gives test keys (`csp_test_...`); payments are real but capped at UGX 500 to 100,000 | Treasurer | events.custospark.com/signup › Settings › API keys |
+| Put the key in Railway as `CUSTOSPARK_API_KEY`, never in chat or email | Super-admin | Railway › web › Variables |
+| Set `TICKETING_PARTNER_NAME=Custospark Events` | Super-admin | Railway › web › Variables |
+| Connect: the event's Custospark slug and its page address | Treasurer | Manage › Ticketing › the Dinner › Connect |
+| Press **Sync now** and check the sales | Treasurer | Manage › Ticketing › Sales |
+| For launch: get the live key after Custospark verifies the organisation, swap it into `CUSTOSPARK_API_KEY` | Super-admin | Railway |
 
-We give them one shared secret for signing webhooks (`TICKETING_WEBHOOK_SECRET`). Send it over
-a private channel, never by email in plain text. Change it if it leaks.
+## How orders are stored
 
-## 1. Showing their module
+| Custospark | Our sale |
+|---|---|
+| `reference` (CSE-...) | Sale ID |
+| `status` PENDING / PAID / REFUNDED | Not paid yet / Paid in full / Refunded |
+| `status` CANCELLED / EXPIRED | Cancelled; an order we never listed is skipped (an abandoned checkout) |
+| `subtotal` minus `organizer_processing_fee` | Total due to the committee; counts once PAID |
+| `buyer_processing_fee` | Fee, shown apart, never in the contribution |
+| `items[].ticket_type_id` + the event's ticket types | Ticket type name, quantity |
+| `buyer_name`, `buyer_email`, `buyer_phone` | Buyer |
+| `is_test` / `mode: TEST` | TEST tag. Counted only while the key is a test key |
+
+Money arrives as decimal strings ("105000.00") and is stored as whole UGX. The sync never
+changes a sale the Treasurer recorded (instalments).
+
+## The generic webhook (not used by Custospark)
+
+The signed webhook below stays in the code for a future partner that pushes sales. With
+`TICKETING_WEBHOOK_SECRET` unset it refuses everything (503).
+
+### Showing a partner's module
 
 The Super-admin or the Treasurer opens **Manage › Ticketing**, chooses the event, then
 **Connect**. They fill in the fields from the table above. Until an embed address is saved, the
@@ -52,7 +74,7 @@ The module appears:
 (`frame-src`, `script-src`, `connect-src`, `img-src`, `form-action`) and the Permissions-Policy
 `payment=` are built from that same list. With the list empty, no outside frame or script can run.
 
-## 2. Webhook: their sales, sent to us
+### Webhook: sales sent to us
 
 ```
 POST https://<our-site>/api/ticketing/webhook/
@@ -121,7 +143,7 @@ sig = "sha256=" + hmac.new(SECRET.encode(), ts.encode() + b"." + body, hashlib.s
 
 Sign the **exact bytes you send**. Do not re-serialise the JSON after signing.
 
-## 3. Events feed: what we publish to them
+### Events feed
 
 ```
 GET https://<our-site>/api/events/

@@ -78,15 +78,15 @@ def test_progress_bars_can_be_hidden(client, career_week, bars_on):
 def test_shared_subnav_and_action_bar_on_every_series_page(client, career_week, name):
     from ticketing.tests.factories import connect
 
-    connect(career_week.dinner_event)  # the ticketing partner sells the Dinner
+    link = connect(career_week.dinner_event)  # the ticketing partner sells the Dinner
     html = page(client, name, career_week)
     for label in ("Overview", "Career Fair", "Dinner &amp; Awards", "Partners", "Get involved"):
         assert f">{label}</a>" in html
     for label in ("Buy ticket", "Donate", "Exhibit"):
         assert f">{label}</a>" in html
     assert ">Sponsor</a>" not in html  # no sponsor action on the public site (PLAN.md)
-    # Buy ticket goes to the partner's module on the Dinner page; Donate to the form.
-    assert reverse("programme:dinner", args=[career_week.slug]) + "#tickets" in html
+    # Buy ticket opens the partner's own ticket page (Custospark); Donate goes to the form.
+    assert f'href="{link.link_url}"' in html
     assert reverse("programme:donate", args=[career_week.slug]) in html
 
 

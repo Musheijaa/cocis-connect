@@ -19,7 +19,7 @@ def attendees_csv(event: Event) -> HttpResponse:
         ("RSVP", r.name, r.email, r.reg_number, "", "", r.attended, r.created_at)
         for r in event.rsvps.all()
     ]
-    sales = PartnerSale.objects.filter(link__event=event, status__in=LIVE).order_by("created_at")
+    sales = PartnerSale.counted.filter(link__event=event, status__in=LIVE).order_by("created_at")
     rows += [
         (
             "Ticket",

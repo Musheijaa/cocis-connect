@@ -142,6 +142,7 @@ class SalesSummary:
     paid_count: int
     partial_count: int
     pending_count: int
+    fees_ugx: int = 0  # processing fees buyers paid the partner on top; not ours
 
     @property
     def percent(self) -> int:
@@ -154,7 +155,7 @@ LIVE = (PartnerSale.Status.PAID, PartnerSale.Status.PARTIAL, PartnerSale.Status.
 
 
 def summary(link: TicketingLink) -> SalesSummary:
-    sales = list(link.sales.filter(status__in=LIVE))
+    sales = list(PartnerSale.counted.filter(link=link, status__in=LIVE))
     received = sum(s.paid_ugx for s in sales)
     return SalesSummary(
         seats=sum(s.quantity for s in sales if s.status == PartnerSale.Status.PAID),
@@ -166,4 +167,24 @@ def summary(link: TicketingLink) -> SalesSummary:
         paid_count=sum(1 for s in sales if s.status == PartnerSale.Status.PAID),
         partial_count=sum(1 for s in sales if s.status == PartnerSale.Status.PARTIAL),
         pending_count=sum(1 for s in sales if s.status == PartnerSale.Status.PENDING),
+        fees_ugx=sum(s.fee_ugx for s in sales if s.status == PartnerSale.Status.PAID),
     )
+
+
+def record_instalment(sale: PartnerSale, amount: int, method: str, received_on, note: str,
+                      user) -> None:  # fmt: skip
+    """Add a part-payment and recompute the sale: paid in full once the total is reached."""
+    from .models import InstalmentPayment
+
+    with transaction.atomic():
+        sale = PartnerSale.objects.select_for_update().get(pk=sale.pk)
+        InstalmentPayment.objects.create(sale=sale, amount_ugx=amount, method=method,
+                                         received_on=received_on, note=note, recorded_by=user)  # fmt: skip
+        sale.paid_ugx = sum(sale.instalments.values_list("amount_ugx", flat=True))
+        sale.status = (
+            PartnerSale.Status.PAID
+            if sale.paid_ugx >= sale.total_ugx
+            else PartnerSale.Status.PARTIAL
+        )
+        sale.partner_updated_at = timezone.now()
+        sale.save()

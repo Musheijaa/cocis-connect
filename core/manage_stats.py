@@ -63,7 +63,7 @@ def dinner_block(now: datetime) -> dict[str, Any] | None:
     types: list[dict[str, Any]] = []
     if link is not None:
         rows = (
-            PartnerSale.objects.filter(link=link, status__in=LIVE)
+            PartnerSale.counted.filter(link=link, status__in=LIVE)
             .values("ticket_type")
             .annotate(
                 qty=Sum("quantity"),
@@ -140,7 +140,7 @@ def site_block(now: datetime) -> dict[str, Any]:
             for t in top
         ],
         "rsvps": RSVP.objects.count(),
-        "tickets": _sum(PartnerSale.objects.filter(status=PartnerSale.Status.PAID), "quantity"),
+        "tickets": _sum(PartnerSale.counted.filter(status=PartnerSale.Status.PAID), "quantity"),
         "sponsors": Sponsor.objects.count(),
         "enquiries": SponsorEnquiry.objects.filter(handled=False).count(),
         "football": football,
@@ -159,7 +159,7 @@ def _event_rows(events, user: Any = None) -> list[dict[str, Any]]:
                 "event": e,
                 "rsvps": e.rsvp_count,
                 "tickets": _sum(
-                    PartnerSale.objects.filter(link__event=e, status=PartnerSale.Status.PAID),
+                    PartnerSale.counted.filter(link__event=e, status=PartnerSale.Status.PAID),
                     "quantity",
                 ),
             }

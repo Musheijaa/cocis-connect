@@ -55,7 +55,12 @@ def next_ticketed_event(series: EventSeries, now: datetime) -> Event | None:
 
 
 def ticket_url(event: Event) -> str:
-    """Where the partner's ticket module sits for this event: the Dinner page or the event page."""
+    """Where buyers get tickets: the partner's own ticket page when that is how the event is
+    connected (Custospark, user decision 2026-12-12); else where the partner's embedded module
+    sits, the Dinner page or the event page."""
+    link = getattr(event, "ticketing", None)
+    if link is not None and link.link_url and not link.embed_ready:
+        return link.link_url
     series = event.series
     if series is not None and series.dinner_event_id == event.pk:
         return reverse("programme:dinner", args=[series.slug]) + "#tickets"
