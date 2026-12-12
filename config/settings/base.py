@@ -186,6 +186,17 @@ CUSTOSPARK_API_KEY: str = env("CUSTOSPARK_API_KEY", default="")
 CUSTOSPARK_API_URL: str = env(
     "CUSTOSPARK_API_URL", default="https://events-api.custospark.com/api/v1"
 ).rstrip("/")
+CUSTOSPARK_SITE_URL: str = env(
+    "CUSTOSPARK_SITE_URL", default="https://events.custospark.com"
+).rstrip("/")
+# Applied once when the site first connects to a Custospark Dinner (ticketing/autoconnect.py):
+# who pays the processing fee (user decision: the buyer), and the ticket types (flyer prices,
+# UGX) to add if missing. Existing prices on Custospark are never changed.
+CUSTOSPARK_FEE_BEARER: str = env("CUSTOSPARK_FEE_BEARER", default="CUSTOMER").upper()
+DINNER_TICKET_TYPES: str = env(
+    "DINNER_TICKET_TYPES", default="Single:120000,Couple:200000,Alumni:150000"
+)
+DINNER_NEW_TYPE_QUANTITY: int = env.int("DINNER_NEW_TYPE_QUANTITY", default=100)
 TICKETING_EMBED_ORIGINS: list[str] = env.list("TICKETING_EMBED_ORIGINS", default=[])
 TICKETING_WEBHOOK_SECRET: str = env("TICKETING_WEBHOOK_SECRET", default="")
 TICKETING_WEBHOOK_TOLERANCE_SECONDS = 300

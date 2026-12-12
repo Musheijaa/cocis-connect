@@ -20,6 +20,13 @@ class Command(BaseCommand):
         if not is_configured():
             self.stdout.write("Custospark is not set up (CUSTOSPARK_API_KEY): nothing to sync.")
             return
+        from core.manage_stats import the_dinner
+        from ticketing.autoconnect import autoconnect
+
+        try:
+            self.stdout.write(f"Dinner: {autoconnect(the_dinner())}")
+        except CustosparkError as e:
+            self.stderr.write(f"Dinner: {e}")
         since = timezone.now() - timedelta(days=30)
         links = TicketingLink.objects.select_related("event").filter(event__ends_at__gte=since)
         for link in links.exclude(partner_event_ref=""):

@@ -17,6 +17,15 @@ How it fits together:
    committee directly; the Treasurer records them at Ticket sales › **Record an instalment
    buyer**, then each payment on the buyer's page. They count like any other sale.
 
+## Automatic connection
+
+Putting a key on Railway is all it takes (`ticketing/autoconnect.py`, run before every sync):
+the site asks Custospark which organisation the key belongs to, finds its Dinner event, and the
+first time it connects to it sets the date and time from our Dinner, makes the buyer pay the fee
+(`CUSTOSPARK_FEE_BEARER`) and adds any missing ticket type from `DINNER_TICKET_TYPES` (existing
+prices are never changed). The Reserve your seat buttons open the event's Custospark page only
+with a **LIVE** key and a **PUBLISHED** event. Every step is in the activity log.
+
 ## Setting it up
 
 | Step | Who | Where |
