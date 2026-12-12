@@ -74,8 +74,6 @@
               <li><a class="footer-link" href="{% url 'events:calendar' %}">Events calendar</a></li>
               {% if site_settings.featured %}<li><a class="footer-link" href="{{ site_settings.featured.get_absolute_url }}">{{ site_settings.featured.name|cut:"CoCIS " }}</a></li>{% endif %}
               {% if football_url %}<li><a class="footer-link" href="{{ football_url }}">Football</a></li>{% endif %}
-              <li><a class="footer-link" href="{% url 'elections:decides' %}">Student elections</a></li>
-              <li><a class="footer-link" href="{% url 'archive:archive' %}">Archive</a></li>
             </ul>
           </nav>
           <nav aria-labelledby="footer-involved">
@@ -85,7 +83,6 @@
               <li><a class="footer-link" href="{% url 'programme:get_involved' site_settings.featured.slug %}#exhibit">Exhibit at the Fair</a></li>
               {% endif %}
               <li><a class="footer-link" href="{% url 'sponsors:partners' %}">Our partners</a></li>
-              <li><a class="footer-link" href="{% url 'core:search' %}">Search</a></li>
             </ul>
           </nav>
         </div>
