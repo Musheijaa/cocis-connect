@@ -62,6 +62,8 @@ class TicketingLink(TimeStampedModel):
         "counts.",
     )
     last_sync_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # The Custospark event autoconnect last made match our Dinner (date, fee, ticket types).
+    aligned_ref = models.CharField(max_length=100, blank=True, editable=False)
 
     def __str__(self) -> str:
         return f"Ticketing for {self.event}"

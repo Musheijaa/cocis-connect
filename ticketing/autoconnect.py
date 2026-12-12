@@ -104,17 +104,25 @@ def autoconnect(our_event: Any) -> str:
             return f"no Dinner event in Custospark organisation {tenant.get('name')}"
         slug = str(dinner["slug"])
         changes: list[str] = []
-        if link is None or link.partner_event_ref != slug:
-            try:  # once, when we first connect to it; a refusal must not block the connection
-                changes = align_event(c, slug, our_event)
+        aligned = bool(link and link.aligned_ref == slug)
+        if not aligned:
+            try:  # once per event; a refusal must not block the connection
+                changes = align_event(c, slug, our_event) or ["event already matches our Dinner"]
+                aligned = True
             except CustosparkError as e:
-                changes = [f"could not update the event: {e}"]
+                changes = [f"could not update the event (will retry): {e}"]
         status = str((_get(c, f"/events/{slug}").get("data") or {}).get("status", "")).upper()
 
     page = f"{settings.CUSTOSPARK_SITE_URL}/events/{tenant.get('slug')}/{slug}"
     sell = live and status == "PUBLISHED" and not our_event.has_ended()
     names = ", ".join(n for n, _ in wanted_types())
-    values = {"partner_event_ref": slug, "link_url": page if sell else "", "embed_url": ""}
+    values: dict[str, str] = {"partner_event_ref": slug, "embed_url": ""}
+    if aligned:
+        values["aligned_ref"] = slug
+    if sell:
+        values["link_url"] = page  # only ever switched on here; off only by a person (Connect)
+    elif link is not None and link.partner_event_ref != slug:
+        values["link_url"] = ""  # a different event: never send buyers to the old one
     if link is None:
         link = TicketingLink(event=our_event, counting_ticket_types=names, **values)
         link.save()

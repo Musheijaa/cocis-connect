@@ -89,6 +89,30 @@ def test_live_key_fixes_the_event_once_and_turns_buttons_on(dinner, monkeypatch)
     assert fake.writes == []
 
 
+def test_a_hand_set_link_is_kept_and_its_event_still_fixed_once(dinner, monkeypatch):
+    page = "https://events.custospark.com/events/cocis/cocis-finalists-dinner"
+    TicketingLink.objects.create(
+        event=dinner, partner_event_ref="cocis-finalists-dinner", link_url=page
+    )
+    fake = Fake(mode="TEST").install(monkeypatch)  # a test key never switches buttons off
+    ac.autoconnect(dinner)
+    link = TicketingLink.objects.get(event=dinner)
+    assert link.link_url == page and link.aligned_ref == "cocis-finalists-dinner"
+    assert any(m == "PATCH" for m, _, _ in fake.writes)  # fixed although connected by hand
+
+
+def test_no_dinner_in_the_key_organisation_leaves_a_hand_set_link_alone(dinner, monkeypatch):
+    page = "https://events.custospark.com/events/cocis/cocis-finalists-dinner"
+    TicketingLink.objects.create(
+        event=dinner, partner_event_ref="cocis-finalists-dinner", link_url=page
+    )
+    fake = Fake(slug="gala")
+    fake.event["title"] = "Gala"
+    fake.install(monkeypatch)
+    ac.autoconnect(dinner)
+    assert TicketingLink.objects.get(event=dinner).link_url == page
+
+
 def test_test_key_or_draft_event_keeps_buttons_off(dinner, monkeypatch):
     Fake(mode="TEST").install(monkeypatch)
     ac.autoconnect(dinner)
@@ -112,7 +136,8 @@ def test_refused_fixes_do_not_block_the_connection(dinner, monkeypatch):
     Fake(refuse_writes=True).install(monkeypatch)
     report = ac.autoconnect(dinner)
     assert "could not update the event" in report
-    assert TicketingLink.objects.get(event=dinner).link_url  # still sells
+    link = TicketingLink.objects.get(event=dinner)
+    assert link.link_url and link.aligned_ref == ""  # still sells; the fix is retried next run
 
 
 def test_nothing_to_connect(dinner, monkeypatch, settings):
