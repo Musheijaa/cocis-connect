@@ -1,4 +1,5 @@
-"""Request middleware: the current user for audit logging; the separate admin address."""
+"""Request middleware: the current user for audit logging; www redirect; the separate admin
+address."""
 
 from __future__ import annotations
 
@@ -8,7 +9,12 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+)
 
 _current_user: ContextVar[Any] = ContextVar("current_user", default=None)
 
@@ -36,6 +42,22 @@ ADMIN_ALSO = ("/accounts/", "/static/", "/media/", "/favicon.ico")
 
 def _host(url: str) -> str:
     return urlsplit(url).netloc.lower()
+
+
+class WwwRedirectMiddleware:
+    """www.<public host> redirects permanently to the public address (SITE_URL), so the site has
+    one address, one sign-in cookie and one set of share links."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        site_host = _host(settings.SITE_URL)
+        if site_host and not site_host.startswith("www."):
+            host = request.META.get("HTTP_HOST", "").lower()
+            if host == f"www.{site_host}":
+                return HttpResponsePermanentRedirect(settings.SITE_URL + request.get_full_path())
+        return self.get_response(request)
 
 
 class AdminHostMiddleware:

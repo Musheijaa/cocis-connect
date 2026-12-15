@@ -25,6 +25,11 @@ for _url in (
     if _host and _host not in ALLOWED_HOSTS and _host not in ("localhost", "127.0.0.1"):
         ALLOWED_HOSTS.append(_host)
         CSRF_TRUSTED_ORIGINS.append(f"https://{_host}")
+# www.<public host> is let in only to be redirected to the public address
+# (core.middleware.WwwRedirectMiddleware).
+_site_host = urlsplit(SITE_URL).hostname or ""  # noqa: F405
+if _site_host.count(".") == 1 and f"www.{_site_host}" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(f"www.{_site_host}")
 if env("RAILWAY_ENVIRONMENT_NAME", default=""):
     ALLOWED_HOSTS.append("healthcheck.railway.app")
 if not ALLOWED_HOSTS:
