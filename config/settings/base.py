@@ -22,6 +22,12 @@ SITE_URL: str = env(
 # SITE_URL/manage/. In production its host is trusted automatically; in development add it to
 # ALLOWED_HOSTS (core.middleware.AdminHostMiddleware).
 ADMIN_SITE_URL: str = env("ADMIN_SITE_URL", default="").rstrip("/")
+# Search engines (core.seo): the IndexNow key (32 hex characters, public) lets
+# `manage.py submit_to_search` tell Bing and others about the site's pages; the Google and Bing
+# verification codes are the "content" values of the meta tags their webmaster tools give.
+INDEXNOW_KEY: str = env("INDEXNOW_KEY", default="")
+GOOGLE_SITE_VERIFICATION: str = env("GOOGLE_SITE_VERIFICATION", default="")
+BING_SITE_VERIFICATION: str = env("BING_SITE_VERIFICATION", default="")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

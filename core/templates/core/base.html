@@ -7,6 +7,8 @@
   <meta name="description" content="{% block meta_description %}{{ site_settings.tagline }}{% endblock %}">
   {% block meta %}{% include "core/partials/og.html" %}{% endblock %}
   <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+  {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
+  {% if bing_site_verification %}<meta name="msvalidate.01" content="{{ bing_site_verification }}">{% endif %}
   {% block structured_data %}{% endblock %}
   <link rel="preload" href="{% static 'fonts/outfit-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/fraunces-latin.woff2' %}" as="font" type="font/woff2" crossorigin>

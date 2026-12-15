@@ -56,3 +56,19 @@ def test_home_has_website_structured_data(client):
     site = data["@graph"][0]
     assert site["@type"] == "WebSite" and site["url"] == "https://example.org/"
     assert "CoCIS Connect" in [site["name"], *site["alternateName"]]
+
+
+def test_indexnow_key_file_served_only_for_the_set_key(client, settings):
+    settings.INDEXNOW_KEY = "0123456789abcdef0123456789abcdef"
+    r = client.get("/0123456789abcdef0123456789abcdef.txt")
+    assert r.status_code == 200 and r.content == b"0123456789abcdef0123456789abcdef"
+    assert client.get("/ffffffffffffffffffffffffffffffff.txt").status_code == 404
+
+
+def test_verification_meta_tags_only_when_set(client, settings):
+    assert "google-site-verification" not in client.get("/").content.decode()
+    settings.GOOGLE_SITE_VERIFICATION = "abc123"
+    settings.BING_SITE_VERIFICATION = "XYZ"
+    body = client.get("/").content.decode()
+    assert '<meta name="google-site-verification" content="abc123">' in body
+    assert '<meta name="msvalidate.01" content="XYZ">' in body

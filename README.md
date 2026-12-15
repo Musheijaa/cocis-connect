@@ -62,6 +62,9 @@ Every variable is listed in [.env.example](.env.example). The important ones:
 | `CSRF_TRUSTED_ORIGINS` | – | Production, e.g. `https://events.example.org` |
 | `SITE_URL` | `http://localhost:8000` | Used in emails and share links |
 | `ADMIN_SITE_URL` | empty (admin at `SITE_URL/manage/`) | Optional, for production: the admin's own address; its host must be in `ALLOWED_HOSTS`. `/manage/` and `/admin/` on the public address redirect there; signing in on the public site carries over by a one-time link. Leave empty when developing |
+| `INDEXNOW_KEY` | empty | Production: 32 hex characters (public). `python manage.py submit_to_search` then tells Bing and other IndexNow engines about every page in `/sitemap.xml` |
+| `GOOGLE_SITE_VERIFICATION` | empty | The `content` value of the meta tag Google Search Console gives (HTML tag method) |
+| `BING_SITE_VERIFICATION` | empty | The `content` value of Bing Webmaster Tools' `msvalidate.01` meta tag |
 | `DATABASE_URL` | `postgres://cocis:cocis@localhost:5434/cocis` | Compose points the web container at `db` |
 | `DB_HOST_PORT` | `5434` | Host port for the compose database |
 | `EMAIL_URL` | `consolemail://` | Production: `smtp+tls://user:pass@host:587` |

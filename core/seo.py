@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.db.models import Exists, OuterRef
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.urls import reverse
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_GET
@@ -51,3 +51,12 @@ def sitemap_xml(request: HttpRequest) -> HttpResponse:
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
     )
     return HttpResponse(body, content_type="application/xml")
+
+
+@require_GET
+def indexnow_key(request: HttpRequest, key: str) -> HttpResponse:
+    """The IndexNow key file (https://www.indexnow.org): proves to Bing and other search engines
+    that submissions for this site come from its owner. The key is public, not a secret."""
+    if not settings.INDEXNOW_KEY or key != settings.INDEXNOW_KEY:
+        raise Http404
+    return HttpResponse(key, content_type="text/plain")

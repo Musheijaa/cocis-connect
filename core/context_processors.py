@@ -17,6 +17,8 @@ def site(request: HttpRequest) -> dict[str, Any]:
         "theme_css": theme_css(site_settings),
         "app_theme_colour": theme_colour(site_settings),
         "site_url": settings.SITE_URL,
+        "google_site_verification": settings.GOOGLE_SITE_VERIFICATION,
+        "bing_site_verification": settings.BING_SITE_VERIFICATION,
         "admin_url": settings.ADMIN_SITE_URL or settings.SITE_URL,
         "user_is_committee": is_committee(request.user),
         "football_url": _football_url(),

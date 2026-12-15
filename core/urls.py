@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, re_path
 
 from . import app_icons, seo, site_images, superadmin, views
 
@@ -25,6 +25,7 @@ urlpatterns = [
     path("healthz/", views.health, name="health"),
     path("robots.txt", seo.robots_txt, name="robots"),
     path("sitemap.xml", seo.sitemap_xml, name="sitemap"),
+    re_path(r"^(?P<key>[0-9a-f]{32})\.txt$", seo.indexnow_key, name="indexnow_key"),
     path("manifest.webmanifest", app_icons.manifest, name="manifest"),
     path("icons/<slug:purpose>-<int:size>.png", app_icons.icon, name="app_icon"),
 ]
