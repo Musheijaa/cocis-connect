@@ -456,11 +456,11 @@
   .social-whatsapp { background: #25d366; color: #fff; }
   /* Home hero: the photos fill it; each carries its own caption panel in the bottom-left. */
   .home-hero { height: clamp(26rem, 72svh, 46rem); }
-  .slide-caption { @apply pointer-events-auto absolute bottom-5 left-4 right-4 max-w-2xl rounded-xl p-4 text-white ring-1 ring-white/10 backdrop-blur-sm sm:bottom-8 sm:left-8 sm:right-auto sm:p-6 lg:bottom-12 lg:left-[max(2rem,calc((100vw-80rem)/2))]; background: color-mix(in srgb, var(--color-brand-900) 70%, transparent); }
+  .slide-caption { @apply pointer-events-auto absolute bottom-5 left-4 right-4 max-w-lg rounded-xl p-4 text-white ring-1 ring-white/10 backdrop-blur-sm sm:bottom-8 sm:left-8 sm:right-auto sm:p-5 lg:bottom-12 lg:left-[max(2rem,calc((100vw-80rem)/2))]; background: color-mix(in srgb, var(--color-brand-900) 70%, transparent); }
   [data-slide].opacity-0 .slide-caption { visibility: hidden; }
-  .slide-caption-title { @apply font-display text-xl leading-tight sm:text-3xl; }
-  .slide-caption-text { @apply mt-1.5 text-sm leading-relaxed text-white/90 sm:mt-2 sm:text-lg; }
-  .slide-caption-link { @apply mt-3 inline-flex min-h-10 items-center rounded-md border-2 border-highlight px-4 text-sm sm:mt-4 sm:min-h-11 sm:px-5 sm:text-base font-semibold text-white no-underline transition hover:bg-highlight hover:text-on-highlight hover:no-underline; }
+  .slide-caption-title { @apply font-display text-lg leading-tight sm:text-2xl; }
+  .slide-caption-text { @apply mt-1 text-sm leading-snug text-white/90 sm:text-base; }
+  .slide-caption-link { @apply mt-3 inline-flex min-h-10 items-center rounded-md border-2 border-highlight px-4 text-sm font-semibold text-white no-underline transition hover:bg-highlight hover:text-on-highlight hover:no-underline; }
   /* Footer: calm dark green, the same tri-colour stripe as the header, a quiet call to
      action row instead of a floating banner. */
   .site-footer { @apply mt-24 border-t-4 border-highlight bg-brand-900 text-white/85; }
