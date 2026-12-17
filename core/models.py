@@ -107,24 +107,6 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         ),
         help_text="One or two short sentences under the headline.",
     )
-    mission = models.TextField(
-        "our mission",
-        blank=True,
-        default=(
-            "To make every CoCIS student event easy to find, join and remember, so no student "
-            "misses out and partners can see what the college is doing."
-        ),
-        help_text="Shown on the About page.",
-    )
-    vision = models.TextField(
-        "our vision",
-        blank=True,
-        default=(
-            "A connected CoCIS where students, lecturers, alumni and industry come together "
-            "around everything the college does, carried forward by each graduating class."
-        ),
-        help_text="Shown on the About page.",
-    )
     contact_email = models.EmailField(default="events@example.com")
     facebook_url = models.URLField(blank=True)
     x_url = models.URLField("X (Twitter) URL", blank=True)

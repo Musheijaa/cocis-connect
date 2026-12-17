@@ -16,8 +16,6 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "tagline",
                     "hero_headline",
                     "hero_intro",
-                    "mission",
-                    "vision",
                     "contact_email",
                     "contact_phone",
                     "postal_address",

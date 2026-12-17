@@ -441,19 +441,19 @@
   /* Home hero: a short headline and one line under it. */
   /* About page */
   .about-lead { @apply mt-4 space-y-4 text-lg leading-relaxed text-slate-700; }
-  .about-card { @apply rounded-2xl bg-brand-50 p-6 text-slate-800 ring-1 ring-brand-100 sm:p-8; }
-  .about-card--dark { @apply bg-brand-900 text-white/90 ring-0; }
-  .about-card-icon { @apply mb-4 grid size-11 place-items-center rounded-xl bg-white p-2.5 text-brand-700 shadow-sm; }
-  .about-card--dark .about-card-icon { @apply bg-white/10 text-highlight shadow-none; }
-  .about-card-title { @apply mb-2 text-2xl; color: inherit; }
-  .about-card--dark .about-card-title { @apply text-white; }
-  .about-card p { @apply text-lg leading-relaxed; }
   .about-cta { @apply flex flex-col gap-5 rounded-2xl bg-brand-900 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8; }
   /* Contact page */
   .contact-h { @apply flex items-center gap-3 text-2xl; }
   .contact-icon { @apply grid size-9 place-items-center rounded-lg bg-brand-50 p-2 text-brand-700; }
   .social-row { @apply flex items-center gap-4 rounded-xl px-3 py-3 text-ink no-underline ring-1 ring-slate-200 transition hover:bg-slate-50 hover:no-underline hover:ring-brand-600; }
   .social-row-icon { @apply grid size-10 shrink-0 place-items-center rounded-full bg-ink p-2 text-white; }
+  /* Social icons in each app's own colours (contact page and footer). */
+  .social-x, .social-tiktok { background: #000; color: #fff; }
+  .social-tiktok svg { filter: drop-shadow(-1px -1px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55); }
+  .social-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); color: #fff; }
+  .social-facebook { background: #1877f2; color: #fff; }
+  .social-linkedin { background: #0a66c2; color: #fff; }
+  .social-whatsapp { background: #25d366; color: #fff; }
   /* Home hero: the photos fill it; each carries its own caption panel in the bottom-left. */
   .home-hero { height: clamp(26rem, 72svh, 46rem); }
   .slide-caption { @apply pointer-events-auto absolute bottom-5 left-4 right-4 max-w-2xl rounded-xl p-5 text-white ring-1 ring-white/10 backdrop-blur-sm sm:bottom-8 sm:left-8 sm:right-auto sm:p-6 lg:bottom-12 lg:left-[max(2rem,calc((100vw-80rem)/2))]; background: color-mix(in srgb, var(--color-brand-900) 70%, transparent); }
@@ -471,7 +471,7 @@
   .footer-heading { @apply font-sans text-xs font-semibold uppercase tracking-[0.16em] text-highlight; }
   .footer-list { @apply mt-4 space-y-3; }
   .footer-link { @apply text-white/65 no-underline transition-colors hover:text-highlight hover:no-underline; }
-  .footer-social-link { @apply grid size-10 place-items-center rounded-full border border-white/15 text-white/75 no-underline transition-colors hover:border-highlight hover:text-highlight hover:no-underline; }
+  .footer-social-link { @apply grid size-10 place-items-center rounded-full text-white no-underline ring-2 ring-transparent transition hover:ring-highlight hover:no-underline; }
   .footer-social-link > span:first-child { width: 1.15rem; height: 1.15rem; }
   @media (prefers-reduced-motion: reduce) { .footer-cta-btn { transition: none; } }
 }

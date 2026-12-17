@@ -39,7 +39,7 @@
       <p class="mt-2 text-slate-700">For updates, photos and announcements, follow us:</p>
       <ul class="mt-5 space-y-3">
         {% for icon, url, label, handle in accounts %}
-        <li><a class="social-row" href="{{ url }}" rel="noopener" target="_blank"><span class="social-row-icon">{% include "core/partials/icon.html" with name=icon %}</span><span><span class="block text-sm text-slate-600">{{ label }}</span><span class="font-semibold">{{ handle }}</span></span><span class="sr-only"> (opens in a new tab)</span></a></li>
+        <li><a class="social-row" href="{{ url }}" rel="noopener" target="_blank"><span class="social-row-icon social-{{ icon }}">{% include "core/partials/icon.html" with name=icon %}</span><span><span class="block text-sm text-slate-600">{{ label }}</span><span class="font-semibold">{{ handle }}</span></span><span class="sr-only"> (opens in a new tab)</span></a></li>
         {% endfor %}
       </ul>
     </section>

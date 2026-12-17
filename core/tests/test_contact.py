@@ -53,3 +53,18 @@ def test_nav_has_contact_us_after_partners_and_no_football(client):
     nav = nav[: nav.index("</nav>")]
     assert nav.index(">Partners<") < nav.index(">Contact us<")
     assert ">Football<" not in nav
+
+
+def test_social_icons_use_each_apps_colours(client):
+    s = SiteSettings.load()
+    s.x_url = "https://x.com/a"
+    s.instagram_url = "https://www.instagram.com/b/"
+    s.save()
+    body = client.get("/contact/").content.decode()
+    assert "social-x" in body and "social-instagram" in body
+
+
+def test_about_keeps_the_questions_without_mission_or_quick_links(client):
+    body = client.get("/about/").content.decode()
+    assert "Our mission" not in body and "What you'll find here" not in body
+    assert "Still have a question?" in body
