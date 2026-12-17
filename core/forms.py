@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.utils.functional import lazy
 from django.utils.html import format_html
 
+from .models import ContactMessage
+
 
 def _consent_label() -> str:
     return format_html(
@@ -28,3 +30,19 @@ class ConsentFormMixin(forms.Form):
         super().__init__(*args, **kwargs)
         # Keep consent as the last field.
         self.fields["consent"] = self.fields.pop("consent")
+
+
+class ContactForm(ConsentFormMixin, forms.ModelForm):
+    # Honeypot: real people never see or fill this field.
+    website = forms.CharField(required=False, widget=forms.HiddenInput, label="Leave empty")
+
+    class Meta:
+        model = ContactMessage
+        fields = ["name", "email", "subject", "message"]
+        labels = {"name": "Your name", "email": "Email address"}
+        widgets = {"message": forms.Textarea(attrs={"rows": 6})}
+
+    def clean_website(self) -> str:
+        if self.cleaned_data.get("website"):
+            raise forms.ValidationError("Please leave this field empty.")
+        return ""

@@ -5,35 +5,28 @@
 {% block messages %}{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}{# Tailwind classes built from data: lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 #}
-{# Hero: photo slideshow, headline on the left, the next event as a ticket on the right. #}
-<section class="relative isolate overflow-hidden bg-brand-900 text-white" aria-labelledby="hero-heading">
+{% comment %}Hero: the photo slideshow fills it, and each photo carries its own caption (user
+request, Dec 2026: "just the description of the photo"). The page heading is for screen readers
+and search engines.{% endcomment %}
+<section class="home-hero relative isolate overflow-hidden bg-brand-900 text-white" aria-labelledby="hero-heading">
+  <h1 id="hero-heading" class="sr-only">{{ site_settings.site_name }}: {{ site_settings.hero_headline }}</h1>
   {% if hero_slides %}
     {% include "core/partials/hero_slides.html" with slides=hero_slides %}
   {% else %}
-  <div class="absolute inset-0 -z-20" aria-hidden="true">
+  <div class="absolute inset-0" aria-hidden="true">
     {% if featured_series.hero_image %}
       {% picture featured_series.hero_image featured_series.hero_renditions "" sizes="100vw" css="h-full w-full object-cover" eager=True %}
     {% else %}
       <div class="hero-fallback h-full w-full"></div>
     {% endif %}
   </div>
-  {% endif %}
-  {% comment %}The photos stay visible: a light shade, and the words sit on a thin see-through
-  panel in the site's dark colour (.hero-panel) so they read on any photo.{% endcomment %}
-  <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-black/20 to-black/10 lg:hidden" aria-hidden="true"></div>
-  <div class="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/45 via-black/15 to-transparent lg:block" aria-hidden="true"></div>
-
-  <div class="hero-text container-page grid gap-10 pb-10 pt-28 sm:pb-14 sm:pt-36 lg:pb-24 lg:pt-40">
-    <div class="hero-panel">
-      <p class="hero-eyebrow"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>Student events hub</p>
-      <h1 id="hero-heading" class="hero-headline">{{ site_settings.hero_headline }}</h1>
-      {% if site_settings.hero_intro %}<p class="hero-lede">{{ site_settings.hero_intro }}</p>{% endif %}
-      <p class="mt-6 flex flex-wrap gap-3">
-        <a class="btn btn-highlight min-h-12 px-6" href="{% url 'events:calendar' %}">See what's on <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
-        {% if featured_series %}<a class="btn btn-outline-light min-h-12 px-6" href="{{ featured_series.get_absolute_url }}">{{ featured_series.name }}</a>{% endif %}
-      </p>
-    </div>
+  <div class="slide-caption" aria-hidden="true">
+    <p class="slide-caption-title">{{ site_settings.hero_headline }}</p>
+    {% if site_settings.hero_intro %}<p class="slide-caption-text">{{ site_settings.hero_intro }}</p>{% endif %}
   </div>
+  {% endif %}
+  {# A soft shade along the top keeps the menu readable on bright photos. #}
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true"></div>
 </section>
 
 {% include "core/partials/messages.html" %}

@@ -10,11 +10,37 @@
 {% endblock %}
 {% block content %}
 <div class="container-page space-y-16 py-10">
-  <div class="max-w-3xl">
-    {% include "core/partials/story.html" with text=site_settings.about heading="Why this site exists" eyebrow="Our story" id="about" %}
+  {% if site_settings.about %}
+  <section class="max-w-3xl" aria-labelledby="about-h">
+    <p class="eyebrow">Who we are</p>
+    <h2 id="about-h" class="mt-1 text-2xl">One place for every CoCIS event</h2>
+    <div class="about-lead">{{ site_settings.about|linebreaks }}</div>
+  </section>
+  {% endif %}
+
+  {% if site_settings.mission or site_settings.vision %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% if site_settings.mission %}<section class="about-card" aria-labelledby="mission-h"><span class="about-card-icon">{% include "core/partials/icon.html" with name="rocket" %}</span><h2 id="mission-h" class="about-card-title">Our mission</h2><p>{{ site_settings.mission }}</p></section>{% endif %}
+    {% if site_settings.vision %}<section class="about-card about-card--dark" aria-labelledby="vision-h"><span class="about-card-icon">{% include "core/partials/icon.html" with name="bulb" %}</span><h2 id="vision-h" class="about-card-title">Our vision</h2><p>{{ site_settings.vision }}</p></section>{% endif %}
   </div>
+  {% endif %}
+
+  <section aria-labelledby="find-h">
+    <h2 id="find-h" class="text-xl">What you'll find here</h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <li><a class="action-tile" href="{% url 'events:calendar' %}"><span class="action-icon">{% include "core/partials/icon.html" with name="calendar" %}</span>Every event, one calendar</a></li>
+      {% if site_settings.featured_series %}<li><a class="action-tile" href="{{ site_settings.featured_series.get_absolute_url }}"><span class="action-icon">{% include "core/partials/icon.html" with name="briefcase" %}</span>{{ site_settings.featured_series.name }}</a></li>{% endif %}
+      <li><a class="action-tile" href="{% url 'hub:index' %}"><span class="action-icon">{% include "core/partials/icon.html" with name="users" %}</span>Student Hub</a></li>
+      <li><a class="action-tile" href="{% url 'sponsors:partners' %}"><span class="action-icon">{% include "core/partials/icon.html" with name="handshake" %}</span>Partner with us</a></li>
+    </ul>
+  </section>
 
   {% include "core/partials/faq.html" with questions=questions %}
+
+  <section class="about-cta" aria-labelledby="cta-h">
+    <div><h2 id="cta-h" class="text-2xl text-white">Still have a question?</h2><p class="mt-1 text-white/80">We're happy to help. Send us a message and we'll reply by email.</p></div>
+    <a class="btn btn-highlight min-h-12 px-6" href="{% url 'core:contact' %}">Contact us</a>
+  </section>
 
   <p class="text-sm text-slate-600"><a href="{% url 'core:privacy' %}">Privacy and data protection</a> · <a href="{% url 'core:photo_credits' %}">Photo credits</a></p>
 </div>

@@ -1,9 +1,10 @@
 {% load media %}
 {% comment %}Home hero photo slideshow. Without JavaScript only the first photo shows.
-No visible controls or captions (credits are on /photo-credits/). WCAG 2.2.2: autoplay
+Each photo carries its own caption (title, optional description and Read more link) in the
+bottom-left; no other controls (credits are on /photo-credits/). WCAG 2.2.2: autoplay
 pauses on hover/focus, never runs for reduced motion, and a pause button appears on focus. Slides after the first load their image just before they are shown.{% endcomment %}
 <div class="pointer-events-none absolute inset-0" data-slideshow aria-roledescription="carousel" aria-label="Photos from CoCIS events" role="region">
-  <ul class="absolute inset-0 -z-20">
+  <ul class="absolute inset-0">
     {% for slide in slides %}
     <li class="absolute inset-0 transition-opacity duration-500 {% if not forloop.first %}opacity-0{% endif %}" data-slide aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
       {% if forloop.first %}
@@ -11,6 +12,11 @@ pauses on hover/focus, never runs for reduced motion, and a pause button appears
       {% else %}
         {% picture slide.image slide.renditions slide.alt_text sizes="100vw" css="h-full w-full object-cover" deferred=True %}
       {% endif %}
+      <div class="slide-caption">
+        <p class="slide-caption-title">{{ slide.title }}</p>
+        {% if slide.description %}<p class="slide-caption-text">{{ slide.description }}</p>{% endif %}
+        {% if slide.link_url %}<a class="slide-caption-link" href="{{ slide.link_url }}"{% if not forloop.first %} tabindex="-1"{% endif %}>Read more<span class="sr-only">: {{ slide.title }}</span></a>{% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>

@@ -17,26 +17,13 @@ from django.db import transaction
 from django.utils import timezone
 
 SITE_ABOUT = """\
-CoCIS Connect is the events home of the College of Computing and Information Sciences at \
-Makerere University. Career talks, hackathons, socials, guild meetings, the football \
-tournament, student elections and Career Week all live here, in one calendar that anyone can \
-open on a phone.
+CoCIS Connect is the home of student events at the College of Computing and Information \
+Sciences, Makerere University. Career Week, the football tournament, student elections and \
+every committee event are here, in one calendar anyone can open on a phone.
 
-It started with a simple problem. Good things happen at CoCIS every semester, but news of them \
-is scattered across WhatsApp groups, notice boards and word of mouth. Students miss events \
-they would have loved, and the companies and alumni who want to support the college can't see \
-what is going on. One public place, kept up to date by the people running the events, fixes \
-that.
-
-Every event here is published by a student committee and checked by an approver from the \
-college before it goes live. Visitors never need an account: you can browse, RSVP, buy a \
-ticket or ask to exhibit without signing up. Tickets for paid events are sold through our ticketing \
-partner, right on the event page. Committees sign in to post their events and updates, see who \
-is coming and share the photos afterwards.
-
-The site belongs to the students. Each graduating class looks after it for a year and hands it \
-on to the next, so the calendar, the photos and the record of winners keep growing from one \
-class to the next."""
+Events are posted by student committees and checked by the college before they go live. You \
+don't need an account to browse, RSVP or get a ticket. Each graduating class looks after the \
+site and hands it on to the next."""
 
 SERIES_ABOUT = {
     "career-week-2027": """\

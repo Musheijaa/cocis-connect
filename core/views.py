@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
@@ -111,6 +112,29 @@ def about(request: HttpRequest) -> HttpResponse:
     return render(
         request, "core/about.html", {"questions": Question.objects.filter(series__isnull=True)}
     )
+
+
+@ratelimit(key="ip", rate="5/h", method="POST", block=True)
+def contact(request: HttpRequest) -> HttpResponse:
+    """/contact/: a message form (kept in the database, emailed to the committee) beside the
+    contact details and social accounts from Site settings."""
+    from sponsors.services import committee_emails
+
+    from .emails import queue_email
+    from .forms import ContactForm
+
+    form = ContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        message = form.save()
+        queue_email(
+            committee_emails(),
+            f"Website message: {message.subject}",
+            "core/emails/contact_committee",
+            {"contact": message},
+        )
+        messages.success(request, "Thank you! Your message has been sent. We'll reply by email.")
+        return redirect("core:contact")
+    return render(request, "core/contact.html", {"form": form})
 
 
 def privacy(request: HttpRequest) -> HttpResponse:

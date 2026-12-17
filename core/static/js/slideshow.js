@@ -1,4 +1,4 @@
-// Home hero slideshow: a new photo every 2 s, no visible controls. Pauses while the pointer
+// Home hero slideshow: a new photo every 6 s (time to read its caption), no visible controls. Pauses while the pointer
 // or keyboard focus is in the hero; never autoplays for reduced-motion users; a pause button
 // appears on keyboard focus (WCAG 2.2.2). Only advances once the next photo has loaded.
 (function () {
@@ -9,7 +9,7 @@
   var toggle = root.querySelector("[data-slide-toggle]");
   var hero = root.closest("section") || root;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var INTERVAL = 2000;
+  var INTERVAL = 6000;
   var current = 0, timer = null, userPaused = reduce, hovering = false;
 
   function load(i) {
@@ -28,6 +28,8 @@
     slides.forEach(function (s, n) {
       s.classList.toggle("opacity-0", n !== i);
       if (n === i) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
+      var link = s.querySelector("a");
+      if (link) { if (n === i) link.removeAttribute("tabindex"); else link.setAttribute("tabindex", "-1"); }
     });
     current = i;
   }

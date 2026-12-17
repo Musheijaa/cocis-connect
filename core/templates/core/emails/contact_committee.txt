@@ -1,0 +1,9 @@
+New message from the Contact us page.
+
+From:    {{ contact.name }}
+Email:   {{ contact.email }}
+Subject: {{ contact.subject }}
+
+{{ contact.message }}
+
+Reply to {{ contact.email }}. All messages: {{ admin_url }}/admin/core/contactmessage/

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.db import models
@@ -106,12 +107,31 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
         ),
         help_text="One or two short sentences under the headline.",
     )
+    mission = models.TextField(
+        "our mission",
+        blank=True,
+        default=(
+            "To make every CoCIS student event easy to find, join and remember, so no student "
+            "misses out and partners can see what the college is doing."
+        ),
+        help_text="Shown on the About page.",
+    )
+    vision = models.TextField(
+        "our vision",
+        blank=True,
+        default=(
+            "A connected CoCIS where students, lecturers, alumni and industry come together "
+            "around everything the college does, carried forward by each graduating class."
+        ),
+        help_text="Shown on the About page.",
+    )
     contact_email = models.EmailField(default="events@example.com")
     facebook_url = models.URLField(blank=True)
     x_url = models.URLField("X (Twitter) URL", blank=True)
     instagram_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
     whatsapp_url = models.URLField("WhatsApp channel URL", blank=True)
+    tiktok_url = models.URLField("TikTok URL", blank=True)
     hub_group_url = models.URLField(
         "Student Hub group link",
         blank=True,
@@ -255,13 +275,26 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     def social_links(self) -> list[tuple[str, str, str]]:
         """(icon name, url, label) for each social account that is set."""
         links = [
-            ("facebook", self.facebook_url, "Facebook"),
-            ("instagram", self.instagram_url, "Instagram"),
-            ("linkedin", self.linkedin_url, "LinkedIn"),
             ("x", self.x_url, "X"),
+            ("tiktok", self.tiktok_url, "TikTok"),
+            ("instagram", self.instagram_url, "Instagram"),
+            ("facebook", self.facebook_url, "Facebook"),
+            ("linkedin", self.linkedin_url, "LinkedIn"),
             ("whatsapp", self.whatsapp_url, "WhatsApp"),
         ]
         return [link for link in links if link[1]]
+
+    @property
+    def social_accounts(self) -> list[tuple[str, str, str, str]]:
+        """(icon name, url, label, handle) for the Contact page, e.g. ("x", url, "X",
+        "@CgcMakCoCIS"). The handle is the last part of the address."""
+        accounts = []
+        for icon, url, label in self.social_links:
+            handle = urlsplit(url).path.strip("/").split("/")[-1] if url else ""
+            if handle and icon in ("x", "instagram") and not handle.startswith("@"):
+                handle = "@" + handle
+            accounts.append((icon, url, label, handle or url))
+        return accounts
 
     @property
     def monogram(self) -> str:
@@ -349,6 +382,21 @@ class PageView(models.Model):
         return f"{self.object_type}:{self.object_id} {self.date} = {self.count}"
 
 
+def validate_link(value: str) -> None:
+    """A path on this site (/events/...) or a full http(s) address."""
+    from django.core.exceptions import ValidationError
+    from django.core.validators import URLValidator
+
+    if value.startswith("/") and not value.startswith("//"):
+        return
+    try:
+        URLValidator(schemes=["http", "https"])(value)
+    except ValidationError:
+        raise ValidationError(
+            "Enter a page on this site starting with / or a full https:// address."
+        ) from None
+
+
 class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
     """A photo in the home page slideshow. Managed by the Super-admin in the admin."""
 
@@ -360,7 +408,23 @@ class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
         max_length=200, help_text="Describe the photo for screen readers (required)."
     )
     caption = models.CharField(
-        max_length=120, blank=True, help_text="Short line shown on the photo, e.g. the event."
+        "title",
+        max_length=120,
+        blank=True,
+        help_text="Shown on the photo, e.g. the event. Empty: the photo description is used.",
+    )
+    description = models.CharField(
+        max_length=220,
+        blank=True,
+        help_text="Optional: one or two short sentences under the title.",
+    )
+    link_url = models.CharField(
+        "Read more link",
+        max_length=300,
+        blank=True,
+        validators=[validate_link],
+        help_text="Optional: a page on this site (e.g. /events/career-fair-2027/) or a full "
+        "https:// address. Shows a 'Read more' button.",
     )
     credit = models.CharField(
         max_length=200,
@@ -379,6 +443,11 @@ class HeroSlide(ImageRenditionsMixin, TimeStampedModel):
         verbose_name = "home page slide"
 
     def __str__(self) -> str:
+        return self.caption or self.alt_text
+
+    @property
+    def title(self) -> str:
+        """The words on the photo: the title, or the photo description when there is none."""
         return self.caption or self.alt_text
 
 
@@ -405,3 +474,20 @@ class Question(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.question
+
+
+class ContactMessage(TimeStampedModel):
+    """A message sent from the Contact us page. The committee is emailed; the message is kept
+    here (Django admin) so nothing is lost while email is off."""
+
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    subject = models.CharField(max_length=150)
+    message = models.TextField(max_length=3000)
+    handled = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["handled", "-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.subject} ({self.name})"

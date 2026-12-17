@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.http import HttpRequest
 
-from .models import AuditLog, EmailOutbox, HeroSlide, Question, SiteSettings
+from .models import AuditLog, ContactMessage, EmailOutbox, HeroSlide, Question, SiteSettings
 
 
 @admin.register(SiteSettings)
@@ -16,6 +16,8 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "tagline",
                     "hero_headline",
                     "hero_intro",
+                    "mission",
+                    "vision",
                     "contact_email",
                     "contact_phone",
                     "postal_address",
@@ -47,6 +49,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "instagram_url",
                     "linkedin_url",
                     "whatsapp_url",
+                    "tiktok_url",
                     "hub_group_url",
                 )
             },
@@ -101,7 +104,17 @@ class EmailOutboxAdmin(admin.ModelAdmin):
 class HeroSlideAdmin(admin.ModelAdmin):
     list_display = ("__str__", "order", "is_active")
     list_editable = ("order", "is_active")
-    fields = ("image", "alt_text", "caption", "credit", "credit_url", "order", "is_active")
+    fields = (
+        "image",
+        "alt_text",
+        "caption",
+        "description",
+        "link_url",
+        "credit",
+        "credit_url",
+        "order",
+        "is_active",
+    )
 
 
 @admin.register(Question)
@@ -109,3 +122,16 @@ class QuestionAdmin(admin.ModelAdmin):
     list_display = ("question", "series", "order")
     list_filter = ("series",)
     list_editable = ("order",)
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ("subject", "name", "email", "created_at", "handled")
+    list_filter = ("handled",)
+    list_editable = ("handled",)
+    search_fields = ("name", "email", "subject", "message")
+    readonly_fields = ("name", "email", "subject", "message", "created_at")
+    fields = ("name", "email", "subject", "message", "created_at", "handled")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False

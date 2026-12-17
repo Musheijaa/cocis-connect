@@ -27,6 +27,7 @@ RESERVED_SERIES_SLUGS = {
     "partners",
     "projects",
     "privacy",
+    "contact",
     "healthz",
     "static",
     "media",

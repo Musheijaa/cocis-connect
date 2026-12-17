@@ -118,3 +118,41 @@ def test_slides_get_large_sharp_copies_for_big_screens(tmp_path, settings):
     call_command("regenerate_renditions")
     slide.refresh_from_db()
     assert sorted(map(int, slide.renditions)) == [480, 960, 1440, 1920, 2560]
+
+
+def test_each_slide_shows_its_title_description_and_read_more(client, tmp_path, settings):
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image as PILImage
+
+    settings.MEDIA_ROOT = tmp_path
+    buf = io.BytesIO()
+    PILImage.new("RGB", (40, 30), "green").save(buf, "JPEG")
+    HeroSlide.objects.all().delete()
+    HeroSlide.objects.create(
+        image=SimpleUploadedFile("a.jpg", buf.getvalue(), "image/jpeg"),
+        alt_text="Students on the lawn",
+        caption="Career Fair 2027",
+        description="Pitch your project to employers.",
+        link_url="/events/",
+    )
+    HeroSlide.objects.create(
+        image=SimpleUploadedFile("b.jpg", buf.getvalue(), "image/jpeg"), alt_text="The CoCIS block"
+    )
+    body = client.get("/").content.decode()
+    assert "Career Fair 2027" in body and "Pitch your project to employers." in body
+    assert 'href="/events/"' in body and "Read more" in body
+    assert '<p class="slide-caption-title">The CoCIS block</p>' in body  # no title: description
+
+
+def test_read_more_link_must_be_a_site_path_or_web_address():
+    from django.core.exceptions import ValidationError
+
+    from core.models import validate_link
+
+    validate_link("/events/career-fair-2027/")
+    validate_link("https://example.org/page")
+    for bad in ("javascript:alert(1)", "//evil.example", "events"):
+        with pytest.raises(ValidationError):
+            validate_link(bad)

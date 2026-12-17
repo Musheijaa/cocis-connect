@@ -224,7 +224,8 @@ def test_home_featured_series_hero(client, organiser):
     s.featured_series = series
     s.save()
     html = client.get(reverse("core:home")).content.decode()
-    assert "CoCIS Career Week 2027" in html and "Featured" not in html  # label removed (user)
+    # The hero shows only the photos' captions (user, Dec 2026); the featured series is in the nav.
+    assert f'href="{series.get_absolute_url()}"' in html and "Featured" not in html
 
 
 def test_slugs_are_unique(organiser):
