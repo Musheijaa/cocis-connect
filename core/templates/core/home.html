@@ -18,25 +18,20 @@
     {% endif %}
   </div>
   {% endif %}
-  {% comment %}Photos stay clear (user request): only a light shade behind the text (left on wide
-  screens; the whole width on phones, where the text covers it), plus a text shadow.{% endcomment %}
-  <div class="pointer-events-none absolute inset-0 -z-10 bg-black/25 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/50 lg:via-black/15 lg:via-45% lg:to-transparent lg:to-65%" aria-hidden="true"></div>
+  {% comment %}The photos stay visible: a light shade, and the words sit on a thin see-through
+  panel in the site's dark colour (.hero-panel) so they read on any photo.{% endcomment %}
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-black/20 to-black/10 lg:hidden" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/45 via-black/15 to-transparent lg:block" aria-hidden="true"></div>
 
-  <div class="hero-text container-page grid gap-10 pb-28 pt-36 lg:pb-48 lg:pt-52">
-    <div class="max-w-2xl">
-      {% if featured_series %}
-        <h1 id="hero-heading" class="hero-headline">{{ featured_series.headline|default:featured_series.name }}</h1>
-        {% if featured_series.description %}<p class="hero-lede">{{ featured_series.description|truncatewords:30 }}</p>{% endif %}
-        <p class="mt-7 flex flex-wrap gap-3">
-          {% if hero_ticket_url %}<a class="btn btn-highlight min-h-12 px-6" href="{{ hero_ticket_url }}">Buy tickets <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>{% endif %}
-          <a class="btn btn-outline-light min-h-12 px-6" href="{{ featured_series.get_absolute_url }}">See the programme</a>
-        </p>
-      {% else %}
-        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-highlight ring-1 ring-white/20"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>CoCIS student events</p>
-        <h1 id="hero-heading" class="mt-5 text-white">{{ site_settings.tagline }}</h1>
-        <p class="mt-5 max-w-xl text-lg text-white/90">Career Week, the Football Tournament, student elections and every committee event, in one place.</p>
-        <p class="mt-8"><a class="btn btn-highlight min-h-12 px-6" href="{% url 'events:calendar' %}">Browse events</a></p>
-      {% endif %}
+  <div class="hero-text container-page grid gap-10 pb-10 pt-28 sm:pb-14 sm:pt-36 lg:pb-24 lg:pt-40">
+    <div class="hero-panel">
+      <p class="hero-eyebrow"><span class="size-2 rounded-full bg-highlight" aria-hidden="true"></span>Student events hub</p>
+      <h1 id="hero-heading" class="hero-headline">{{ site_settings.hero_headline }}</h1>
+      {% if site_settings.hero_intro %}<p class="hero-lede">{{ site_settings.hero_intro }}</p>{% endif %}
+      <p class="mt-6 flex flex-wrap gap-3">
+        <a class="btn btn-highlight min-h-12 px-6" href="{% url 'events:calendar' %}">See what's on <span class="size-5">{% include "core/partials/icon.html" with name="arrow" %}</span></a>
+        {% if featured_series %}<a class="btn btn-outline-light min-h-12 px-6" href="{{ featured_series.get_absolute_url }}">{{ featured_series.name }}</a>{% endif %}
+      </p>
     </div>
   </div>
 </section>

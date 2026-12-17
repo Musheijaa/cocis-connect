@@ -91,6 +91,21 @@ class SiteSettings(ImageRenditionsMixin, TimeStampedModel):
     tagline = models.CharField(
         max_length=200, default="Every CoCIS student event, in one place.", blank=True
     )
+    hero_headline = models.CharField(
+        "home page headline",
+        max_length=80,
+        default="Where CoCIS comes together.",
+        help_text="The first words on the home page: what the site is for, in a few words.",
+    )
+    hero_intro = models.CharField(
+        "home page intro",
+        max_length=220,
+        default=(
+            "One home for every CoCIS student event: Career Week, the football tournament, "
+            "student elections and more. See what's on, get involved and stay connected."
+        ),
+        help_text="One or two short sentences under the headline.",
+    )
     contact_email = models.EmailField(default="events@example.com")
     facebook_url = models.URLField(blank=True)
     x_url = models.URLField("X (Twitter) URL", blank=True)
